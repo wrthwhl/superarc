@@ -2,6 +2,8 @@
 
 A design for a tool that helps a team grow through competency-based feedback. The name is a working name. This is a design draft: there is no code yet.
 
+The name stands for the aim: growth that compounds, because each round of feedback builds on the last.
+
 ## Problem
 
 Feedback differs from lead to lead. It is often vague, and it is rarely tied to a shared idea of what a role needs. People then cannot tell what to work on.
