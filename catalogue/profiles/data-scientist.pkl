@@ -1,0 +1,42 @@
+amends "../Catalogue.pkl"
+
+import "../scales.pkl"
+import "../skills.pkl"
+
+profile {
+  id = "data-scientist"
+  name = "Data Scientist"
+  note = skills.exampleNote
+  scale = scales.fourStages
+  levels {
+    new { id = "junior"; name = "Junior" }
+    new { id = "mid"; name = "Mid" }
+    new { id = "senior"; name = "Senior" }
+  }
+  requirements {
+    new {
+      skill = skills.problemFraming
+      targets { ["junior"] = "mark-3"; ["mid"] = "mark-3"; ["senior"] = "mark-4" }
+    }
+    new {
+      skill = skills.dataPreparation
+      targets { ["junior"] = "mark-3"; ["mid"] = "mark-4"; ["senior"] = "mark-4" }
+    }
+    new {
+      skill = skills.modelEvaluation
+      targets { ["junior"] = "mark-3"; ["mid"] = "mark-3"; ["senior"] = "mark-4" }
+    }
+    new {
+      skill = skills.codeReview
+      targets { ["junior"] = "mark-3"; ["mid"] = "mark-3"; ["senior"] = "mark-3" }
+    }
+    new {
+      skill = skills.testing
+      targets { ["junior"] = "mark-3"; ["mid"] = "mark-3"; ["senior"] = "mark-3" }
+    }
+    new {
+      skill = skills.communicatingTechnicalWork
+      targets { ["junior"] = "mark-3"; ["mid"] = "mark-3"; ["senior"] = "mark-4" }
+    }
+  }
+}

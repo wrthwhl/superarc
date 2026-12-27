@@ -1,0 +1,38 @@
+// Renders one profile as Markdown. Run: pkl eval -p profile=<id> markdown.pkl
+import* "profiles/*.pkl" as all
+
+local name = read("prop:profile")
+local p = all.toMap().values.toList().map((m) -> m.profile).find((x) -> x.id == name)
+
+local function levelName(id: String): String = p.levels.toList().find((l) -> l.id == id).name
+local function markName(id: String): String = p.scale.marks.toList().find((m) -> m.id == id).name
+
+local domains = p.requirements.toList().map((r) -> r.skill.domain).distinctBy((d) -> d.id)
+
+local function skillText(r): String =
+  let (s = r.skill)
+    "### \(s.name)\n\n\(s.summary)\n\n" +
+    "| Level | Target mark |\n|---|---|\n" +
+    p.levels.toList().map((l) -> "| \(l.name) | \(markName(r.targets[l.id])) |").join("\n") + "\n\n" +
+    "| Expected behaviour | Applies from |\n|---|---|\n" +
+    s.behaviours.toList().map((b) ->
+      "| \(b.text) | \(if (b.fromLevel == null) "All levels" else "\(levelName(b.fromLevel)) and up") |"
+    ).join("\n") + "\n\n" +
+    "Sources: " + s.sources.toList().map((x) -> "[\(x.name)](\(x.url)), \(x.licence)").join("; ") + ". See [ATTRIBUTION.md](../../ATTRIBUTION.md).\n"
+
+output {
+  text =
+    "<!-- Generated from the Pkl catalogue. Do not edit. -->\n\n" +
+    "# \(p.name)\n\n" +
+    (if (p.note != null) "> \(p.note)\n\n" else "") +
+    "Levels, lowest first: \(p.levels.toList().map((l) -> l.name).join(", ")).\n\n" +
+    "## Proficiency scale\n\n" +
+    "Each skill gets one of \(p.scale.marks.length) marks from the scale `\(p.scale.id)`, version \(p.scale.version). " +
+    "The behaviours listed under a skill are the expected ones. A target is what the profile expects at a level. It does not limit the rating.\n\n" +
+    "| Mark | Meaning |\n|---|---|\n" +
+    p.scale.marks.toList().map((m) -> "| \(m.name) | \(m.meaning) |").join("\n") + "\n\n" +
+    domains.map((d) ->
+      "## \(d.name)\n\n" +
+      p.requirements.toList().filter((r) -> r.skill.domain.id == d.id).map((r) -> skillText(r)).join("\n")
+    ).join("\n")
+}

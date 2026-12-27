@@ -1,0 +1,94 @@
+/// Schema for a Superarc competency catalogue.
+module Catalogue
+
+local const idPattern = Regex("[a-z][a-z0-9]*(-[a-z0-9]+)*")
+
+/// One mark on a proficiency scale.
+class Mark {
+  id: String(matches(idPattern))
+  name: String
+  meaning: String
+}
+
+/// An ordered set of marks for rating a skill. Ratings and targets store mark ids.
+/// Changing a scale means a new version and a migration from old mark ids to new ones.
+class Scale {
+  id: String(matches(idPattern))
+  version: Int(this >= 1)
+  marks: Listing<Mark>(length >= 2)
+}
+
+/// A public source that informed a skill, with its licence.
+class Source {
+  name: String
+  url: String(startsWith("https://"))
+  licence: String
+}
+
+class Domain {
+  id: String(matches(idPattern))
+  name: String
+}
+
+class Behaviour {
+  /// The expected behaviour: one observable sentence, starting with a verb.
+  text: String(length >= 10 && !endsWith("."))
+  /// Level id from which the behaviour applies. Unset means all levels.
+  fromLevel: String?
+}
+
+/// A skill is defined once and can be required by several profiles.
+class Skill {
+  id: String(matches(idPattern))
+  name: String
+  summary: String
+  domain: Domain
+  behaviours: Listing<Behaviour>(length >= 2)
+  /// Public sources the behaviours were written from. The wording is our own.
+  sources: Listing<Source>(length >= 1)
+}
+
+class Level {
+  id: String(matches(idPattern))
+  name: String
+}
+
+/// What a profile expects of a skill. A target is an expectation, not a limit on ratings.
+class Requirement {
+  skill: Skill
+  /// Level id to mark id.
+  targets: Mapping<String, String>
+}
+
+class Profile {
+  id: String(matches(idPattern))
+  name: String
+  /// Shown at the top of the generated profile.
+  note: String?
+  /// The scale that this profile's targets refer to.
+  scale: Scale
+  /// In order, lowest first.
+  levels: Listing<Level>(length >= 1)
+  requirements: Listing<Requirement>(length >= 1)
+}
+
+/// Everything wrong with a profile, in words a catalogue author can act on.
+local function problems(p: Profile): List<String> =
+  let (levelIds = p.levels.toList().map((l) -> l.id))
+  let (markIds = p.scale.marks.toList().map((m) -> m.id))
+    p.requirements.toList().flatMap((r) ->
+      levelIds
+        .filter((id) -> !r.targets.containsKey(id))
+        .map((id) -> "\(p.id): skill \(r.skill.id) has no target for level \(id)")
+      + r.targets.keys.toList()
+        .filter((k) -> !levelIds.contains(k))
+        .map((k) -> "\(p.id): skill \(r.skill.id) has a target for level \(k), which the profile does not have")
+      + r.targets.keys.toList()
+        .filter((k) -> levelIds.contains(k) && !markIds.contains(r.targets[k]))
+        .map((k) -> "\(p.id): skill \(r.skill.id) at level \(k) targets \(r.targets[k]), which is not a mark of scale \(p.scale.id)")
+      + r.skill.behaviours.toList()
+        .filter((b) -> b.fromLevel != null && !levelIds.contains(b.fromLevel!!))
+        .map((b) -> "\(p.id): behaviour \"\(b.text)\" of skill \(r.skill.id) applies from level \(b.fromLevel), which the profile does not have")
+    )
+
+profile: Profile(problems(this).isEmpty || throw("\n" + problems(this).join("\n")))

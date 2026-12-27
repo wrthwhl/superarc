@@ -1,0 +1,168 @@
+// Skills, defined once. Profiles require them at targets of their own.
+//
+// The team and the profiles are invented. The behaviours are written in our own words
+// from the public sources listed on each skill. Those sources do not endorse this tool.
+// Credits and licence terms: see ATTRIBUTION.md.
+import "Catalogue.pkl"
+
+/// Shown at the top of every generated profile.
+exampleNote =
+  "Example profile for an invented team. " +
+  "The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. " +
+  "The levels, the level at which each behaviour starts and the target marks are choices made for this example. No source defines them."
+
+local googleReview = new Catalogue.Source {
+  name = "Google Engineering Practices: code review guide"
+  url = "https://google.github.io/eng-practices/review/reviewer/"
+  licence = "CC BY 3.0"
+}
+local googleAuthor = new Catalogue.Source {
+  name = "Google Engineering Practices: guide for change authors"
+  url = "https://google.github.io/eng-practices/review/developer/"
+  licence = "CC BY 3.0"
+}
+local onetSoftware = new Catalogue.Source {
+  name = "O*NET 15-1252.00 Software Developers"
+  url = "https://www.onetonline.org/link/summary/15-1252.00"
+  licence = "CC BY 4.0"
+}
+local onetData = new Catalogue.Source {
+  name = "O*NET 15-2051.00 Data Scientists"
+  url = "https://www.onetonline.org/link/summary/15-2051.00"
+  licence = "CC BY 4.0"
+}
+local escoData = new Catalogue.Source {
+  name = "ESCO occupation: data scientist"
+  url = "https://esco.ec.europa.eu/en/classification/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2F258e46f9-0075-4a2e-adae-1ff0477e0f30"
+  licence = "ESCO reuse terms (Decision 2011/833/EU)"
+}
+
+softwareDelivery: Catalogue.Domain = new { id = "software-delivery"; name = "Software delivery" }
+softwareDesign: Catalogue.Domain = new { id = "software-design"; name = "Software design" }
+communication: Catalogue.Domain = new { id = "communication"; name = "Communication" }
+machineLearning: Catalogue.Domain = new { id = "machine-learning"; name = "Machine learning" }
+
+codeReview: Catalogue.Skill = new {
+  id = "code-review"
+  name = "Code review"
+  summary = "Catches defects and design problems in a change before it merges, and helps its author improve it."
+  domain = softwareDelivery
+  sources { googleReview }
+  behaviours {
+    new { text = "Reviews the design and every assigned line of a change, not only its style" }
+    new { text = "Approves a change once it clearly improves the codebase, without holding it for perfection" }
+    new { text = "Explains the reason behind each requested change" }
+    new { text = "Labels comments by severity, such as required, optional or nit" }
+    new { text = "Checks that tests cover the changed behaviour and are well designed" }
+    new { text = "Responds to review requests within the team's agreed time" }
+    new { text = "Flags unnecessary complexity and features built for needs that may never arrive"; fromLevel = "mid" }
+    new { text = "Spots failure cases that the author did not consider"; fromLevel = "mid" }
+    new { text = "Uses reviews to coach authors and to point to the team's standards"; fromLevel = "senior" }
+  }
+}
+
+smallChanges: Catalogue.Skill = new {
+  id = "small-changes"
+  name = "Small, well-described changes"
+  summary = "Makes changes that reviewers can understand quickly and that are safe to merge."
+  domain = softwareDelivery
+  sources { googleAuthor }
+  behaviours {
+    new { text = "Keeps each change to one self-contained purpose" }
+    new { text = "Includes the tests for a change in the same change" }
+    new { text = "Writes a description that says what changed and why" }
+    new { text = "Keeps the build working after every change" }
+    new { text = "Separates refactoring from changes in behaviour"; fromLevel = "mid" }
+    new { text = "Splits large work into a sequence of changes that can be reviewed one by one"; fromLevel = "mid" }
+    new { text = "Plans the order of a series of changes so that each one stands on its own"; fromLevel = "senior" }
+  }
+}
+
+testing: Catalogue.Skill = new {
+  id = "testing"
+  name = "Testing"
+  summary = "Shows that the code does what it should and keeps doing it."
+  domain = softwareDelivery
+  sources { onetSoftware; googleReview }
+  behaviours {
+    new { text = "Writes tests for the behaviour they change" }
+    new { text = "Writes tests that fail for the right reason and say what broke" }
+    new { text = "Runs the tests before asking for review" }
+    new { text = "Chooses the kind of test that fits the risk, such as unit or integration"; fromLevel = "mid" }
+    new { text = "Improves tests that are slow, flaky or unclear"; fromLevel = "senior" }
+  }
+}
+
+softwareDesignSkill: Catalogue.Skill = new {
+  id = "software-design"
+  name = "Software design"
+  summary = "Shapes software so that it meets the need and stays simple to change."
+  domain = softwareDesign
+  sources { onetSoftware; googleReview }
+  behaviours {
+    new { text = "Clarifies requirements and constraints before designing" }
+    new { text = "Chooses the simplest design that meets the need" }
+    new { text = "Explains design trade-offs in writing"; fromLevel = "mid" }
+    new { text = "Designs for the failure cases that matter, such as bad input and unavailable dependencies"; fromLevel = "mid" }
+    new { text = "Shapes design decisions that span several teams and records why they were made"; fromLevel = "senior" }
+  }
+}
+
+communicatingTechnicalWork: Catalogue.Skill = new {
+  id = "communicating-technical-work"
+  name = "Communicating technical work"
+  summary = "Gets technical results and status across to the people who must act on them."
+  domain = communication
+  sources { onetSoftware; onetData; escoData }
+  behaviours {
+    new { text = "Writes updates that the audience can act on, with the conclusion first" }
+    new { text = "Adapts the level of detail to the audience's background" }
+    new { text = "States assumptions and limits alongside results" }
+    new { text = "Raises risks and changes in status early"; fromLevel = "mid" }
+    new { text = "Presents recommendations to stakeholders and handles their objections"; fromLevel = "senior" }
+  }
+}
+
+problemFraming: Catalogue.Skill = new {
+  id = "problem-framing"
+  name = "Problem framing"
+  summary = "Turns a business question into work that data can answer."
+  domain = machineLearning
+  sources { onetData }
+  behaviours {
+    new { text = "Turns a business question into a question that data can answer" }
+    new { text = "Agrees with stakeholders how success will be judged before building" }
+    new { text = "Checks whether data analysis is the right tool for the problem"; fromLevel = "mid" }
+    new { text = "Recommends data-driven solutions to stakeholders and stops work that will not pay off"; fromLevel = "senior" }
+  }
+}
+
+dataPreparation: Catalogue.Skill = new {
+  id = "data-preparation"
+  name = "Data preparation"
+  summary = "Makes raw data fit for analysis, in a way others can repeat."
+  domain = machineLearning
+  sources { onetData; escoData }
+  behaviours {
+    new { text = "Cleans raw data with steps that are written as code and can be repeated" }
+    new { text = "Checks data quality and missing values before modelling" }
+    new { text = "Records where each dataset comes from and what it contains" }
+    new { text = "Chooses samples that represent the population being modelled"; fromLevel = "mid" }
+    new { text = "Sets up data quality checks that run automatically in the team's pipelines"; fromLevel = "senior" }
+  }
+}
+
+modelEvaluation: Catalogue.Skill = new {
+  id = "model-evaluation"
+  name = "Model evaluation"
+  summary = "Shows whether a model is good enough for the decision it supports."
+  domain = machineLearning
+  sources { onetData; escoData }
+  behaviours {
+    new { text = "Chooses metrics that match the decision the model supports" }
+    new { text = "Tests on data that was not used for training" }
+    new { text = "Compares models on the same data and the same metrics" }
+    new { text = "Reports uncertainty alongside results" }
+    new { text = "Checks whether the evaluation data resembles production use"; fromLevel = "senior" }
+  }
+}

@@ -1,0 +1,13 @@
+// Proficiency scales. Profiles name the scale their targets use.
+import "Catalogue.pkl"
+
+fourStages: Catalogue.Scale = new {
+  id = "four-stages"
+  version = 1
+  marks {
+    new { id = "mark-1"; name = "Unconscious incompetence"; meaning = "Does not yet meet the behaviour and is not aware of it." }
+    new { id = "mark-2"; name = "Conscious incompetence"; meaning = "Does not yet meet the behaviour and knows it." }
+    new { id = "mark-3"; name = "Conscious competence"; meaning = "Meets the behaviour with deliberate effort." }
+    new { id = "mark-4"; name = "Unconscious competence"; meaning = "Meets the behaviour without needing to think about it." }
+  }
+}

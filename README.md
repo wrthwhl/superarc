@@ -19,9 +19,9 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 | Domain | A broad area that groups skills |
 | Skill | A named ability within a domain |
 | Behaviour | Something observable that shows a skill, from a given level up |
-| Profile | What a role needs: basic requirements plus level-specific ones, each with a target stage |
-| Assessment | One person, one date, a stage per skill, optional behaviour marks and notes |
-| Stage | Unconscious incompetence, conscious incompetence, conscious competence, unconscious competence |
+| Profile | What a role needs: basic requirements plus level-specific ones, each with a target mark |
+| Assessment | One person, one date, a mark per skill, optional behaviour flags and notes |
+| Proficiency scale | The ordered marks used to rate a skill. Version 1 uses the four stages of competence: unconscious incompetence, conscious incompetence, conscious competence, unconscious competence. The number and wording of marks can change |
 
 ## Flow
 
@@ -35,23 +35,31 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 
 ## Rating
 
-The stage is rated per skill. Behaviours say what the skill means at each level. A person may mark single behaviours as a strength or a focus, where it matters. Rating every behaviour would be too much work.
+The mark is rated per skill. Behaviours say what the skill means at each level. A person may flag single behaviours as a strength or a focus, where it matters. Rating every behaviour would be too much work.
+
+A target is what a profile expects at a level. It does not limit the rating. Any person can get any mark on any skill at any level, and the assessment shows the gap to the target.
 
 Example: domain Software delivery, skill Code review.
 
-| Behaviour | Applies to |
+| Behaviour | Applies from |
 |---|---|
-| Explains why a change is needed | All levels |
-| Separates blocking problems from preferences | All levels |
-| Acts on feedback about their own code | All levels |
-| Spots design and failure-case problems, not only style | Mid and up |
-| Uses reviews to coach others | Senior |
+| Reviews the design and every assigned line of a change, not only its style | All levels |
+| Approves a change once it clearly improves the codebase, without holding it for perfection | All levels |
+| Explains the reason behind each requested change | All levels |
+| Labels comments by severity, such as required, optional or nit | All levels |
+| Checks that tests cover the changed behaviour and are well designed | All levels |
+| Responds to review requests within the team's agreed time | All levels |
+| Flags unnecessary complexity and features built for needs that may never arrive | Mid and up |
+| Spots failure cases that the author did not consider | Mid and up |
+| Uses reviews to coach authors and to point to the team's standards | Senior and up |
+
+The generated profiles in [`docs/profiles/`](docs/profiles/) show this with targets per level.
 
 ## Ontology
 
 Domain, skill and behaviour form a tree. The ontology adds the relationships:
 
-* A role at a level requires a skill at a target stage.
+* A role at a level requires a skill at a target mark.
 * A behaviour demonstrates one or more skills.
 * A skill builds on, or relates to, other skills.
 * A note is evidence for a behaviour.
@@ -93,3 +101,24 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 * AI is optional. It says clearly that notes are sent to a model provider. The public demo shows recorded results.
 
 **Not in version 1:** multiple users, sign-in, HR system integrations, reminders, pay or promotion features.
+
+## Catalogue files
+
+The catalogue is written in [Pkl](https://pkl-lang.org), a typed configuration language, and checked when it is built.
+
+* `catalogue/Catalogue.pkl` is the schema.
+* `catalogue/scales.pkl` holds the proficiency scale. Each scale has an id and a version.
+* `catalogue/skills.pkl` defines skills once. Several profiles can require the same skill.
+* `catalogue/profiles/` has one file per profile: its levels, its scale, and a target mark per skill and level.
+* `docs/profiles/` holds the generated Markdown. Do not edit it.
+
+The build rejects a missing target, a target for an unknown level, a target that is not a mark of the profile's scale, and a behaviour that applies from a level the profile does not have. It lists every problem at once, with the profile, skill and level.
+
+The example profiles describe an invented team. Their skills and behaviours are written in our own words from public sources, each listed on the skill and credited in [ATTRIBUTION.md](ATTRIBUTION.md). The sources do not endorse Superarc, and none of them defines the levels or the target marks.
+
+To rebuild, install Pkl and run `catalogue/build.sh`.
+
+## To review later
+
+* Whether a behaviour should carry its own mark and remark, for example where the mark for a behaviour differs from the mark for its skill.
+* Mapping skills to ESCO.

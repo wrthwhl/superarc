@@ -1,0 +1,17 @@
+# Attribution
+
+The example profiles in `docs/profiles/` are written in our own words from public sources. The sources do not endorse Superarc. Each skill lists the sources it used. The levels, the level at which each behaviour starts and the target marks are choices made for the example. No source defines them.
+
+## Google Engineering Practices
+
+The code review, small changes, testing and software design skills draw on Google's [Engineering Practices documentation](https://google.github.io/eng-practices/), licensed under [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). Changes: the guidance was paraphrased, shortened and restructured into behaviours.
+
+## O*NET
+
+This work includes information from the O*NET 31.1 Database by the U.S. Department of Labor, Employment and Training Administration (USDOL/ETA). Used under the [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) license. O*NET® is a trademark of USDOL/ETA. wrthwhl has modified all or some of this information. USDOL/ETA has not approved, endorsed, or tested these modifications.
+
+Occupations used: [15-1252.00 Software Developers](https://www.onetonline.org/link/summary/15-1252.00) and [15-2051.00 Data Scientists](https://www.onetonline.org/link/summary/15-2051.00). Changes: tasks were paraphrased and combined with other sources into behaviours. The files in `catalogue/skills.pkl` show exactly which skills cite O*NET.
+
+## ESCO
+
+This work uses the ESCO classification of the European Commission, under its [reuse terms](https://esco.ec.europa.eu/en/use-esco). The occupation used is [data scientist](https://esco.ec.europa.eu/en/classification/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2F258e46f9-0075-4a2e-adae-1ff0477e0f30). Changes: skill names were used as input for behaviours, which were reworded and extended.
