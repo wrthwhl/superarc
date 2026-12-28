@@ -12,19 +12,25 @@ const scale = z
   .superRefine((s, ctx) => reportDuplicates(ctx, s.marks.map((m) => m.id), (i) => ["marks", i, "id"]));
 
 const behaviour = z.object({
+  /** Permanent, and unique within its skill. The text may be reworded, the id stays. */
+  id,
   text: z.string().min(10),
   /** Level id from which the behaviour applies. Missing means all levels. */
   fromLevel: id.optional(),
 });
 
-const skill = z.object({
-  id,
-  name: z.string(),
-  summary: z.string(),
-  domain: z.object({ id, name: z.string() }),
-  behaviours: z.array(behaviour).min(2),
-  sources: z.array(z.object({ name: z.string(), url: z.url({ protocol: /^https$/ }), licence: z.string() })).min(1),
-});
+const skill = z
+  .object({
+    id,
+    name: z.string(),
+    summary: z.string(),
+    domain: z.object({ id, name: z.string() }),
+    /** Skills worth having first. The profile may not include them, so each comes with its name. */
+    buildsOn: z.array(z.object({ id, name: z.string() })),
+    behaviours: z.array(behaviour).min(2),
+    sources: z.array(z.object({ name: z.string(), url: z.url({ protocol: /^https$/ }), licence: z.string() })).min(1),
+  })
+  .superRefine((s, ctx) => reportDuplicates(ctx, s.behaviours.map((b) => b.id), (i) => ["behaviours", i, "id"]));
 
 const requirement = z.object({
   skill,

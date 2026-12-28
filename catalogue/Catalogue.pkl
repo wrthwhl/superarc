@@ -31,6 +31,8 @@ class Domain {
 }
 
 class Behaviour {
+  /// Permanent and unique within the skill. Saved assessments point to it, so it stays when the text is reworded.
+  id: String(matches(idPattern))
   /// The expected behaviour: one observable sentence, starting with a verb.
   text: String(length >= 10 && !endsWith("."))
   /// Level id from which the behaviour applies. Unset means all levels.
@@ -43,9 +45,18 @@ class Skill {
   name: String
   summary: String
   domain: Domain
+  /// Skills worth having first. They need not be part of every profile that requires this skill.
+  hidden foundations: Listing<Skill>
+  /// The foundations as they appear in the JSON: ids and names only, since a profile may not include them.
+  fixed buildsOn: List<SkillRef> = foundations.toList().map((s) -> new SkillRef { id = s.id; name = s.name })
   behaviours: Listing<Behaviour>(length >= 2)
   /// Public sources the behaviours were written from. The wording is our own.
   sources: Listing<Source>(length >= 1)
+}
+
+class SkillRef {
+  id: String
+  name: String
 }
 
 class Level {
@@ -72,6 +83,15 @@ class Profile {
   requirements: Listing<Requirement>(length >= 1)
 }
 
+local function duplicates(ids: List<String>): List<String> =
+  ids.distinct.filter((id) -> ids.count((x) -> x == id) > 1)
+
+/// Whether following foundations from a skill arrives at the skill `target`.
+local function leadsTo(target: String, from: Skill, seen: List<String>): Boolean =
+  from.foundations.toList().any((s) ->
+    s.id == target || (!seen.contains(s.id) && leadsTo(target, s, seen.add(s.id)))
+  )
+
 /// Everything wrong with a profile, in words a catalogue author can act on.
 local function problems(p: Profile): List<String> =
   let (levelIds = p.levels.toList().map((l) -> l.id))
@@ -89,6 +109,9 @@ local function problems(p: Profile): List<String> =
       + r.skill.behaviours.toList()
         .filter((b) -> b.fromLevel != null && !levelIds.contains(b.fromLevel!!))
         .map((b) -> "\(p.id): behaviour \"\(b.text)\" of skill \(r.skill.id) applies from level \(b.fromLevel), which the profile does not have")
+      + duplicates(r.skill.behaviours.toList().map((b) -> b.id))
+        .map((id) -> "\(p.id): skill \(r.skill.id) has more than one behaviour with id \(id)")
+      + (if (leadsTo(r.skill.id, r.skill, List())) List("\(p.id): skill \(r.skill.id) builds on itself, directly or through other skills") else List())
     )
 
 profile: Profile(problems(this).isEmpty || throw("\n" + problems(this).join("\n")))

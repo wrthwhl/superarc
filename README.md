@@ -110,7 +110,7 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 * `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
 * `gapToTarget` gives the steps from each mark to the target of a level. A mark above the target stays as it is.
 
-An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed.
+An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed. A flag stores the skill and behaviour id, plus the behaviour's text as it read on the day. Rewording a behaviour therefore never breaks a flag, and the flag still shows what was judged.
 
 With Node 22.18 or later, run `npm install`, then `npm test` for the tests and `npm run check` for the types. A check runs both on every pull request.
 
@@ -120,13 +120,17 @@ The catalogue is written in [Pkl](https://pkl-lang.org), a typed configuration l
 
 * `catalogue/Catalogue.pkl` is the schema.
 * `catalogue/scales.pkl` holds the proficiency scale. Each scale has an id and a version.
-* `catalogue/skills.pkl` defines skills once. Several profiles can require the same skill.
+* `catalogue/skills.pkl` defines skills once, with their behaviours and the skills they build on. Several profiles can require the same skill.
 * `catalogue/profiles/` has one file per profile: its levels, its scale, and a target mark per skill and level.
 * `docs/profiles/` holds each profile as generated Markdown for people and JSON for the code. Do not edit them.
 
-The build rejects a missing target, a target for an unknown level, a target that is not a mark of the profile's scale, and a behaviour that applies from a level the profile does not have. It lists every problem at once, with the profile, skill and level.
+The build rejects a missing target, a target for an unknown level, a target that is not a mark of the profile's scale, a behaviour that applies from a level the profile does not have, a behaviour id used twice in a skill, and a skill that builds on itself, also through other skills. It lists every problem at once, with the profile, skill and level.
 
-The example profiles describe an invented team. Their skills and behaviours are written in our own words from public sources, each listed on the skill and credited in [ATTRIBUTION.md](ATTRIBUTION.md). The sources do not endorse Superarc, and none of them defines the levels or the target marks.
+**Behaviour ids are permanent.** Saved assessments point to them. Reword a behaviour freely and keep its id, even if the id no longer echoes the text. If the meaning changes, add a behaviour with a new id. Never reuse an old id. The ids are short words, not numbers, so that a saved file is readable and nobody renumbers them when the order changes. No check catches a renamed id yet, so look for one in review.
+
+**Skills can build on other skills.** `foundations` in `skills.pkl` names them, and the JSON lists them as `buildsOn`. A profile need not include them. The links are a first draft, based on what the behaviours ask for: judging the tests in a review, for example, takes testing skill.
+
+The example profiles describe an invented team. Their skills and behaviours are written in our own words from public sources, each listed on the skill and credited in [ATTRIBUTION.md](ATTRIBUTION.md). The sources do not endorse Superarc, and none of them defines the levels, the target marks or the links between skills.
 
 To rebuild, install Pkl and run `catalogue/build.sh`.
 

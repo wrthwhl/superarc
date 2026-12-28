@@ -3,13 +3,18 @@
 // The team and the profiles are invented. The behaviours are written in our own words
 // from the public sources listed on each skill. Those sources do not endorse this tool.
 // Credits and licence terms: see ATTRIBUTION.md.
+//
+// A behaviour id is permanent, because saved assessments point to it. Reword the text freely
+// and keep the id. If the meaning changes, add a behaviour with a new id. Never reuse an old id.
+//
+// Which skills build on which (`foundations`) is a first draft, not taken from the sources.
 import "Catalogue.pkl"
 
 /// Shown at the top of every generated profile.
 exampleNote =
   "Example profile for an invented team. " +
   "The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. " +
-  "The levels, the level at which each behaviour starts and the target marks are choices made for this example. No source defines them."
+  "The levels, the level at which each behaviour starts, the target marks and the links between skills are choices made for this example. No source defines them."
 
 local googleReview = new Catalogue.Source {
   name = "Google Engineering Practices: code review guide"
@@ -47,17 +52,18 @@ codeReview: Catalogue.Skill = new {
   name = "Code review"
   summary = "Catches defects and design problems in a change before it merges, and helps its author improve it."
   domain = softwareDelivery
+  foundations { testing; softwareDesignSkill }
   sources { googleReview }
   behaviours {
-    new { text = "Reads all the code they were asked to review and judges its design, not only its style" }
-    new { text = "Does not hold up a change over minor flaws once it leaves the code better than before" }
-    new { text = "Explains the reason behind each requested change" }
-    new { text = "Makes clear which comments must be resolved before merging and which are only suggestions" }
-    new { text = "Checks that tests cover the changed behaviour and are well designed" }
-    new { text = "Responds to review requests within the team's agreed time" }
-    new { text = "Flags unnecessary complexity and features built for needs that may never arrive"; fromLevel = "mid" }
-    new { text = "Spots failure cases that the author did not consider"; fromLevel = "mid" }
-    new { text = "Uses reviews to coach authors and to point to the team's standards"; fromLevel = "senior" }
+    new { id = "judges-design"; text = "Reads all the code they were asked to review and judges its design, not only its style" }
+    new { id = "approves-improvements"; text = "Does not hold up a change over minor flaws once it leaves the code better than before" }
+    new { id = "explains-requests"; text = "Explains the reason behind each requested change" }
+    new { id = "separates-must-fix"; text = "Makes clear which comments must be resolved before merging and which are only suggestions" }
+    new { id = "checks-tests"; text = "Checks that tests cover the changed behaviour and are well designed" }
+    new { id = "responds-in-time"; text = "Responds to review requests within the team's agreed time" }
+    new { id = "flags-complexity"; text = "Flags unnecessary complexity and features built for needs that may never arrive"; fromLevel = "mid" }
+    new { id = "spots-failure-cases"; text = "Spots failure cases that the author did not consider"; fromLevel = "mid" }
+    new { id = "coaches-authors"; text = "Uses reviews to coach authors and to point to the team's standards"; fromLevel = "senior" }
   }
 }
 
@@ -66,15 +72,16 @@ smallChanges: Catalogue.Skill = new {
   name = "Small, well-described changes"
   summary = "Makes changes that reviewers can understand quickly and that are safe to merge."
   domain = softwareDelivery
+  foundations { testing }
   sources { googleAuthor }
   behaviours {
-    new { text = "Gives each change a single, complete purpose" }
-    new { text = "Delivers a change together with its tests" }
-    new { text = "Writes a description that says what changed and why" }
-    new { text = "Keeps the build working after every change" }
-    new { text = "Separates refactoring from changes in behaviour"; fromLevel = "mid" }
-    new { text = "Splits large work into a sequence of changes that can be reviewed one by one"; fromLevel = "mid" }
-    new { text = "Plans the order of a series of changes so that each one stands on its own"; fromLevel = "senior" }
+    new { id = "single-purpose"; text = "Gives each change a single, complete purpose" }
+    new { id = "includes-tests"; text = "Delivers a change together with its tests" }
+    new { id = "clear-description"; text = "Writes a description that says what changed and why" }
+    new { id = "keeps-build-working"; text = "Keeps the build working after every change" }
+    new { id = "separates-refactoring"; text = "Separates refactoring from changes in behaviour"; fromLevel = "mid" }
+    new { id = "splits-large-work"; text = "Splits large work into a sequence of changes that can be reviewed one by one"; fromLevel = "mid" }
+    new { id = "plans-sequence"; text = "Plans the order of a series of changes so that each one stands on its own"; fromLevel = "senior" }
   }
 }
 
@@ -85,11 +92,11 @@ testing: Catalogue.Skill = new {
   domain = softwareDelivery
   sources { onetSoftware; googleReview }
   behaviours {
-    new { text = "Writes tests for the behaviour they change" }
-    new { text = "Writes tests that fail for the right reason and say what broke" }
-    new { text = "Runs the tests before asking for review" }
-    new { text = "Chooses the kind of test that fits the risk, such as unit or integration"; fromLevel = "mid" }
-    new { text = "Improves tests that are slow, flaky or unclear"; fromLevel = "senior" }
+    new { id = "tests-own-changes"; text = "Writes tests for the behaviour they change" }
+    new { id = "useful-failures"; text = "Writes tests that fail for the right reason and say what broke" }
+    new { id = "runs-tests-first"; text = "Runs the tests before asking for review" }
+    new { id = "fits-test-to-risk"; text = "Chooses the kind of test that fits the risk, such as unit or integration"; fromLevel = "mid" }
+    new { id = "improves-weak-tests"; text = "Improves tests that are slow, flaky or unclear"; fromLevel = "senior" }
   }
 }
 
@@ -100,11 +107,11 @@ softwareDesignSkill: Catalogue.Skill = new {
   domain = softwareDesign
   sources { onetSoftware; googleReview }
   behaviours {
-    new { text = "Clarifies requirements and constraints before designing" }
-    new { text = "Chooses the simplest design that meets the need" }
-    new { text = "Explains design trade-offs in writing"; fromLevel = "mid" }
-    new { text = "Designs for the failure cases that matter, such as bad input and unavailable dependencies"; fromLevel = "mid" }
-    new { text = "Shapes design decisions that span several teams and records why they were made"; fromLevel = "senior" }
+    new { id = "clarifies-needs"; text = "Clarifies requirements and constraints before designing" }
+    new { id = "simplest-design"; text = "Chooses the simplest design that meets the need" }
+    new { id = "explains-trade-offs"; text = "Explains design trade-offs in writing"; fromLevel = "mid" }
+    new { id = "designs-for-failure"; text = "Designs for the failure cases that matter, such as bad input and unavailable dependencies"; fromLevel = "mid" }
+    new { id = "cross-team-decisions"; text = "Shapes design decisions that span several teams and records why they were made"; fromLevel = "senior" }
   }
 }
 
@@ -115,11 +122,11 @@ communicatingTechnicalWork: Catalogue.Skill = new {
   domain = communication
   sources { onetSoftware; onetData; escoData }
   behaviours {
-    new { text = "Writes updates that the audience can act on, with the conclusion first" }
-    new { text = "Adapts the level of detail to the audience's background" }
-    new { text = "States assumptions and limits alongside results" }
-    new { text = "Raises risks and changes in status early"; fromLevel = "mid" }
-    new { text = "Presents recommendations to stakeholders and handles their objections"; fromLevel = "senior" }
+    new { id = "conclusion-first"; text = "Writes updates that the audience can act on, with the conclusion first" }
+    new { id = "adapts-detail"; text = "Adapts the level of detail to the audience's background" }
+    new { id = "states-limits"; text = "States assumptions and limits alongside results" }
+    new { id = "raises-risks-early"; text = "Raises risks and changes in status early"; fromLevel = "mid" }
+    new { id = "presents-recommendations"; text = "Presents recommendations to stakeholders and handles their objections"; fromLevel = "senior" }
   }
 }
 
@@ -130,10 +137,10 @@ problemFraming: Catalogue.Skill = new {
   domain = machineLearning
   sources { onetData }
   behaviours {
-    new { text = "Turns a business question into a question that data can answer" }
-    new { text = "Agrees with stakeholders how success will be judged before building" }
-    new { text = "Checks whether data analysis is the right tool for the problem"; fromLevel = "mid" }
-    new { text = "Recommends data-driven solutions to stakeholders and stops work that will not pay off"; fromLevel = "senior" }
+    new { id = "frames-data-question"; text = "Turns a business question into a question that data can answer" }
+    new { id = "agrees-success-criteria"; text = "Agrees with stakeholders how success will be judged before building" }
+    new { id = "questions-data-fit"; text = "Checks whether data analysis is the right tool for the problem"; fromLevel = "mid" }
+    new { id = "recommends-or-stops"; text = "Recommends data-driven solutions to stakeholders and stops work that will not pay off"; fromLevel = "senior" }
   }
 }
 
@@ -144,11 +151,11 @@ dataPreparation: Catalogue.Skill = new {
   domain = machineLearning
   sources { onetData; escoData }
   behaviours {
-    new { text = "Cleans raw data with steps that are written as code and can be repeated" }
-    new { text = "Checks data quality and missing values before modelling" }
-    new { text = "Records where each dataset comes from and what it contains" }
-    new { text = "Chooses samples that represent the population being modelled"; fromLevel = "mid" }
-    new { text = "Sets up data quality checks that run automatically in the team's pipelines"; fromLevel = "senior" }
+    new { id = "repeatable-cleaning"; text = "Cleans raw data with steps that are written as code and can be repeated" }
+    new { id = "checks-data-quality"; text = "Checks data quality and missing values before modelling" }
+    new { id = "records-data-origin"; text = "Records where each dataset comes from and what it contains" }
+    new { id = "representative-samples"; text = "Chooses samples that represent the population being modelled"; fromLevel = "mid" }
+    new { id = "automates-quality-checks"; text = "Sets up data quality checks that run automatically in the team's pipelines"; fromLevel = "senior" }
   }
 }
 
@@ -157,12 +164,13 @@ modelEvaluation: Catalogue.Skill = new {
   name = "Model evaluation"
   summary = "Shows whether a model is good enough for the decision it supports."
   domain = machineLearning
+  foundations { problemFraming; dataPreparation }
   sources { onetData; escoData }
   behaviours {
-    new { text = "Chooses metrics that match the decision the model supports" }
-    new { text = "Tests on data that was not used for training" }
-    new { text = "Compares models on the same data and the same metrics" }
-    new { text = "Reports uncertainty alongside results" }
-    new { text = "Checks whether the evaluation data resembles production use"; fromLevel = "senior" }
+    new { id = "fitting-metrics"; text = "Chooses metrics that match the decision the model supports" }
+    new { id = "held-out-data"; text = "Tests on data that was not used for training" }
+    new { id = "like-for-like-comparison"; text = "Compares models on the same data and the same metrics" }
+    new { id = "reports-uncertainty"; text = "Reports uncertainty alongside results" }
+    new { id = "resembles-production"; text = "Checks whether the evaluation data resembles production use"; fromLevel = "senior" }
   }
 }

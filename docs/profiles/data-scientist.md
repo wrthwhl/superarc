@@ -2,7 +2,7 @@
 
 # Data Scientist
 
-> Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts and the target marks are choices made for this example. No source defines them.
+> Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts, the target marks and the links between skills are choices made for this example. No source defines them.
 
 Levels, lowest first: Junior, Mid, Senior.
 
@@ -62,6 +62,8 @@ Sources: [O*NET OnLine: 15-2051.00 Data Scientists](https://www.onetonline.org/l
 
 Shows whether a model is good enough for the decision it supports.
 
+Builds on: Problem framing, Data preparation.
+
 | Level | Target mark |
 |---|---|
 | Junior | Conscious competence |
@@ -83,6 +85,8 @@ Sources: [O*NET OnLine: 15-2051.00 Data Scientists](https://www.onetonline.org/l
 ### Code review
 
 Catches defects and design problems in a change before it merges, and helps its author improve it.
+
+Builds on: Testing, Software design.
 
 | Level | Target mark |
 |---|---|

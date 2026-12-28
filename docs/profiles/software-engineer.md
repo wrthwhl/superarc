@@ -2,7 +2,7 @@
 
 # Software Engineer
 
-> Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts and the target marks are choices made for this example. No source defines them.
+> Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts, the target marks and the links between skills are choices made for this example. No source defines them.
 
 Levels, lowest first: Junior, Mid, Senior.
 
@@ -22,6 +22,8 @@ Each skill gets one of 4 marks from the scale `four-stages`, version 1. The beha
 ### Code review
 
 Catches defects and design problems in a change before it merges, and helps its author improve it.
+
+Builds on: Testing, Software design.
 
 | Level | Target mark |
 |---|---|
@@ -46,6 +48,8 @@ Sources: [Google Engineering Practices: code review guide](https://google.github
 ### Small, well-described changes
 
 Makes changes that reviewers can understand quickly and that are safe to merge.
+
+Builds on: Testing.
 
 | Level | Target mark |
 |---|---|
