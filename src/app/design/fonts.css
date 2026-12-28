@@ -1,0 +1,27 @@
+/* Served with the app, so the page contacts no other host. Latin only. Sources and licences: ATTRIBUTION.md. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("./fonts/fraunces.woff2") format("woff2");
+  font-weight: 300 700;
+  font-display: swap;
+}
+/* Only the letters A to Z, because only the large mark word is set in italics. */
+@font-face {
+  font-family: "Fraunces";
+  src: url("./fonts/fraunces-italic-letters.woff2") format("woff2");
+  font-style: italic;
+  font-weight: 450;
+  font-display: swap;
+}
+@font-face {
+  font-family: "DM Sans";
+  src: url("./fonts/dm-sans.woff2") format("woff2");
+  font-weight: 400 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: "IBM Plex Mono";
+  src: url("./fonts/ibm-plex-mono.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}

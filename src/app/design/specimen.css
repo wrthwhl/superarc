@@ -1,0 +1,78 @@
+/* Layout of the specimen page only. Not part of the design system. */
+@layer page {
+  .specimen {
+    max-inline-size: 64rem;
+    margin-inline: auto;
+    padding: 24px clamp(14px, 3vw, 24px) 64px;
+    display: grid;
+    gap: 40px;
+  }
+  .specimen > * {
+    min-inline-size: 0;
+  }
+  .specimen h1 {
+    margin: 0;
+    font: 550 2.2rem / 1.1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .specimen h2 {
+    margin: 0 0 14px;
+  }
+  .specimen p {
+    max-inline-size: 62ch;
+  }
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px 14px;
+  }
+  .spread {
+    justify-content: space-between;
+  }
+  .specimen .stage {
+    display: grid;
+    gap: 14px;
+  }
+  .specimen .stage > * {
+    min-inline-size: 0;
+  }
+  .specimen .stage p {
+    margin: 0;
+    color: var(--stage-muted);
+  }
+  .specimen .stage .title {
+    color: inherit;
+  }
+  .stages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+    gap: 14px;
+  }
+  .swatches {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    display: grid;
+    gap: 6px;
+  }
+  .swatches li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: var(--text-small);
+  }
+  .swatches span {
+    inline-size: 22px;
+    block-size: 22px;
+    border: 1px solid var(--stage-muted);
+    border-radius: 6px;
+  }
+  .theme {
+    min-block-size: var(--touch);
+    padding-inline: 12px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-s);
+    background: var(--surface);
+  }
+}

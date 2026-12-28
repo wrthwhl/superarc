@@ -1,0 +1,155 @@
+/*
+ * Every colour, typeface, size and duration of the design. To change the look, start here.
+ *
+ * Each colour names its light and its dark value side by side. The browser picks one by the person's setting,
+ * or by data-theme="light" or data-theme="dark" on any element.
+ */
+@layer tokens {
+  :root {
+    color-scheme: light dark;
+
+    /* Page */
+    --bg: light-dark(#f3ede2, #12110f);
+    --surface: light-dark(#fcf9f3, #1b1916);
+    --surface-hover: light-dark(#f7f2e8, #282520);
+    --ink: light-dark(#181614, #f3ede2);
+    --ink-muted: light-dark(#5f574d, #aca396);
+    --border: light-dark(rgb(24 22 20 / 0.14), rgb(243 237 226 / 0.14));
+    --border-strong: light-dark(rgb(24 22 20 / 0.28), rgb(243 237 226 / 0.3));
+    --shadow: 0 14px 32px -18px light-dark(rgb(24 22 20 / 0.18), rgb(0 0 0 / 0.6));
+    --focus-ring: light-dark(#1b44b8, #82acff);
+
+    /* The two people. Shape tells them apart too: a circle and a diamond. */
+    --self: light-dark(#1b44b8, #82acff);
+    --on-self: light-dark(#fcf9f3, #0e172a);
+    --lead: light-dark(#a83819, #f48d68);
+    --on-lead: light-dark(#fcf9f3, #240d06);
+
+    /* Flags on a behaviour */
+    --strength: light-dark(#1e1b18, #efe8dc);
+    --on-strength: light-dark(#fcf9f3, #151412);
+    --focus: light-dark(#6a286d, #e0a2e7);
+    --on-focus: light-dark(#fcf9f3, #240c26);
+
+    /* Type */
+    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
+    --font-text: "DM Sans", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --text-label: 0.8125rem;
+    --text-small: 0.875rem;
+    --text-body: 1rem;
+    --text-name: 1.15rem;
+    --text-title: clamp(1.3rem, 1.1rem + 0.8vw, 1.65rem);
+
+    /* Shape */
+    --radius-s: 8px;
+    --radius-m: 14px;
+    --radius-l: 20px;
+    --radius-full: 999px;
+    --touch: 44px;
+
+    /* Motion. All movement uses these, so setting them to zero stops all of it. */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --fast: 160ms;
+    --medium: 320ms;
+    --slow: 480ms;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --fast: 0s;
+      --medium: 0s;
+      --slow: 0s;
+    }
+  }
+
+  [data-theme="light"] {
+    color-scheme: light;
+  }
+  [data-theme="dark"] {
+    color-scheme: dark;
+  }
+
+  /* The stage takes the colours of the mark on it. Without a mark it is neutral. */
+  .stage {
+    --stage-bg: light-dark(#ede6da, #1b1917);
+    --stage-ink: light-dark(#181614, #f3ede2);
+    --stage-muted: light-dark(#5a534a, #aba296);
+    --stage-accent: light-dark(#4e473e, #c7beb1);
+    --stage-border: light-dark(rgb(24 22 20 / 0.14), rgb(243 237 226 / 0.14));
+    --stage-card: color-mix(in srgb, var(--surface) 82%, var(--stage-bg));
+    --stage-on-ink: light-dark(#fcf9f3, #181614);
+    --stage-on-ink-muted: light-dark(#d5cdc2, #57483b);
+    --stage-target: light-dark(#6d4d0e, #e7c26b);
+  }
+  /* Unaware */
+  .stage[data-mark="mark-1"] {
+    --stage-bg: light-dark(#e7e3dc, #1c1b1a);
+    --stage-ink: light-dark(#1b1a18, #f2ede4);
+    --stage-muted: light-dark(#54514b, #aeaaa2);
+    --stage-accent: light-dark(#4e4a44, #c9c3b8);
+    --stage-border: light-dark(rgb(27 26 24 / 0.16), rgb(242 237 228 / 0.16));
+    --stage-on-ink: light-dark(#faf7f2, #161514);
+    --stage-on-ink-muted: light-dark(#cfcac2, #4f4c46);
+  }
+  /* Aware */
+  .stage[data-mark="mark-2"] {
+    --stage-bg: light-dark(#f5e9d6, #261c14);
+    --stage-ink: light-dark(#1b1612, #f7efe3);
+    --stage-muted: light-dark(#584b3e, #cdbea9);
+    --stage-accent: light-dark(#955806, #e9b068);
+    --stage-border: light-dark(rgb(149 88 6 / 0.24), rgb(233 176 104 / 0.28));
+    --stage-on-ink: light-dark(#fcf9f3, #1c1510);
+    --stage-on-ink-muted: light-dark(#d8cec2, #57483b);
+    --stage-target: light-dark(#6d4d0e, #ebc872);
+  }
+  /* Deliberate */
+  .stage[data-mark="mark-3"] {
+    --stage-bg: light-dark(#e4ecf8, #141d2d);
+    --stage-ink: light-dark(#121b2e, #eff4fc);
+    --stage-muted: light-dark(#3c4c6a, #b6c5de);
+    --stage-accent: light-dark(#1b44b8, #82acff);
+    --stage-border: light-dark(rgb(27 68 184 / 0.24), rgb(130 172 255 / 0.28));
+    --stage-on-ink: light-dark(#f5f8fd, #111929);
+    --stage-on-ink-muted: light-dark(#c2cee2, #414f6b);
+    --stage-target: light-dark(#6a4b0c, #ecc977);
+  }
+  /* Intuitive. Dark in both themes. */
+  .stage[data-mark="mark-4"] {
+    --stage-bg: light-dark(#182034, #1d1830);
+    --stage-ink: light-dark(#f5f0e6, #f5f1fa);
+    --stage-muted: light-dark(#bdc7dc, #c4bce0);
+    --stage-accent: light-dark(#95b8ff, #b4bcff);
+    --stage-border: light-dark(rgb(149 184 255 / 0.3), rgb(180 188 255 / 0.3));
+    --stage-card: color-mix(in srgb, #fff 9%, var(--stage-bg));
+    --stage-on-ink: light-dark(#141a29, #171327);
+    --stage-on-ink-muted: light-dark(#454d61, #4a4461);
+    --stage-target: #ecc977;
+  }
+
+  /* High contrast colours chosen in the operating system */
+  @media (forced-colors: active) {
+    .stage.stage {
+      --stage-bg: Canvas;
+      --stage-ink: CanvasText;
+      --stage-muted: CanvasText;
+      --stage-accent: Highlight;
+      --stage-border: CanvasText;
+      --stage-card: Canvas;
+      --stage-on-ink: Canvas;
+      --stage-on-ink-muted: Canvas;
+      --stage-target: CanvasText;
+    }
+  }
+}
+
+/* Declared as colours, so that the stage can fade from one mark's colours to the next. */
+@property --stage-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-muted { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-border { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-card { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-on-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-on-ink-muted { syntax: "<color>"; inherits: true; initial-value: transparent; }
+@property --stage-target { syntax: "<color>"; inherits: true; initial-value: transparent; }

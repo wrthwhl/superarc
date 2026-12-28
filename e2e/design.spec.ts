@@ -1,0 +1,178 @@
+import { expect, test, type Page } from "@playwright/test";
+
+const stage = (page: Page) => page.getByRole("region").filter({ has: page.getByRole("radiogroup") }).last();
+const mark = (page: Page, name: string) => page.getByRole("radio", { name: new RegExp(`^${name}`) });
+const target = (page: Page) => page.getByRole("button", { name: /^Mid target/ });
+
+/** Waits until every fade and movement has ended. */
+const settle = (page: Page) =>
+  page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
+
+test.beforeEach(async ({ page }) => {
+  await page.goto("design.html");
+  await page.evaluate(() => document.fonts.ready);
+});
+
+test("marks can be chosen by keyboard, and up leads to the higher mark", async ({ page }) => {
+  await mark(page, "Unaware").focus();
+  await page.keyboard.press("Space");
+  await expect(mark(page, "Unaware")).toBeChecked();
+  await page.keyboard.press("ArrowUp");
+  await expect(mark(page, "Aware")).toBeChecked();
+  await page.keyboard.press("ArrowRight");
+  await expect(mark(page, "Deliberate")).toBeChecked();
+  await page.keyboard.press("ArrowDown");
+  await expect(mark(page, "Aware")).toBeChecked();
+  await expect(mark(page, "Aware")).toBeFocused();
+  await expect(stage(page)).toHaveAttribute("data-mark", "mark-2");
+});
+
+test("the target appears only after a choice and explains itself", async ({ page }) => {
+  await expect(target(page)).toHaveCount(0);
+  await mark(page, "Aware").check();
+  const tip = page.getByText("It is the same for everyone at this level");
+
+  await target(page).focus();
+  await page.keyboard.press("Enter");
+  await expect(tip).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(tip).toBeHidden();
+
+  await target(page).hover();
+  await expect(tip).toBeVisible();
+  // It stays open while the pointer is on it, and sits next to its button.
+  await tip.hover();
+  await expect(tip).toBeVisible();
+  const [button, box] = [(await target(page).boundingBox())!, (await tip.boundingBox())!];
+  expect(Math.abs(button.x + button.width / 2 - (box.x + box.width / 2))).toBeLessThan(4);
+  expect(Math.abs(box.y - (button.y + button.height))).toBeLessThan(40);
+  await page.mouse.move(2, 2);
+  await expect(tip).toBeHidden();
+
+  await page.getByRole("button", { name: "Clear mark" }).click();
+  await expect(target(page)).toHaveCount(0);
+});
+
+for (const width of [320, 390, 700, 1280]) {
+  test(`at ${width} px the marks sit on the line, and nothing covers it`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    await mark(page, "Deliberate").check();
+    await settle(page);
+
+    const found = await stage(page).evaluate((element) => {
+      const svg = [...element.querySelectorAll<SVGSVGElement>(".curve-line")].find((s) => s.getBoundingClientRect().width > 0)!;
+      const line = [...svg.querySelectorAll("path")].flatMap((path) => {
+        const matrix = path.getScreenCTM()!;
+        const length = path.getTotalLength();
+        return Array.from({ length: 41 }, (_, i) => path.getPointAtLength((length * i) / 40).matrixTransform(matrix));
+      });
+      const center = (e: Element) => {
+        const r = e.getBoundingClientRect();
+        return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
+      };
+      line.sort((a, b) => a.x - b.x);
+      /** How far a point is from the line, also where it falls between two dots */
+      const distance = (p: { x: number; y: number }) =>
+        Math.min(
+          ...line.slice(1).map((b, i) => {
+            const a = line[i]!;
+            const [dx, dy] = [b.x - a.x, b.y - a.y];
+            const t = Math.max(0, Math.min(1, ((p.x - a.x) * dx + (p.y - a.y) * dy) / (dx * dx + dy * dy || 1)));
+            return Math.hypot(a.x + t * dx - p.x, a.y + t * dy - p.y);
+          }),
+        );
+      const boxes = [...element.querySelectorAll(".mark-card, .mark-word > *")].map((e) => e.getBoundingClientRect());
+      const cards = [...element.querySelectorAll(".mark-card")];
+      return {
+        offLine: Math.max(...[...element.querySelectorAll(".mark-point, .mark-chosen")].map((p) => distance(center(p)))),
+        covered: line.filter((l) => boxes.some((b) => l.x > b.left - 4 && l.x < b.right + 4 && l.y > b.top - 4 && l.y < b.bottom + 4)).length,
+        overlaps: boxes.filter((a, i) =>
+          boxes.some((b, j) => i !== j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom),
+        ).length,
+        cutOff: cards.filter((c) => c.scrollWidth > c.clientWidth).length,
+        points: [...element.querySelectorAll(".mark-point")].map(center),
+        pageScrollsSideways: document.documentElement.scrollWidth > innerWidth,
+      };
+    });
+
+    expect(found).toMatchObject({ covered: 0, overlaps: 0, cutOff: 0, pageScrollsSideways: false });
+    expect(found.offLine).toBeLessThan(3);
+    // From Unaware at the bottom left to Intuitive at the top right
+    for (const [i, point] of found.points.slice(1).entries()) {
+      expect(point.x).toBeGreaterThan(found.points[i]!.x);
+      expect(point.y).toBeLessThan(found.points[i]!.y);
+    }
+  });
+}
+
+test("the chosen point travels along the line, and stays still with reduced motion", async ({ page }) => {
+  const moving = () => page.evaluate(() => document.getAnimations().map((a) => (a as CSSTransition).transitionProperty));
+  await mark(page, "Unaware").check();
+  await settle(page);
+  await mark(page, "Intuitive").check();
+  expect(await moving()).toContain("--u");
+  await settle(page);
+
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await mark(page, "Unaware").check();
+  expect(await moving()).toEqual([]);
+});
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`text and symbols have enough contrast on every stage, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const weak: string[] = [];
+    for (const name of [undefined, "Unaware", "Aware", "Deliberate", "Intuitive"]) {
+      if (name) await mark(page, name).check();
+      weak.push(
+        ...(await stage(page).evaluate((element, name) => {
+          const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
+          const luminance = (color: string) => {
+            context.fillStyle = color;
+            context.fillRect(0, 0, 1, 1);
+            const [r, g, b] = [...context.getImageData(0, 0, 1, 1).data].map((v) =>
+              v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4,
+            );
+            return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
+          };
+          const contrast = (a: string, b: string) => {
+            const [low, high] = [luminance(a), luminance(b)].sort((x, y) => x - y);
+            return (high! + 0.05) / (low! + 0.05);
+          };
+          const style = (e: Element) => getComputedStyle(e);
+          const ground = style(element).backgroundColor;
+          // Symbols and lines need 3, text needs 4.5 (WCAG 2.2, 1.4.3 and 1.4.11).
+          const pairs: [string, string, string, number][] = [
+            ...[...element.querySelectorAll(".label, .title, .button-quiet, .mark-word > *")].map(
+              (e): [string, string, string, number] => [e.className, style(e).color, ground, 4.5],
+            ),
+            ...[...element.querySelectorAll(".mark-card")].flatMap((card) =>
+              [...card.querySelectorAll(".mark-name, .mark-meaning")].map((e): [string, string, string, number] => [
+                `${e.textContent} on its card`,
+                style(e).color,
+                style(card).backgroundColor,
+                4.5,
+              ]),
+            ),
+            ...[...element.querySelectorAll(".curve-line path")].map((e): [string, string, string, number] => ["line", style(e).stroke, ground, 3]),
+            ...[...element.querySelectorAll(".mark-chosen")].map((e): [string, string, string, number] => ["chosen", style(e).backgroundColor, ground, 3]),
+            ...[...element.querySelectorAll(".target")].map((e): [string, string, string, number] => ["target", style(e).color, ground, 3]),
+          ];
+          return pairs
+            .filter(([, a, b, least]) => contrast(a, b) < least)
+            .map(([what, a, b]) => `${name}: ${what} ${contrast(a, b).toFixed(2)}`);
+        }, name)),
+      );
+    }
+    expect(weak).toEqual([]);
+  });
+}
+
+test("the app itself does not use the design yet, and the design loads from no other server", async ({ page, baseURL }) => {
+  const requests: string[] = [];
+  page.on("request", (r) => requests.push(r.url()));
+  await page.goto("", { waitUntil: "networkidle" });
+  expect(requests.filter((url) => /\.(css|woff2)$/.test(url))).toEqual([]);
+  await page.goto("design.html", { waitUntil: "networkidle" });
+  expect(requests.filter((url) => !url.startsWith(baseURL!) && !url.startsWith("data:"))).toEqual([]);
+});

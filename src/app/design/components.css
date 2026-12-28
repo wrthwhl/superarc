@@ -1,0 +1,136 @@
+@layer components {
+  /* Typewriter label */
+  .label {
+    margin: 0;
+    font: 400 var(--text-label) / 1.4 var(--font-label);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-muted);
+  }
+  .stage .label {
+    color: var(--stage-muted);
+  }
+
+  .title {
+    margin: 0;
+    font: 550 var(--text-title) / 1.15 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+
+  .button {
+    min-block-size: var(--touch);
+    padding-inline: 16px;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1.5px solid var(--border-strong);
+    border-radius: var(--radius-full);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--text-small);
+    font-weight: 600;
+    cursor: pointer;
+    transition:
+      background-color var(--fast),
+      border-color var(--fast),
+      color var(--fast);
+  }
+  .button:hover {
+    background: var(--surface-hover);
+    border-color: var(--ink);
+  }
+  .button-primary,
+  .button-primary:hover {
+    border-color: var(--ink);
+    background: var(--ink);
+    color: var(--bg);
+  }
+
+  /* Looks like a link in typewriter letters, for a quiet action on the stage */
+  .button-quiet {
+    min-block-size: var(--touch);
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--stage-muted, var(--ink-muted));
+    font: 400 var(--text-label) / 1 var(--font-label);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+  }
+  .button-quiet:hover {
+    color: var(--stage-ink, var(--ink));
+  }
+
+  .flag[aria-pressed="true"][data-kind="strength"] {
+    background: var(--strength);
+    border-color: var(--strength);
+    color: var(--on-strength);
+  }
+  .flag[aria-pressed="true"][data-kind="focus"] {
+    background: var(--focus);
+    border-color: var(--focus);
+    color: var(--on-focus);
+  }
+
+  .person {
+    inline-size: 22px;
+    block-size: 22px;
+    display: inline-grid;
+    place-items: center;
+    isolation: isolate;
+    position: relative;
+    font: 400 0.75rem / 1 var(--font-label);
+  }
+  .person::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+  }
+  .person[data-by="self"] {
+    color: var(--on-self);
+  }
+  .person[data-by="self"]::before {
+    inset: 0;
+    border-radius: 50%;
+    background: var(--self);
+  }
+  .person[data-by="lead"] {
+    color: var(--on-lead);
+  }
+  .person[data-by="lead"]::before {
+    inset: 2px;
+    border-radius: 3px;
+    rotate: 45deg;
+    background: var(--lead);
+  }
+
+  .stage {
+    padding: 22px 26px 26px;
+    border: 1px solid var(--stage-border);
+    border-radius: var(--radius-l);
+    background: var(--stage-bg);
+    color: var(--stage-ink);
+    box-shadow: var(--shadow);
+    /* The colours themselves fade, so everything on the stage changes together. */
+    transition-property:
+      --stage-bg, --stage-ink, --stage-muted, --stage-accent, --stage-border, --stage-card, --stage-on-ink,
+      --stage-on-ink-muted, --stage-target;
+    transition-duration: var(--slow);
+    transition-timing-function: var(--ease);
+  }
+  @media (width < 43rem) {
+    .stage {
+      padding: 16px 14px 18px;
+    }
+  }
+
+  @media (forced-colors: active) {
+    .flag[aria-pressed="true"] {
+      border: 3px solid Highlight;
+    }
+    .person::before {
+      border: 1.5px solid CanvasText;
+    }
+  }
+}
