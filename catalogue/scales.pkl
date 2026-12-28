@@ -4,13 +4,14 @@ import "Catalogue.pkl"
 // Based on the four stages of competence, from unconscious incompetence to unconscious competence.
 // A mark describes the moments when the behaviour mattered, not the person. Someone who did not
 // notice in the moment can still see it afterwards, so everyone can choose any of the four.
+// With the first two marks the behaviour was not shown, with the last two it was.
 fourStages: Catalogue.Scale = new {
   id = "four-stages"
   version = 1
   marks {
-    new { id = "mark-1"; name = "Unaware"; meaning = "Did not meet the behaviour, and did not notice in the moment." }
-    new { id = "mark-2"; name = "Aware"; meaning = "Did not meet the behaviour, but noticed in the moment." }
-    new { id = "mark-3"; name = "Deliberate"; meaning = "Met the behaviour with conscious effort." }
-    new { id = "mark-4"; name = "Intuitive"; meaning = "Met the behaviour without having to think about it." }
+    new { id = "mark-1"; name = "Unaware"; meaning = "Not realizing when it counts" }
+    new { id = "mark-2"; name = "Aware"; meaning = "Honing the skill" }
+    new { id = "mark-3"; name = "Deliberate"; meaning = "Takes conscious effort" }
+    new { id = "mark-4"; name = "Intuitive"; meaning = "Happens subconsciously" }
   }
 }
