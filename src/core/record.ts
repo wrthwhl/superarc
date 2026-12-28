@@ -25,10 +25,13 @@ type Wording = z.infer<typeof wording>;
 /** Random, so records made in different browsers never share one by accident. */
 const recordId = z.uuid();
 
+/** Set when the record came in a hand-over, so from the other person. Absent on one's own. See isHidden. */
+const received = z.literal(true).optional();
+
 export const savedRecord = z
   .discriminatedUnion("type", [
-    z.strictObject({ id: recordId, type: z.literal("assessment"), assessment, wording }),
-    z.strictObject({ id: recordId, type: z.literal("focus"), focus, wording }),
+    z.strictObject({ id: recordId, type: z.literal("assessment"), received, assessment, wording }),
+    z.strictObject({ id: recordId, type: z.literal("focus"), received, focus, wording }),
   ])
   .superRefine(checkReferences);
 
@@ -52,10 +55,14 @@ export function focusRecord(id: string, focus: Focus, profile: Profile): SavedRe
 }
 
 /**
- * A copy of a record with only some of its flags and notes, given by their position.
+ * A copy of a record to hand over, with only some of its flags and notes, given by their position.
  * Wording that only a left-out note needed goes too, since it would give away what the note was about.
  */
-export function withOnly(record: SavedRecord, flags: ReadonlySet<number>, notes: ReadonlySet<number>): SavedRecord {
+export function withOnly(
+  { received: _, ...record }: SavedRecord,
+  flags: ReadonlySet<number>,
+  notes: ReadonlySet<number>,
+): SavedRecord {
   if (record.type !== "assessment") return record;
   const assessment = {
     ...record.assessment,

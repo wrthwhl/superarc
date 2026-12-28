@@ -110,6 +110,7 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 * `parseProfile` and `parseAssessment` check data from a file and list every problem at once.
 * `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
 * `gapToTarget` gives the steps from each mark to the target of a level. A mark above the target stays as it is.
+* `isHidden` says whether an assessment from the other person must stay hidden for now.
 * `writeFile`, `readFile` and `importFile` handle the export files. See [Saved data](#saved-data).
 
 An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed. A flag stores the skill and behaviour id, plus the behaviour's text as it read on the day. Rewording a behaviour therefore never breaks a flag, and the flag still shows what was judged.
@@ -154,9 +155,16 @@ The files are JSON:
 
 **An import never replaces a saved record.** It adds what is new and names the records that are already there with other content. A hand-over can hold fewer notes than the original, so replacing could delete some. To take the file's version, delete the saved record first. A file with any problem is refused as a whole.
 
+**The other person's marks stay hidden until you have marked too,** so that neither of you influences the other. The page says that a received assessment is there and which skills it marks. It shows no marks, flags or notes, because flags and notes hint at the marks.
+
+* An assessment counts as received when it came in a hand-over. The record keeps this as `received`, also in a backup.
+* It opens as a whole, once there is an assessment by the other side for the same person, profile and level that marks all the same skills. Opening skill by skill would show how strict the other person is while skills are still left to mark.
+* The two may be dated up to 30 days apart, so that last quarter's assessment does not open this quarter's.
+* This works in both directions: for a lead who receives the person's marks, and for a person who receives the lead's.
+
 **What this does not protect:**
 
-* Files are not encrypted. Anyone who has one can read it, also outside the app.
+* Files are not encrypted. Anyone who has one can read it, also outside the app and before marking. A backup includes hidden marks too.
 * Anyone who uses the same browser profile can see what is saved there.
 * Browsers may delete a site's data to free space or after a long time without a visit. After an import, the app asks the browser to keep the data, and it shows the answer and the date of the last backup. A browser may refuse.
 

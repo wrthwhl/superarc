@@ -57,17 +57,23 @@ export interface ImportResult {
 /**
  * Adds the records of a file to a store and never replaces a saved one. A hand-over may hold fewer notes than
  * its sender has, so taking it over blindly could delete some. A file with any problem changes nothing.
+ * What a hand-over adds is marked as received. A backup keeps the marking its records had.
  */
 export async function importFile(text: string, store: RecordStore): Promise<ImportResult> {
   const { kind, records } = readFile(text);
   const saved = new Map((await store.list()).map((r) => [r.id, r]));
   const result: ImportResult = { kind, added: [], unchanged: [], different: [] };
-  for (const record of records) {
+  for (const incoming of records) {
+    const record: SavedRecord = kind === "hand-over" ? { ...incoming, received: true } : incoming;
     const existing = saved.get(record.id);
-    // Both were parsed, which puts their fields in the same order.
-    const outcome = !existing ? "added" : JSON.stringify(existing) === JSON.stringify(record) ? "unchanged" : "different";
+    const outcome = !existing ? "added" : content(existing) === content(record) ? "unchanged" : "different";
     result[outcome].push(record);
   }
   if (result.added.length > 0) await store.save(result.added);
   return result;
+}
+
+/** For comparing two parsed records. Parsing puts their fields in the same order. Who sent it is not content. */
+function content({ received: _, ...record }: SavedRecord): string {
+  return JSON.stringify(record);
 }

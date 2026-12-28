@@ -79,4 +79,5 @@ test("leaves out unshared flags and notes, with no trace of what they were about
   assert.deepEqual(shared.assessment.notes, [{ text: "Ein ruhiges Quartal 🌱" }]);
   assert.doesNotMatch(JSON.stringify(shared), /testing|Kim/); // only the first note mentioned testing
   assert.deepEqual(parseRecords([shared]), [shared]);
+  assert.deepEqual(withOnly({ ...self!, received: true }, new Set([0]), new Set([1])), shared);
 });

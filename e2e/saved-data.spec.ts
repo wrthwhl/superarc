@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
-import { readFile, withOnly, writeFile } from "../src/core/index.ts";
-import { sampleRecords } from "../test/helpers.ts";
+import { assessmentRecord, readFile, withOnly, writeFile } from "../src/core/index.ts";
+import { assess, sampleRecords, softwareEngineer } from "../test/helpers.ts";
 
 const records = sampleRecords();
 const backup = writeFile("backup", records, new Date("2026-04-03T10:00:00Z"));
@@ -70,6 +70,33 @@ test("a hand-over holds only what was ticked", async ({ page }) => {
   expect(content.records).toEqual([withOnly(records[0]!, new Set(), new Set([1]))]);
   // Sharing something is not a backup.
   await expect(page.getByText("There is no backup yet.")).toBeVisible();
+});
+
+test("a received assessment stays hidden until the other side has marked the same skills", async ({ page }) => {
+  await open(page);
+  const [self, lead] = records;
+  await importText(page, writeFile("hand-over", [self!], new Date()));
+
+  const received = page.getByRole("group", { name: "Own assessment of robin" });
+  const expectHidden = async () => {
+    await expect(received).toContainText("hidden");
+    await expect(received).toContainText("Code review, Small, well-described changes");
+    // Not even in the page's source. Testing appears only in a note.
+    expect(await received.innerHTML()).not.toMatch(/Unaware|Aware|Deliberate|Intuitive|mark-\d|strength|focus|Testing|Kim|Quartal/);
+    await expect(received.getByRole("checkbox")).toHaveCount(0);
+  };
+  await expectHidden();
+  await page.reload();
+  await expectHidden();
+
+  // The lead has marked one of the two skills, then both.
+  await importText(page, writeFile("backup", [lead!], new Date()));
+  await expect(page.getByRole("group")).toHaveCount(2);
+  await expectHidden();
+  const complete = assess("lead", { "code-review": "mark-2", "small-changes": "mark-3" });
+  await importText(page, writeFile("backup", [assessmentRecord(crypto.randomUUID(), complete, softwareEngineer)], new Date()));
+  await expect(received).toContainText("Code review: Deliberate");
+  await expect(received).toContainText("Paired with Kim");
 });
 
 test("a damaged file is refused and changes nothing", async ({ page }) => {
