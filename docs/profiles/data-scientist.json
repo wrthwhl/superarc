@@ -71,7 +71,7 @@
           ],
           "sources": [
             {
-              "name": "O*NET 15-2051.00 Data Scientists",
+              "name": "O*NET OnLine: 15-2051.00 Data Scientists",
               "url": "https://www.onetonline.org/link/summary/15-2051.00",
               "licence": "CC BY 4.0"
             }
@@ -113,7 +113,7 @@
           ],
           "sources": [
             {
-              "name": "O*NET 15-2051.00 Data Scientists",
+              "name": "O*NET OnLine: 15-2051.00 Data Scientists",
               "url": "https://www.onetonline.org/link/summary/15-2051.00",
               "licence": "CC BY 4.0"
             },
@@ -159,7 +159,7 @@
           ],
           "sources": [
             {
-              "name": "O*NET 15-2051.00 Data Scientists",
+              "name": "O*NET OnLine: 15-2051.00 Data Scientists",
               "url": "https://www.onetonline.org/link/summary/15-2051.00",
               "licence": "CC BY 4.0"
             },
@@ -187,16 +187,16 @@
           },
           "behaviours": [
             {
-              "text": "Reviews the design and every assigned line of a change, not only its style"
+              "text": "Reads all the code they were asked to review and judges its design, not only its style"
             },
             {
-              "text": "Approves a change once it clearly improves the codebase, without holding it for perfection"
+              "text": "Does not hold up a change over minor flaws once it leaves the code better than before"
             },
             {
               "text": "Explains the reason behind each requested change"
             },
             {
-              "text": "Labels comments by severity, such as required, optional or nit"
+              "text": "Makes clear which comments must be resolved before merging and which are only suggestions"
             },
             {
               "text": "Checks that tests cover the changed behaviour and are well designed"
@@ -261,7 +261,7 @@
           ],
           "sources": [
             {
-              "name": "O*NET 15-1252.00 Software Developers",
+              "name": "O*NET OnLine: 15-1252.00 Software Developers",
               "url": "https://www.onetonline.org/link/summary/15-1252.00",
               "licence": "CC BY 4.0"
             },
@@ -308,12 +308,12 @@
           ],
           "sources": [
             {
-              "name": "O*NET 15-1252.00 Software Developers",
+              "name": "O*NET OnLine: 15-1252.00 Software Developers",
               "url": "https://www.onetonline.org/link/summary/15-1252.00",
               "licence": "CC BY 4.0"
             },
             {
-              "name": "O*NET 15-2051.00 Data Scientists",
+              "name": "O*NET OnLine: 15-2051.00 Data Scientists",
               "url": "https://www.onetonline.org/link/summary/15-2051.00",
               "licence": "CC BY 4.0"
             },
