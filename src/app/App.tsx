@@ -49,7 +49,7 @@ function ProfileSection({ profile }: { profile: Profile }) {
           <h4>Behaviours</h4>
           <ul>
             {skill.behaviours.map((behaviour) => (
-              <li key={behaviour.text}>
+              <li key={behaviour.id}>
                 {behaviour.text}
                 {behaviour.fromLevel && ` (from ${levelNames.get(behaviour.fromLevel)})`}
               </li>
