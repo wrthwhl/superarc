@@ -1,0 +1,47 @@
+name: Profiles
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  in-sync:
+    name: Generated profiles are in sync
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PKL_VERSION: 0.29.1
+      # Published at https://repo1.maven.org/maven2/org/pkl-lang/pkl-cli-linux-amd64/
+      PKL_SHA256: 0925a87b00f19d40c4cf8a3eadb0b2af3138f2a8c15071966d51f5c737b42804
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Install Pkl
+        run: |
+          mkdir -p "$RUNNER_TEMP/bin"
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/bin/pkl" \
+            "https://github.com/apple/pkl/releases/download/$PKL_VERSION/pkl-linux-amd64"
+          echo "$PKL_SHA256  $RUNNER_TEMP/bin/pkl" | sha256sum --check
+          chmod +x "$RUNNER_TEMP/bin/pkl"
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+
+      # Start from an empty folder, so the page of a removed profile also counts as stale.
+      - name: Rebuild the profiles
+        run: |
+          rm -f docs/profiles/*.md
+          catalogue/build.sh
+
+      # Staging first makes new and deleted files show up in the diff.
+      - name: Compare with the committed files
+        run: |
+          git add --all docs/profiles
+          if ! git diff --cached --exit-code -- docs/profiles; then
+            echo "::error::docs/profiles is out of date. Run catalogue/build.sh and commit the result. If you removed a profile, delete its page too."
+            exit 1
+          fi
