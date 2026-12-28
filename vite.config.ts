@@ -1,11 +1,12 @@
 import react from "@vitejs/plugin-react";
 import { createServer, defineConfig, type Plugin } from "vite";
 
-/** Writes the page into the HTML file, so that it is visible before the script has loaded. */
+/** Writes the app into index.html, and into no other page, so that it is visible before the script has loaded. */
 const prerender: Plugin = {
   name: "prerender",
   apply: "build",
-  async transformIndexHtml(page) {
+  async transformIndexHtml(page, { path }) {
+    if (path !== "/index.html") return;
     const server = await createServer({
       configFile: false,
       appType: "custom",
