@@ -1,0 +1,300 @@
+{
+  "profile": {
+    "id": "software-engineer",
+    "name": "Software Engineer",
+    "note": "Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts and the target marks are choices made for this example. No source defines them.",
+    "scale": {
+      "id": "four-stages",
+      "version": 1,
+      "marks": [
+        {
+          "id": "mark-1",
+          "name": "Unconscious incompetence",
+          "meaning": "Does not yet meet the behaviour and is not aware of it."
+        },
+        {
+          "id": "mark-2",
+          "name": "Conscious incompetence",
+          "meaning": "Does not yet meet the behaviour and knows it."
+        },
+        {
+          "id": "mark-3",
+          "name": "Conscious competence",
+          "meaning": "Meets the behaviour with deliberate effort."
+        },
+        {
+          "id": "mark-4",
+          "name": "Unconscious competence",
+          "meaning": "Meets the behaviour without needing to think about it."
+        }
+      ]
+    },
+    "levels": [
+      {
+        "id": "junior",
+        "name": "Junior"
+      },
+      {
+        "id": "mid",
+        "name": "Mid"
+      },
+      {
+        "id": "senior",
+        "name": "Senior"
+      }
+    ],
+    "requirements": [
+      {
+        "skill": {
+          "id": "code-review",
+          "name": "Code review",
+          "summary": "Catches defects and design problems in a change before it merges, and helps its author improve it.",
+          "domain": {
+            "id": "software-delivery",
+            "name": "Software delivery"
+          },
+          "behaviours": [
+            {
+              "text": "Reviews the design and every assigned line of a change, not only its style"
+            },
+            {
+              "text": "Approves a change once it clearly improves the codebase, without holding it for perfection"
+            },
+            {
+              "text": "Explains the reason behind each requested change"
+            },
+            {
+              "text": "Labels comments by severity, such as required, optional or nit"
+            },
+            {
+              "text": "Checks that tests cover the changed behaviour and are well designed"
+            },
+            {
+              "text": "Responds to review requests within the team's agreed time"
+            },
+            {
+              "text": "Flags unnecessary complexity and features built for needs that may never arrive",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Spots failure cases that the author did not consider",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Uses reviews to coach authors and to point to the team's standards",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "Google Engineering Practices: code review guide",
+              "url": "https://google.github.io/eng-practices/review/reviewer/",
+              "licence": "CC BY 3.0"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-4"
+        }
+      },
+      {
+        "skill": {
+          "id": "small-changes",
+          "name": "Small, well-described changes",
+          "summary": "Makes changes that reviewers can understand quickly and that are safe to merge.",
+          "domain": {
+            "id": "software-delivery",
+            "name": "Software delivery"
+          },
+          "behaviours": [
+            {
+              "text": "Keeps each change to one self-contained purpose"
+            },
+            {
+              "text": "Includes the tests for a change in the same change"
+            },
+            {
+              "text": "Writes a description that says what changed and why"
+            },
+            {
+              "text": "Keeps the build working after every change"
+            },
+            {
+              "text": "Separates refactoring from changes in behaviour",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Splits large work into a sequence of changes that can be reviewed one by one",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Plans the order of a series of changes so that each one stands on its own",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "Google Engineering Practices: guide for change authors",
+              "url": "https://google.github.io/eng-practices/review/developer/",
+              "licence": "CC BY 3.0"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-4"
+        }
+      },
+      {
+        "skill": {
+          "id": "testing",
+          "name": "Testing",
+          "summary": "Shows that the code does what it should and keeps doing it.",
+          "domain": {
+            "id": "software-delivery",
+            "name": "Software delivery"
+          },
+          "behaviours": [
+            {
+              "text": "Writes tests for the behaviour they change"
+            },
+            {
+              "text": "Writes tests that fail for the right reason and say what broke"
+            },
+            {
+              "text": "Runs the tests before asking for review"
+            },
+            {
+              "text": "Chooses the kind of test that fits the risk, such as unit or integration",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Improves tests that are slow, flaky or unclear",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "O*NET 15-1252.00 Software Developers",
+              "url": "https://www.onetonline.org/link/summary/15-1252.00",
+              "licence": "CC BY 4.0"
+            },
+            {
+              "name": "Google Engineering Practices: code review guide",
+              "url": "https://google.github.io/eng-practices/review/reviewer/",
+              "licence": "CC BY 3.0"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-4"
+        }
+      },
+      {
+        "skill": {
+          "id": "software-design",
+          "name": "Software design",
+          "summary": "Shapes software so that it meets the need and stays simple to change.",
+          "domain": {
+            "id": "software-design",
+            "name": "Software design"
+          },
+          "behaviours": [
+            {
+              "text": "Clarifies requirements and constraints before designing"
+            },
+            {
+              "text": "Chooses the simplest design that meets the need"
+            },
+            {
+              "text": "Explains design trade-offs in writing",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Designs for the failure cases that matter, such as bad input and unavailable dependencies",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Shapes design decisions that span several teams and records why they were made",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "O*NET 15-1252.00 Software Developers",
+              "url": "https://www.onetonline.org/link/summary/15-1252.00",
+              "licence": "CC BY 4.0"
+            },
+            {
+              "name": "Google Engineering Practices: code review guide",
+              "url": "https://google.github.io/eng-practices/review/reviewer/",
+              "licence": "CC BY 3.0"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-4"
+        }
+      },
+      {
+        "skill": {
+          "id": "communicating-technical-work",
+          "name": "Communicating technical work",
+          "summary": "Gets technical results and status across to the people who must act on them.",
+          "domain": {
+            "id": "communication",
+            "name": "Communication"
+          },
+          "behaviours": [
+            {
+              "text": "Writes updates that the audience can act on, with the conclusion first"
+            },
+            {
+              "text": "Adapts the level of detail to the audience's background"
+            },
+            {
+              "text": "States assumptions and limits alongside results"
+            },
+            {
+              "text": "Raises risks and changes in status early",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Presents recommendations to stakeholders and handles their objections",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "O*NET 15-1252.00 Software Developers",
+              "url": "https://www.onetonline.org/link/summary/15-1252.00",
+              "licence": "CC BY 4.0"
+            },
+            {
+              "name": "O*NET 15-2051.00 Data Scientists",
+              "url": "https://www.onetonline.org/link/summary/15-2051.00",
+              "licence": "CC BY 4.0"
+            },
+            {
+              "name": "ESCO occupation: data scientist",
+              "url": "https://esco.ec.europa.eu/en/classification/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2F258e46f9-0075-4a2e-adae-1ff0477e0f30",
+              "licence": "ESCO reuse terms (Decision 2011/833/EU)"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-4"
+        }
+      }
+    ]
+  }
+}

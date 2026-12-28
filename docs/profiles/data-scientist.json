@@ -1,0 +1,335 @@
+{
+  "profile": {
+    "id": "data-scientist",
+    "name": "Data Scientist",
+    "note": "Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts and the target marks are choices made for this example. No source defines them.",
+    "scale": {
+      "id": "four-stages",
+      "version": 1,
+      "marks": [
+        {
+          "id": "mark-1",
+          "name": "Unconscious incompetence",
+          "meaning": "Does not yet meet the behaviour and is not aware of it."
+        },
+        {
+          "id": "mark-2",
+          "name": "Conscious incompetence",
+          "meaning": "Does not yet meet the behaviour and knows it."
+        },
+        {
+          "id": "mark-3",
+          "name": "Conscious competence",
+          "meaning": "Meets the behaviour with deliberate effort."
+        },
+        {
+          "id": "mark-4",
+          "name": "Unconscious competence",
+          "meaning": "Meets the behaviour without needing to think about it."
+        }
+      ]
+    },
+    "levels": [
+      {
+        "id": "junior",
+        "name": "Junior"
+      },
+      {
+        "id": "mid",
+        "name": "Mid"
+      },
+      {
+        "id": "senior",
+        "name": "Senior"
+      }
+    ],
+    "requirements": [
+      {
+        "skill": {
+          "id": "problem-framing",
+          "name": "Problem framing",
+          "summary": "Turns a business question into work that data can answer.",
+          "domain": {
+            "id": "machine-learning",
+            "name": "Machine learning"
+          },
+          "behaviours": [
+            {
+              "text": "Turns a business question into a question that data can answer"
+            },
+            {
+              "text": "Agrees with stakeholders how success will be judged before building"
+            },
+            {
+              "text": "Checks whether data analysis is the right tool for the problem",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Recommends data-driven solutions to stakeholders and stops work that will not pay off",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "O*NET 15-2051.00 Data Scientists",
+              "url": "https://www.onetonline.org/link/summary/15-2051.00",
+              "licence": "CC BY 4.0"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-4"
+        }
+      },
+      {
+        "skill": {
+          "id": "data-preparation",
+          "name": "Data preparation",
+          "summary": "Makes raw data fit for analysis, in a way others can repeat.",
+          "domain": {
+            "id": "machine-learning",
+            "name": "Machine learning"
+          },
+          "behaviours": [
+            {
+              "text": "Cleans raw data with steps that are written as code and can be repeated"
+            },
+            {
+              "text": "Checks data quality and missing values before modelling"
+            },
+            {
+              "text": "Records where each dataset comes from and what it contains"
+            },
+            {
+              "text": "Chooses samples that represent the population being modelled",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Sets up data quality checks that run automatically in the team's pipelines",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "O*NET 15-2051.00 Data Scientists",
+              "url": "https://www.onetonline.org/link/summary/15-2051.00",
+              "licence": "CC BY 4.0"
+            },
+            {
+              "name": "ESCO occupation: data scientist",
+              "url": "https://esco.ec.europa.eu/en/classification/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2F258e46f9-0075-4a2e-adae-1ff0477e0f30",
+              "licence": "ESCO reuse terms (Decision 2011/833/EU)"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-4",
+          "senior": "mark-4"
+        }
+      },
+      {
+        "skill": {
+          "id": "model-evaluation",
+          "name": "Model evaluation",
+          "summary": "Shows whether a model is good enough for the decision it supports.",
+          "domain": {
+            "id": "machine-learning",
+            "name": "Machine learning"
+          },
+          "behaviours": [
+            {
+              "text": "Chooses metrics that match the decision the model supports"
+            },
+            {
+              "text": "Tests on data that was not used for training"
+            },
+            {
+              "text": "Compares models on the same data and the same metrics"
+            },
+            {
+              "text": "Reports uncertainty alongside results"
+            },
+            {
+              "text": "Checks whether the evaluation data resembles production use",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "O*NET 15-2051.00 Data Scientists",
+              "url": "https://www.onetonline.org/link/summary/15-2051.00",
+              "licence": "CC BY 4.0"
+            },
+            {
+              "name": "ESCO occupation: data scientist",
+              "url": "https://esco.ec.europa.eu/en/classification/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2F258e46f9-0075-4a2e-adae-1ff0477e0f30",
+              "licence": "ESCO reuse terms (Decision 2011/833/EU)"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-4"
+        }
+      },
+      {
+        "skill": {
+          "id": "code-review",
+          "name": "Code review",
+          "summary": "Catches defects and design problems in a change before it merges, and helps its author improve it.",
+          "domain": {
+            "id": "software-delivery",
+            "name": "Software delivery"
+          },
+          "behaviours": [
+            {
+              "text": "Reviews the design and every assigned line of a change, not only its style"
+            },
+            {
+              "text": "Approves a change once it clearly improves the codebase, without holding it for perfection"
+            },
+            {
+              "text": "Explains the reason behind each requested change"
+            },
+            {
+              "text": "Labels comments by severity, such as required, optional or nit"
+            },
+            {
+              "text": "Checks that tests cover the changed behaviour and are well designed"
+            },
+            {
+              "text": "Responds to review requests within the team's agreed time"
+            },
+            {
+              "text": "Flags unnecessary complexity and features built for needs that may never arrive",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Spots failure cases that the author did not consider",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Uses reviews to coach authors and to point to the team's standards",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "Google Engineering Practices: code review guide",
+              "url": "https://google.github.io/eng-practices/review/reviewer/",
+              "licence": "CC BY 3.0"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-3"
+        }
+      },
+      {
+        "skill": {
+          "id": "testing",
+          "name": "Testing",
+          "summary": "Shows that the code does what it should and keeps doing it.",
+          "domain": {
+            "id": "software-delivery",
+            "name": "Software delivery"
+          },
+          "behaviours": [
+            {
+              "text": "Writes tests for the behaviour they change"
+            },
+            {
+              "text": "Writes tests that fail for the right reason and say what broke"
+            },
+            {
+              "text": "Runs the tests before asking for review"
+            },
+            {
+              "text": "Chooses the kind of test that fits the risk, such as unit or integration",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Improves tests that are slow, flaky or unclear",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "O*NET 15-1252.00 Software Developers",
+              "url": "https://www.onetonline.org/link/summary/15-1252.00",
+              "licence": "CC BY 4.0"
+            },
+            {
+              "name": "Google Engineering Practices: code review guide",
+              "url": "https://google.github.io/eng-practices/review/reviewer/",
+              "licence": "CC BY 3.0"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-3"
+        }
+      },
+      {
+        "skill": {
+          "id": "communicating-technical-work",
+          "name": "Communicating technical work",
+          "summary": "Gets technical results and status across to the people who must act on them.",
+          "domain": {
+            "id": "communication",
+            "name": "Communication"
+          },
+          "behaviours": [
+            {
+              "text": "Writes updates that the audience can act on, with the conclusion first"
+            },
+            {
+              "text": "Adapts the level of detail to the audience's background"
+            },
+            {
+              "text": "States assumptions and limits alongside results"
+            },
+            {
+              "text": "Raises risks and changes in status early",
+              "fromLevel": "mid"
+            },
+            {
+              "text": "Presents recommendations to stakeholders and handles their objections",
+              "fromLevel": "senior"
+            }
+          ],
+          "sources": [
+            {
+              "name": "O*NET 15-1252.00 Software Developers",
+              "url": "https://www.onetonline.org/link/summary/15-1252.00",
+              "licence": "CC BY 4.0"
+            },
+            {
+              "name": "O*NET 15-2051.00 Data Scientists",
+              "url": "https://www.onetonline.org/link/summary/15-2051.00",
+              "licence": "CC BY 4.0"
+            },
+            {
+              "name": "ESCO occupation: data scientist",
+              "url": "https://esco.ec.europa.eu/en/classification/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2F258e46f9-0075-4a2e-adae-1ff0477e0f30",
+              "licence": "ESCO reuse terms (Decision 2011/833/EU)"
+            }
+          ]
+        },
+        "targets": {
+          "junior": "mark-3",
+          "mid": "mark-3",
+          "senior": "mark-4"
+        }
+      }
+    ]
+  }
+}
