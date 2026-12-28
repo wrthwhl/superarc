@@ -102,6 +102,18 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 
 **Not in version 1:** multiple users, sign-in, HR system integrations, reminders, pay or promotion features.
 
+## Code
+
+`src/core/` is plain TypeScript with no user interface. It never reads Pkl, only the generated JSON. A React app will sit on top of it later.
+
+* `parseProfile` and `parseAssessment` check data from a file and list every problem at once.
+* `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
+* `gapToTarget` gives the steps from each mark to the target of a level. A mark above the target stays as it is.
+
+An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed.
+
+With Node 22.18 or later, run `npm install`, then `npm test` for the tests and `npm run check` for the types. A check runs both on every pull request.
+
 ## Catalogue files
 
 The catalogue is written in [Pkl](https://pkl-lang.org), a typed configuration language, and checked when it is built.
@@ -117,18 +129,6 @@ The build rejects a missing target, a target for an unknown level, a target that
 The example profiles describe an invented team. Their skills and behaviours are written in our own words from public sources, each listed on the skill and credited in [ATTRIBUTION.md](ATTRIBUTION.md). The sources do not endorse Superarc, and none of them defines the levels or the target marks.
 
 To rebuild, install Pkl and run `catalogue/build.sh`.
-
-## Code
-
-`src/core/` is plain TypeScript with no user interface. It never reads Pkl, only the generated JSON. A React app will sit on top of it later.
-
-* `parseProfile` and `parseAssessment` check data from a file and list every problem at once.
-* `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
-* `gapToTarget` gives the steps from each mark to the target of a level. A mark above the target stays as it is.
-
-An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed.
-
-With Node 22.18 or later, run `npm install`, then `npm test` for the tests and `npm run check` for the types. A check runs both on every pull request.
 
 ## To review later
 
