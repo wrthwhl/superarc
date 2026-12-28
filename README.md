@@ -1,6 +1,6 @@
 # Superarc
 
-A design for a tool that helps a team grow through competency-based feedback. The name is a working name. The design comes first. The code so far is a small core with no screens yet: it reads a profile, compares a self and a lead assessment, and shows the gap to target. See [Code](#code).
+A design for a tool that helps a team grow through competency-based feedback. The name is a working name. The design comes first. The code so far is a small core that reads a profile, compares a self and a lead assessment, and shows the gap to target, and an app that only lists the example profiles on a plain page. The real screens follow once their visual design is chosen. See [Code](#code).
 
 The name stands for the aim: growth that compounds, because each round of feedback builds on the last.
 
@@ -104,7 +104,7 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 
 ## Code
 
-`src/core/` is plain TypeScript with no user interface. It never reads Pkl, only the generated JSON. A React app will sit on top of it later.
+`src/core/` is plain TypeScript with no user interface. It never reads Pkl, only the generated JSON. It is type-checked without browser or Node types, so using either in it fails the check.
 
 * `parseProfile` and `parseAssessment` check data from a file and list every problem at once.
 * `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
@@ -112,7 +112,18 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 
 An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed.
 
-With Node 22.18 or later, run `npm install`, then `npm test` for the tests and `npm run check` for the types. A check runs both on every pull request.
+`src/app/` is the web app: React on top of the core, built with [Vite](https://vite.dev). The build includes every profile in `docs/profiles/`, and the core checks each one when the page loads. The app has no server, and a browser test fails if the page contacts any other host.
+
+With Node 22.18 or later, run `npm install`, then:
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Starts the app and updates it as you edit |
+| `npm run check` | Checks the types |
+| `npm test` | Tests the core |
+| `npm run test:browser` | Builds the app and tests that build in Chromium. Run `npx playwright install chromium` once before |
+
+A check runs the last three on every pull request. After a merge to `main`, the build that passed them is published to GitHub Pages.
 
 ## Catalogue files
 
