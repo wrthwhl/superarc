@@ -1,13 +1,16 @@
 // Proficiency scales. Profiles name the scale their targets use.
 import "Catalogue.pkl"
 
+// Based on the four stages of competence, from unconscious incompetence to unconscious competence.
+// A mark describes the moments when the behaviour mattered, not the person. Someone who did not
+// notice in the moment can still see it afterwards, so everyone can choose any of the four.
 fourStages: Catalogue.Scale = new {
   id = "four-stages"
   version = 1
   marks {
-    new { id = "mark-1"; name = "Unconscious incompetence"; meaning = "Does not yet meet the behaviour and is not aware of it." }
-    new { id = "mark-2"; name = "Conscious incompetence"; meaning = "Does not yet meet the behaviour and knows it." }
-    new { id = "mark-3"; name = "Conscious competence"; meaning = "Meets the behaviour with deliberate effort." }
-    new { id = "mark-4"; name = "Unconscious competence"; meaning = "Meets the behaviour without needing to think about it." }
+    new { id = "mark-1"; name = "Unaware"; meaning = "Did not meet the behaviour, and did not notice in the moment." }
+    new { id = "mark-2"; name = "Aware"; meaning = "Did not meet the behaviour, but noticed in the moment." }
+    new { id = "mark-3"; name = "Deliberate"; meaning = "Met the behaviour with conscious effort." }
+    new { id = "mark-4"; name = "Intuitive"; meaning = "Met the behaviour without having to think about it." }
   }
 }

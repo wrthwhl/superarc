@@ -12,10 +12,10 @@ Each skill gets one of 4 marks from the scale `four-stages`, version 1. The beha
 
 | Mark | Meaning |
 |---|---|
-| Unconscious incompetence | Does not yet meet the behaviour and is not aware of it. |
-| Conscious incompetence | Does not yet meet the behaviour and knows it. |
-| Conscious competence | Meets the behaviour with deliberate effort. |
-| Unconscious competence | Meets the behaviour without needing to think about it. |
+| Unaware | Did not meet the behaviour, and did not notice in the moment. |
+| Aware | Did not meet the behaviour, but noticed in the moment. |
+| Deliberate | Met the behaviour with conscious effort. |
+| Intuitive | Met the behaviour without having to think about it. |
 
 ## Machine learning
 
@@ -25,9 +25,9 @@ Turns a business question into work that data can answer.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -44,9 +44,9 @@ Makes raw data fit for analysis, in a way others can repeat.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Unconscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Intuitive |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -66,9 +66,9 @@ Builds on: Problem framing, Data preparation.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -90,9 +90,9 @@ Builds on: Testing, Software design.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Conscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Deliberate |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -114,9 +114,9 @@ Shows that the code does what it should and keeps doing it.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Conscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Deliberate |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -136,9 +136,9 @@ Gets technical results and status across to the people who must act on them.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|

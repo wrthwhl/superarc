@@ -21,7 +21,7 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 | Behaviour | Something observable that shows a skill, from a given level up |
 | Profile | What a role needs: basic requirements plus level-specific ones, each with a target mark |
 | Assessment | One person at one profile and level, one date, a mark per skill, optional behaviour flags and notes |
-| Proficiency scale | The ordered marks used to rate a skill. Version 1 uses the four stages of competence: unconscious incompetence, conscious incompetence, conscious competence, unconscious competence. The number and wording of marks can change |
+| Proficiency scale | The ordered marks used to rate a skill. Version 1 has four: Unaware, Aware, Deliberate and Intuitive. They are based on the four stages of competence, but describe the moments when a behaviour mattered, not a lasting state of the person. The number and wording of marks can change |
 
 ## Flow
 

@@ -9,23 +9,23 @@
       "marks": [
         {
           "id": "mark-1",
-          "name": "Unconscious incompetence",
-          "meaning": "Does not yet meet the behaviour and is not aware of it."
+          "name": "Unaware",
+          "meaning": "Did not meet the behaviour, and did not notice in the moment."
         },
         {
           "id": "mark-2",
-          "name": "Conscious incompetence",
-          "meaning": "Does not yet meet the behaviour and knows it."
+          "name": "Aware",
+          "meaning": "Did not meet the behaviour, but noticed in the moment."
         },
         {
           "id": "mark-3",
-          "name": "Conscious competence",
-          "meaning": "Meets the behaviour with deliberate effort."
+          "name": "Deliberate",
+          "meaning": "Met the behaviour with conscious effort."
         },
         {
           "id": "mark-4",
-          "name": "Unconscious competence",
-          "meaning": "Meets the behaviour without needing to think about it."
+          "name": "Intuitive",
+          "meaning": "Met the behaviour without having to think about it."
         }
       ]
     },
