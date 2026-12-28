@@ -34,7 +34,7 @@ jobs:
       # Start from an empty folder, so the page of a removed profile also counts as stale.
       - name: Rebuild the profiles
         run: |
-          rm -f docs/profiles/*.md
+          rm -rf docs/profiles
           catalogue/build.sh
 
       # Staging first makes new and deleted files show up in the diff.
