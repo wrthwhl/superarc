@@ -141,6 +141,8 @@ The example profiles describe an invented team. Their skills and behaviours are 
 
 To rebuild, install Pkl and run `catalogue/build.sh`.
 
+On every pull request, a check rebuilds the catalogue and fails if `docs/profiles/` does not match the result.
+
 ## To review later
 
 * Whether a behaviour should carry its own mark and remark, for example where the mark for a behaviour differs from the mark for its skill.
