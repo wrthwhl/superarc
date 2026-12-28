@@ -26,6 +26,12 @@ const broken: [string, (profile: any) => void, RegExp][] = [
     (p) => (p.requirements[0].skill.behaviours[0].fromLevel = "chief"),
     /behaviour from unknown level chief/,
   ],
+  ["a behaviour without an id", (p) => delete p.requirements[0].skill.behaviours[0].id, /behaviours\.0\.id: /],
+  [
+    "a behaviour id used twice in a skill",
+    (p) => (p.requirements[0].skill.behaviours[1].id = p.requirements[0].skill.behaviours[0].id),
+    /judges-design appears twice/,
+  ],
   ["a source without https", (p) => (p.requirements[0].skill.sources[0].url = "http://example.org"), /sources\.0\.url: /],
 ];
 

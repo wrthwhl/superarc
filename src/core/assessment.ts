@@ -4,10 +4,9 @@ import { id } from "./profile.ts";
 
 const flag = z.strictObject({
   skillId: id,
-  /**
-   * The behaviour's text as it read on the day. Behaviours have no id in the catalogue,
-   * so a flag stays readable after a rewording but no longer matches the new text.
-   */
+  /** Points to the behaviour, whatever its text says today. Unique within the skill. */
+  behaviourId: id,
+  /** The behaviour's text as it read on the day, so the flag shows what the person judged. */
   behaviour: z.string().min(1),
   kind: z.enum(["strength", "focus"]),
 });
@@ -33,7 +32,7 @@ const assessment = z
   })
   .superRefine((a, ctx) => {
     reportDuplicates(ctx, a.marks.map((m) => m.skillId), (i) => ["marks", i, "skillId"]);
-    reportDuplicates(ctx, a.flags.map((f) => `${f.skillId}: ${f.behaviour}`), (i) => ["flags", i]);
+    reportDuplicates(ctx, a.flags.map((f) => `${f.skillId}: ${f.behaviourId}`), (i) => ["flags", i]);
   });
 
 export type Assessment = z.infer<typeof assessment>;

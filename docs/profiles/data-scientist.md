@@ -2,7 +2,7 @@
 
 # Data Scientist
 
-> Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts and the target marks are choices made for this example. No source defines them.
+> Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts, the target marks and the links between skills are choices made for this example. No source defines them.
 
 Levels, lowest first: Junior, Mid, Senior.
 
@@ -12,10 +12,10 @@ Each skill gets one of 4 marks from the scale `four-stages`, version 1. The beha
 
 | Mark | Meaning |
 |---|---|
-| Unconscious incompetence | Does not yet meet the behaviour and is not aware of it. |
-| Conscious incompetence | Does not yet meet the behaviour and knows it. |
-| Conscious competence | Meets the behaviour with deliberate effort. |
-| Unconscious competence | Meets the behaviour without needing to think about it. |
+| Unaware | Did not meet the behaviour, and did not notice in the moment. |
+| Aware | Did not meet the behaviour, but noticed in the moment. |
+| Deliberate | Met the behaviour with conscious effort. |
+| Intuitive | Met the behaviour without having to think about it. |
 
 ## Machine learning
 
@@ -25,9 +25,9 @@ Turns a business question into work that data can answer.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -44,9 +44,9 @@ Makes raw data fit for analysis, in a way others can repeat.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Unconscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Intuitive |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -62,11 +62,13 @@ Sources: [O*NET OnLine: 15-2051.00 Data Scientists](https://www.onetonline.org/l
 
 Shows whether a model is good enough for the decision it supports.
 
+Builds on: Problem framing, Data preparation.
+
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -84,11 +86,13 @@ Sources: [O*NET OnLine: 15-2051.00 Data Scientists](https://www.onetonline.org/l
 
 Catches defects and design problems in a change before it merges, and helps its author improve it.
 
+Builds on: Testing, Software design.
+
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Conscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Deliberate |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -110,9 +114,9 @@ Shows that the code does what it should and keeps doing it.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Conscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Deliberate |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -132,9 +136,9 @@ Gets technical results and status across to the people who must act on them.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|

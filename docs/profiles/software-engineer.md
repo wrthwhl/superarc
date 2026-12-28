@@ -2,7 +2,7 @@
 
 # Software Engineer
 
-> Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts and the target marks are choices made for this example. No source defines them.
+> Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts, the target marks and the links between skills are choices made for this example. No source defines them.
 
 Levels, lowest first: Junior, Mid, Senior.
 
@@ -12,10 +12,10 @@ Each skill gets one of 4 marks from the scale `four-stages`, version 1. The beha
 
 | Mark | Meaning |
 |---|---|
-| Unconscious incompetence | Does not yet meet the behaviour and is not aware of it. |
-| Conscious incompetence | Does not yet meet the behaviour and knows it. |
-| Conscious competence | Meets the behaviour with deliberate effort. |
-| Unconscious competence | Meets the behaviour without needing to think about it. |
+| Unaware | Did not meet the behaviour, and did not notice in the moment. |
+| Aware | Did not meet the behaviour, but noticed in the moment. |
+| Deliberate | Met the behaviour with conscious effort. |
+| Intuitive | Met the behaviour without having to think about it. |
 
 ## Software delivery
 
@@ -23,11 +23,13 @@ Each skill gets one of 4 marks from the scale `four-stages`, version 1. The beha
 
 Catches defects and design problems in a change before it merges, and helps its author improve it.
 
+Builds on: Testing, Software design.
+
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -47,11 +49,13 @@ Sources: [Google Engineering Practices: code review guide](https://google.github
 
 Makes changes that reviewers can understand quickly and that are safe to merge.
 
+Builds on: Testing.
+
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -71,9 +75,9 @@ Shows that the code does what it should and keeps doing it.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -93,9 +97,9 @@ Shapes software so that it meets the need and stays simple to change.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|
@@ -115,9 +119,9 @@ Gets technical results and status across to the people who must act on them.
 
 | Level | Target mark |
 |---|---|
-| Junior | Conscious competence |
-| Mid | Conscious competence |
-| Senior | Unconscious competence |
+| Junior | Deliberate |
+| Mid | Deliberate |
+| Senior | Intuitive |
 
 | Expected behaviour | Applies from |
 |---|---|

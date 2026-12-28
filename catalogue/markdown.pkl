@@ -12,6 +12,7 @@ local domains = p.requirements.toList().map((r) -> r.skill.domain).distinctBy((d
 local function skillText(r): String =
   let (s = r.skill)
     "### \(s.name)\n\n\(s.summary)\n\n" +
+    (if (s.buildsOn.isEmpty) "" else "Builds on: \(s.buildsOn.map((x) -> x.name).join(", ")).\n\n") +
     "| Level | Target mark |\n|---|---|\n" +
     p.levels.toList().map((l) -> "| \(l.name) | \(markName(r.targets[l.id])) |").join("\n") + "\n\n" +
     "| Expected behaviour | Applies from |\n|---|---|\n" +

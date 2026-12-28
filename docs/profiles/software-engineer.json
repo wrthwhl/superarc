@@ -2,30 +2,30 @@
   "profile": {
     "id": "software-engineer",
     "name": "Software Engineer",
-    "note": "Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts and the target marks are choices made for this example. No source defines them.",
+    "note": "Example profile for an invented team. The skills and behaviours are written in our own words from the public sources listed under each skill, which do not endorse this tool. The levels, the level at which each behaviour starts, the target marks and the links between skills are choices made for this example. No source defines them.",
     "scale": {
       "id": "four-stages",
       "version": 1,
       "marks": [
         {
           "id": "mark-1",
-          "name": "Unconscious incompetence",
-          "meaning": "Does not yet meet the behaviour and is not aware of it."
+          "name": "Unaware",
+          "meaning": "Did not meet the behaviour, and did not notice in the moment."
         },
         {
           "id": "mark-2",
-          "name": "Conscious incompetence",
-          "meaning": "Does not yet meet the behaviour and knows it."
+          "name": "Aware",
+          "meaning": "Did not meet the behaviour, but noticed in the moment."
         },
         {
           "id": "mark-3",
-          "name": "Conscious competence",
-          "meaning": "Meets the behaviour with deliberate effort."
+          "name": "Deliberate",
+          "meaning": "Met the behaviour with conscious effort."
         },
         {
           "id": "mark-4",
-          "name": "Unconscious competence",
-          "meaning": "Meets the behaviour without needing to think about it."
+          "name": "Intuitive",
+          "meaning": "Met the behaviour without having to think about it."
         }
       ]
     },
@@ -53,34 +53,53 @@
             "id": "software-delivery",
             "name": "Software delivery"
           },
+          "buildsOn": [
+            {
+              "id": "testing",
+              "name": "Testing"
+            },
+            {
+              "id": "software-design",
+              "name": "Software design"
+            }
+          ],
           "behaviours": [
             {
+              "id": "judges-design",
               "text": "Reads all the code they were asked to review and judges its design, not only its style"
             },
             {
+              "id": "approves-improvements",
               "text": "Does not hold up a change over minor flaws once it leaves the code better than before"
             },
             {
+              "id": "explains-requests",
               "text": "Explains the reason behind each requested change"
             },
             {
+              "id": "separates-must-fix",
               "text": "Makes clear which comments must be resolved before merging and which are only suggestions"
             },
             {
+              "id": "checks-tests",
               "text": "Checks that tests cover the changed behaviour and are well designed"
             },
             {
+              "id": "responds-in-time",
               "text": "Responds to review requests within the team's agreed time"
             },
             {
+              "id": "flags-complexity",
               "text": "Flags unnecessary complexity and features built for needs that may never arrive",
               "fromLevel": "mid"
             },
             {
+              "id": "spots-failure-cases",
               "text": "Spots failure cases that the author did not consider",
               "fromLevel": "mid"
             },
             {
+              "id": "coaches-authors",
               "text": "Uses reviews to coach authors and to point to the team's standards",
               "fromLevel": "senior"
             }
@@ -108,28 +127,41 @@
             "id": "software-delivery",
             "name": "Software delivery"
           },
+          "buildsOn": [
+            {
+              "id": "testing",
+              "name": "Testing"
+            }
+          ],
           "behaviours": [
             {
+              "id": "single-purpose",
               "text": "Gives each change a single, complete purpose"
             },
             {
+              "id": "includes-tests",
               "text": "Delivers a change together with its tests"
             },
             {
+              "id": "clear-description",
               "text": "Writes a description that says what changed and why"
             },
             {
+              "id": "keeps-build-working",
               "text": "Keeps the build working after every change"
             },
             {
+              "id": "separates-refactoring",
               "text": "Separates refactoring from changes in behaviour",
               "fromLevel": "mid"
             },
             {
+              "id": "splits-large-work",
               "text": "Splits large work into a sequence of changes that can be reviewed one by one",
               "fromLevel": "mid"
             },
             {
+              "id": "plans-sequence",
               "text": "Plans the order of a series of changes so that each one stands on its own",
               "fromLevel": "senior"
             }
@@ -157,21 +189,27 @@
             "id": "software-delivery",
             "name": "Software delivery"
           },
+          "buildsOn": [],
           "behaviours": [
             {
+              "id": "tests-own-changes",
               "text": "Writes tests for the behaviour they change"
             },
             {
+              "id": "useful-failures",
               "text": "Writes tests that fail for the right reason and say what broke"
             },
             {
+              "id": "runs-tests-first",
               "text": "Runs the tests before asking for review"
             },
             {
+              "id": "fits-test-to-risk",
               "text": "Chooses the kind of test that fits the risk, such as unit or integration",
               "fromLevel": "mid"
             },
             {
+              "id": "improves-weak-tests",
               "text": "Improves tests that are slow, flaky or unclear",
               "fromLevel": "senior"
             }
@@ -204,22 +242,28 @@
             "id": "software-design",
             "name": "Software design"
           },
+          "buildsOn": [],
           "behaviours": [
             {
+              "id": "clarifies-needs",
               "text": "Clarifies requirements and constraints before designing"
             },
             {
+              "id": "simplest-design",
               "text": "Chooses the simplest design that meets the need"
             },
             {
+              "id": "explains-trade-offs",
               "text": "Explains design trade-offs in writing",
               "fromLevel": "mid"
             },
             {
+              "id": "designs-for-failure",
               "text": "Designs for the failure cases that matter, such as bad input and unavailable dependencies",
               "fromLevel": "mid"
             },
             {
+              "id": "cross-team-decisions",
               "text": "Shapes design decisions that span several teams and records why they were made",
               "fromLevel": "senior"
             }
@@ -252,21 +296,27 @@
             "id": "communication",
             "name": "Communication"
           },
+          "buildsOn": [],
           "behaviours": [
             {
+              "id": "conclusion-first",
               "text": "Writes updates that the audience can act on, with the conclusion first"
             },
             {
+              "id": "adapts-detail",
               "text": "Adapts the level of detail to the audience's background"
             },
             {
+              "id": "states-limits",
               "text": "States assumptions and limits alongside results"
             },
             {
+              "id": "raises-risks-early",
               "text": "Raises risks and changes in status early",
               "fromLevel": "mid"
             },
             {
+              "id": "presents-recommendations",
               "text": "Presents recommendations to stakeholders and handles their objections",
               "fromLevel": "senior"
             }
