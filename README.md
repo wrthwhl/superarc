@@ -1,6 +1,6 @@
 # Superarc
 
-A design for a tool that helps a team grow through competency-based feedback. The name is a working name. This is a design draft: there is no code yet.
+A design for a tool that helps a team grow through competency-based feedback. The name is a working name. The design comes first. The code so far is a small core with no screens yet: it reads a profile, compares a self and a lead assessment, and shows the gap to target. See [Code](#code).
 
 The name stands for the aim: growth that compounds, because each round of feedback builds on the last.
 
@@ -20,7 +20,7 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 | Skill | A named ability within a domain |
 | Behaviour | Something observable that shows a skill, from a given level up |
 | Profile | What a role needs: basic requirements plus level-specific ones, each with a target mark |
-| Assessment | One person, one date, a mark per skill, optional behaviour flags and notes |
+| Assessment | One person at one profile and level, one date, a mark per skill, optional behaviour flags and notes |
 | Proficiency scale | The ordered marks used to rate a skill. Version 1 uses the four stages of competence: unconscious incompetence, conscious incompetence, conscious competence, unconscious competence. The number and wording of marks can change |
 
 ## Flow
@@ -43,10 +43,10 @@ Example: domain Software delivery, skill Code review.
 
 | Behaviour | Applies from |
 |---|---|
-| Reviews the design and every assigned line of a change, not only its style | All levels |
-| Approves a change once it clearly improves the codebase, without holding it for perfection | All levels |
+| Reads all the code they were asked to review and judges its design, not only its style | All levels |
+| Does not hold up a change over minor flaws once it leaves the code better than before | All levels |
 | Explains the reason behind each requested change | All levels |
-| Labels comments by severity, such as required, optional or nit | All levels |
+| Makes clear which comments must be resolved before merging and which are only suggestions | All levels |
 | Checks that tests cover the changed behaviour and are well designed | All levels |
 | Responds to review requests within the team's agreed time | All levels |
 | Flags unnecessary complexity and features built for needs that may never arrive | Mid and up |
@@ -102,6 +102,18 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 
 **Not in version 1:** multiple users, sign-in, HR system integrations, reminders, pay or promotion features.
 
+## Code
+
+`src/core/` is plain TypeScript with no user interface. It never reads Pkl, only the generated JSON. A React app will sit on top of it later.
+
+* `parseProfile` and `parseAssessment` check data from a file and list every problem at once.
+* `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
+* `gapToTarget` gives the steps from each mark to the target of a level. A mark above the target stays as it is.
+
+An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed.
+
+With Node 22.18 or later, run `npm install`, then `npm test` for the tests and `npm run check` for the types. A check runs both on every pull request.
+
 ## Catalogue files
 
 The catalogue is written in [Pkl](https://pkl-lang.org), a typed configuration language, and checked when it is built.
@@ -110,7 +122,7 @@ The catalogue is written in [Pkl](https://pkl-lang.org), a typed configuration l
 * `catalogue/scales.pkl` holds the proficiency scale. Each scale has an id and a version.
 * `catalogue/skills.pkl` defines skills once. Several profiles can require the same skill.
 * `catalogue/profiles/` has one file per profile: its levels, its scale, and a target mark per skill and level.
-* `docs/profiles/` holds the generated Markdown. Do not edit it.
+* `docs/profiles/` holds each profile as generated Markdown for people and JSON for the code. Do not edit them.
 
 The build rejects a missing target, a target for an unknown level, a target that is not a mark of the profile's scale, and a behaviour that applies from a level the profile does not have. It lists every problem at once, with the profile, skill and level.
 
