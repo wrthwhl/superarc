@@ -1,0 +1,6 @@
+{
+  // No browser or Node types here, so the core cannot come to depend on either.
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": { "tsBuildInfoFile": "../../node_modules/.tmp/core.tsbuildinfo" },
+  "include": ["."]
+}
