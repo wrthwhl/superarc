@@ -11,7 +11,7 @@ const flag = z.strictObject({
   kind: z.enum(["strength", "focus"]),
 });
 
-const assessment = z
+export const assessment = z
   .strictObject({
     /** Identifies the person assessed, whoever filled it in. */
     person: z.string().trim().min(1),

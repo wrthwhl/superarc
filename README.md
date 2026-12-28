@@ -1,6 +1,6 @@
 # Superarc
 
-A design for a tool that helps a team grow through competency-based feedback. The name is a working name. The design comes first. The code so far is a small core that reads a profile, compares a self and a lead assessment, and shows the gap to target, and an app that only lists the example profiles on a plain page. The real screens follow once their visual design is chosen. See [Code](#code).
+A design for a tool that helps a team grow through competency-based feedback. The name is a working name. The design comes first. The code so far is a small core that reads a profile, compares a self and a lead assessment, shows the gap to target, and reads and writes the files that hold saved assessments. An app shows the example profiles and the saved data on a plain page. The real screens follow once their visual design is chosen. See [Code](#code).
 
 The name stands for the aim: growth that compounds, because each round of feedback builds on the last.
 
@@ -21,6 +21,7 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 | Behaviour | Something observable that shows a skill, from a given level up |
 | Profile | What a role needs: basic requirements plus level-specific ones, each with a target mark |
 | Assessment | One person at one profile and level, one date, a mark per skill, optional behaviour flags and notes |
+| Focus skill | One of one to three skills to work on next: the skill, the behaviours to work on and one first step |
 | Proficiency scale | The ordered marks used to rate a skill. Version 1 has four: Unaware, Aware, Deliberate and Intuitive. They are based on the four stages of competence, but describe the moments when a behaviour mattered, not a lasting state of the person. The number and wording of marks can change |
 
 ## Flow
@@ -28,7 +29,7 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 1. Pick a profile for a team member.
 2. Both the person and the lead assess.
 3. Compare the two. The differences set the agenda for the conversation.
-4. Agree on one to three focus skills.
+4. Agree on one to three focus skills, each with the behaviours to work on and one first step.
 5. Review them at the next assessment.
 
 **Cadence:** on demand, with quarterly as the usual goal. Full and light assessments alternate, adjusted to what each person needs. A light one covers only the focus skills.
@@ -109,6 +110,7 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 * `parseProfile` and `parseAssessment` check data from a file and list every problem at once.
 * `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
 * `gapToTarget` gives the steps from each mark to the target of a level. A mark above the target stays as it is.
+* `writeFile`, `readFile` and `importFile` handle the export files. See [Saved data](#saved-data).
 
 An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed. A flag stores the skill and behaviour id, plus the behaviour's text as it read on the day. Rewording a behaviour therefore never breaks a flag, and the flag still shows what was judged.
 
@@ -124,6 +126,43 @@ With Node 22.18 or later, run `npm install`, then:
 | `npm run test:browser` | Builds the app and tests that build in Chromium. Run `npx playwright install chromium` once before |
 
 A check runs the last three on every pull request. After a merge to `main`, the build that passed them is published to GitHub Pages.
+
+## Saved data
+
+Everything a person saves stays in their browser, in IndexedDB. A record is one assessment or one set of focus skills, under a random id. Both people's assessments are kept as separate records.
+
+**Two export files.** They have the same format and differ in who they are for:
+
+| File | For | Holds |
+|---|---|---|
+| Backup | Oneself | Every record in this browser |
+| Hand-over | The other person | Only what the sender ticks: whole records, and each flag and note separately |
+
+With a single file, someone could hand over all their data without noticing. Nothing is ticked at the start. When a note stays out, so does the wording of a skill that only this note mentioned.
+
+**Records explain themselves.** Each one carries the wording of its profile, levels, marks, skills and behaviours as it read when the record was saved. The catalogue will change, and a mark means little without the words it was chosen by. Targets are not part of it.
+
+The files are JSON:
+
+| Field | Content |
+|---|---|
+| `format` | Always `superarc` |
+| `version` | Version of the file format, now 1 |
+| `kind` | `backup` or `hand-over` |
+| `exportedAt` | Date and time in UTC |
+| `records` | A list. Each has an `id`, a `type`, an `assessment` or a `focus`, and its `wording` |
+
+**An import never replaces a saved record.** It adds what is new and names the records that are already there with other content. A hand-over can hold fewer notes than the original, so replacing could delete some. To take the file's version, delete the saved record first. A file with any problem is refused as a whole.
+
+**What this does not protect:**
+
+* Files are not encrypted. Anyone who has one can read it, also outside the app.
+* Anyone who uses the same browser profile can see what is saved there.
+* Browsers may delete a site's data to free space or after a long time without a visit. After an import, the app asks the browser to keep the data, and it shows the answer and the date of the last backup. A browser may refuse.
+
+Storage sits behind one interface, `RecordStore` in `src/core/store.ts`, with three methods: list, save and remove. The browser version is `src/app/browserStore.ts`. A server can replace it without a change to the core or the file format.
+
+A browser test exports a backup, imports it into an empty browser and checks that every record is the same.
 
 ## Catalogue files
 

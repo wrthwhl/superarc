@@ -1,0 +1,73 @@
+// The two export files. They share one format and differ in who they are for:
+// a backup holds everything and is for oneself, a hand-over holds what the sender chose and is for the other person.
+import { z } from "zod";
+import { InvalidDataError, parse, reportDuplicates } from "./parse.ts";
+import { savedRecord, type SavedRecord } from "./record.ts";
+import type { RecordStore } from "./store.ts";
+
+const format = "superarc";
+/** Raise it when an older app could no longer read the file, and keep reading the older versions. */
+const version = 1;
+
+const exportFile = z
+  .strictObject({
+    format: z.literal(format),
+    version: z.literal(version),
+    kind: z.enum(["backup", "hand-over"]),
+    exportedAt: z.iso.datetime(),
+    records: z.array(savedRecord),
+  })
+  .superRefine((f, ctx) => reportDuplicates(ctx, f.records.map((r) => r.id), (i) => ["records", i, "id"]));
+
+export type ExportFile = z.infer<typeof exportFile>;
+
+/** The text of an export file, indented so that a person can read it too. */
+export function writeFile(kind: ExportFile["kind"], records: SavedRecord[], exportedAt: Date): string {
+  const file: ExportFile = { format, version, kind, exportedAt: exportedAt.toISOString(), records };
+  return `${JSON.stringify(file, null, 2)}\n`;
+}
+
+/** Reads the text of an export file. Throws an InvalidDataError that says what is wrong with it. */
+export function readFile(text: string): ExportFile {
+  const refuse = (problem: string) => new InvalidDataError("Superarc file", [problem]);
+
+  let data: unknown;
+  try {
+    data = JSON.parse(text);
+  } catch {
+    throw refuse("The file is damaged, incomplete or not from Superarc.");
+  }
+  // The format and version come first. Without them, a list of problems would only confuse.
+  const header = z.object({ format: z.literal(format), version: z.int().min(1) }).safeParse(data);
+  if (!header.success) throw refuse("The file is not from Superarc.");
+  if (header.data.version > version) throw refuse("The file comes from a newer version of Superarc.");
+
+  return parse(exportFile, data, "Superarc file");
+}
+
+export interface ImportResult {
+  kind: ExportFile["kind"];
+  added: SavedRecord[];
+  /** Already saved with the same content. */
+  unchanged: SavedRecord[];
+  /** Already saved with other content. The saved ones stay as they are. */
+  different: SavedRecord[];
+}
+
+/**
+ * Adds the records of a file to a store and never replaces a saved one. A hand-over may hold fewer notes than
+ * its sender has, so taking it over blindly could delete some. A file with any problem changes nothing.
+ */
+export async function importFile(text: string, store: RecordStore): Promise<ImportResult> {
+  const { kind, records } = readFile(text);
+  const saved = new Map((await store.list()).map((r) => [r.id, r]));
+  const result: ImportResult = { kind, added: [], unchanged: [], different: [] };
+  for (const record of records) {
+    const existing = saved.get(record.id);
+    // Both were parsed, which puts their fields in the same order.
+    const outcome = !existing ? "added" : JSON.stringify(existing) === JSON.stringify(record) ? "unchanged" : "different";
+    result[outcome].push(record);
+  }
+  if (result.added.length > 0) await store.save(result.added);
+  return result;
+}

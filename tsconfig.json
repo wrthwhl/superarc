@@ -1,4 +1,4 @@
 {
   "files": [],
-  "references": [{ "path": "./src/core" }, { "path": "./src/app" }, { "path": "./tsconfig.node.json" }]
+  "references": [{ "path": "./src/core" }, { "path": "./src/app" }, { "path": "./e2e" }, { "path": "./tsconfig.node.json" }]
 }

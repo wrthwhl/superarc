@@ -5,13 +5,13 @@ import { parse, reportDuplicates } from "./parse.ts";
 
 export const id = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, "must be a lower-case id such as code-review");
 
-const mark = z.object({ id, name: z.string(), meaning: z.string() });
+export const mark = z.object({ id, name: z.string(), meaning: z.string() });
 
 const scale = z
   .object({ id, version: z.int().min(1), marks: z.array(mark).min(2) })
   .superRefine((s, ctx) => reportDuplicates(ctx, s.marks.map((m) => m.id), (i) => ["marks", i, "id"]));
 
-const behaviour = z.object({
+export const behaviour = z.object({
   /** Permanent, and unique within its skill. The text may be reworded, the id stays. */
   id,
   text: z.string().min(10),
