@@ -26,7 +26,8 @@ interface Choice {
   notes: ReadonlySet<number>;
 }
 
-export function SavedData() {
+/** Calls `onReady` once saved data is on the page, or could not be read. What follows can then appear without being moved. */
+export function SavedData({ onReady }: { onReady: () => void }) {
   const [records, setRecords] = useState<SavedRecord[]>();
   const [choices, setChoices] = useState<ReadonlyMap<string, Choice>>(new Map());
   const [lastBackup, setLastBackup] = useState<string | null>(null);
@@ -39,17 +40,20 @@ export function SavedData() {
     setMessage("");
     setProblems([]);
     try {
-      setMessage(await action());
-      setRecords(await store.list());
+      const done = await action();
+      const [saved, persisted] = await Promise.all([store.list(), navigator.storage.persisted()]);
+      // All in one update, so that the page moves once and not several times.
+      setMessage(done);
+      setRecords(saved);
       setLastBackup(localStorage.getItem(lastBackupKey));
-      setLasting(await navigator.storage.persisted());
+      setLasting(persisted);
     } catch (error) {
       setProblems(error instanceof InvalidDataError ? error.problems : [String(error)]);
     }
   }
 
   useEffect(() => {
-    void run(async () => "");
+    void run(async () => "").then(onReady);
   }, []);
 
   async function exportFile(kind: ExportFile["kind"], content: SavedRecord[]): Promise<string> {

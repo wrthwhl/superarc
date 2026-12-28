@@ -10,7 +10,8 @@
     "test": "node --test \"test/**/*.test.ts\"",
     "dev": "vite",
     "build": "vite build",
-    "test:browser": "playwright test"
+    "test:browser": "playwright test --project chromium --project firefox --project webkit",
+    "test:speed": "playwright test --project speed --workers 1"
   },
   "dependencies": {
     "react": "^19.3.1",
