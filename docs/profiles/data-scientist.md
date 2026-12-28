@@ -12,10 +12,10 @@ Each skill gets one of 4 marks from the scale `four-stages`, version 1. The beha
 
 | Mark | Meaning |
 |---|---|
-| Unaware | Did not meet the behaviour, and did not notice in the moment. |
-| Aware | Did not meet the behaviour, but noticed in the moment. |
-| Deliberate | Met the behaviour with conscious effort. |
-| Intuitive | Met the behaviour without having to think about it. |
+| Unaware | Not realizing when it counts |
+| Aware | Honing the skill |
+| Deliberate | Takes conscious effort |
+| Intuitive | Happens subconsciously |
 
 ## Machine learning
 

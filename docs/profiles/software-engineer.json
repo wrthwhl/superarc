@@ -10,22 +10,22 @@
         {
           "id": "mark-1",
           "name": "Unaware",
-          "meaning": "Did not meet the behaviour, and did not notice in the moment."
+          "meaning": "Not realizing when it counts"
         },
         {
           "id": "mark-2",
           "name": "Aware",
-          "meaning": "Did not meet the behaviour, but noticed in the moment."
+          "meaning": "Honing the skill"
         },
         {
           "id": "mark-3",
           "name": "Deliberate",
-          "meaning": "Met the behaviour with conscious effort."
+          "meaning": "Takes conscious effort"
         },
         {
           "id": "mark-4",
           "name": "Intuitive",
-          "meaning": "Met the behaviour without having to think about it."
+          "meaning": "Happens subconsciously"
         }
       ]
     },

@@ -22,7 +22,7 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 | Profile | What a role needs: basic requirements plus level-specific ones, each with a target mark |
 | Assessment | One person at one profile and level, one date, a mark per skill, optional behaviour flags and notes |
 | Focus skill | One of one to three skills to work on next: the skill, the behaviours to work on and one first step |
-| Proficiency scale | The ordered marks used to rate a skill. Version 1 has four: Unaware, Aware, Deliberate and Intuitive. They are based on the four stages of competence, but describe the moments when a behaviour mattered, not a lasting state of the person. The number and wording of marks can change |
+| Proficiency scale | The ordered marks used to rate a skill. Version 1 has four: Unaware, Aware, Deliberate and Intuitive. They are based on the four stages of competence, but describe the moments when a behaviour mattered, not a lasting state of the person. With the first two the behaviour was not shown, with the last two it was. The number and wording of marks can change |
 
 ## Flow
 
