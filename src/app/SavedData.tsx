@@ -26,12 +26,12 @@ interface Choice {
   notes: ReadonlySet<number>;
 }
 
-/** Calls `onReady` once saved data is on the page, or could not be read. What follows can then appear without being moved. */
-export function SavedData({ onReady }: { onReady: () => void }) {
+export function SavedData() {
   const [records, setRecords] = useState<SavedRecord[]>();
   const [choices, setChoices] = useState<ReadonlyMap<string, Choice>>(new Map());
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [lasting, setLasting] = useState(false);
+  const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
   const [problems, setProblems] = useState<string[]>([]);
 
@@ -53,7 +53,7 @@ export function SavedData({ onReady }: { onReady: () => void }) {
   }
 
   useEffect(() => {
-    void run(async () => "").then(onReady);
+    void run(async () => "").then(() => setReady(true));
   }, []);
 
   async function exportFile(kind: ExportFile["kind"], content: SavedRecord[]): Promise<string> {
@@ -112,7 +112,13 @@ export function SavedData({ onReady }: { onReady: () => void }) {
       <p>
         <label>
           Import a backup or a hand-over{" "}
-          <input type="file" accept=".json,application/json" onChange={(e) => importChosen(e.currentTarget)} />
+          {/* The HTML file already shows this, before the script that handles it has loaded. */}
+          <input
+            type="file"
+            accept=".json,application/json"
+            disabled={!ready}
+            onChange={(e) => importChosen(e.currentTarget)}
+          />
         </label>
       </p>
 

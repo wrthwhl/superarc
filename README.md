@@ -137,14 +137,16 @@ The check also fails when the app goes over this budget:
 
 | Measure | Budget | On 28 December 2026 | Google's "good" limit |
 |---|---|---|---|
-| Main content visible | 2.2 s | 1.9 s | [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds) |
-| Response to a tap or key press | 100 ms | 48 ms | 200 ms |
+| Main content visible | 1.5 s | 0.7 s | [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds) |
+| Controls work | 2.5 s | 1.9 to 2.1 s | none |
+| Response to a tap or key press | 100 ms | 50 to 90 ms | 200 ms |
 | Layout shift score while loading | 0.02 | 0 | 0.1 |
 | Compressed script on first load | 150 kB | 101 kB | none |
 
-* **The phone is simulated.** The page loads as on a mid-range phone with a slow connection, with the [numbers Lighthouse uses](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/models/trace/lantern/simulation/Constants.ts). The time is the middle one of five loads. The response is measured with the slow processor only.
-* **Loading is tested twice,** with nothing saved and with saved data. Saved data is read after the page has started, so it is what pushes content around.
-* **The first proposal was 1.5 s for the main content.** The app cannot meet it as it is built now. The browser fetches the page, then the script, and only then shows anything. At this connection speed the two waits and a 101 kB script take about 1.7 s before any code runs. Going below that needs the first content in the HTML file itself. With the full 150 kB of script the time was 2.2 s, so the two limits fit together.
+* **The phone is simulated.** The page loads as on a mid-range phone with a slow connection, with the [numbers Lighthouse uses](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/models/trace/lantern/simulation/Constants.ts). Times are the middle one of five loads. The response is measured with the slow processor only. The higher numbers come from GitHub's test machines, which are slower.
+* **Loading is tested twice,** with nothing saved and with saved data. Saved data is read after the page has started, so it can push content around. That is why it comes last on the page.
+* **The build writes the page into the HTML file.** Otherwise the browser fetches the page, then the script, and only then shows anything, which took 1.9 s. Now the content is there before the script. React takes the page over once the script has loaded, and until then the import control is disabled.
+* **This helps only what is the same for everyone.** Whatever depends on saved data still waits for the script, about 1.9 s. "Controls work" is measured so that the first number does not hide this.
 * **Not tested yet:** no frame over 50 ms during a transition. There are no transitions so far, and the check should come with the first one.
 
 The budget is at the top of `e2e/speed.spec.ts`.

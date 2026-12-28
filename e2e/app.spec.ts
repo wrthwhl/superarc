@@ -9,7 +9,7 @@ const profiles = readdirSync(folder)
 
 test("shows every profile of the catalogue in full", async ({ page }) => {
   await page.goto("");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Saved data", ...profiles.map((p) => p.name)]);
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText([...profiles.map((p) => p.name), "Saved data"]);
 
   for (const profile of profiles) {
     const section = page.getByRole("region", { name: profile.name });
@@ -23,6 +23,16 @@ test("shows every profile of the catalogue in full", async ({ page }) => {
       for (const behaviour of skill.behaviours) await expect(article).toContainText(behaviour.text);
     }
   }
+});
+
+test("shows the profiles before any script has run", async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
+  const page = await context.newPage();
+  await page.goto("");
+  for (const profile of profiles) await expect(page.getByRole("region", { name: profile.name })).toBeVisible();
+  // It would do nothing yet.
+  await expect(page.getByLabel("Import a backup or a hand-over")).toBeDisabled();
+  await context.close();
 });
 
 test("loads without errors and contacts no other server", async ({ page, baseURL }) => {

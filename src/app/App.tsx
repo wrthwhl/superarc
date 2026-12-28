@@ -1,6 +1,5 @@
 // A placeholder without any styling. It proves that the catalogue, the core and the build fit together.
 // The real screens replace it once a design is chosen.
-import { useState } from "react";
 import type { Profile } from "../core/index.ts";
 import { profiles } from "./catalogue.ts";
 import { SavedData } from "./SavedData.tsx";
@@ -8,8 +7,6 @@ import { SavedData } from "./SavedData.tsx";
 const repository = "https://github.com/wrthwhl/superarc";
 
 export function App() {
-  const [ready, setReady] = useState(false);
-
   return (
     <main>
       <h1>Superarc</h1>
@@ -17,20 +14,17 @@ export function App() {
         Competency-based feedback that helps a team grow. This is an early version without a design. It shows
         the example profiles, and can back up, hand over and import saved data. There are no screens to assess with yet.
       </p>
-      <SavedData onReady={() => setReady(true)} />
-      {ready && (
-        <>
-          {profiles.map((profile) => (
-            <ProfileSection key={profile.id} profile={profile} />
-          ))}
-          <p>
-            <a href={`${repository}/blob/main/ATTRIBUTION.md`}>Sources and licences</a>
-          </p>
-          <p>
-            <a href={repository}>Source code</a>
-          </p>
-        </>
-      )}
+      {profiles.map((profile) => (
+        <ProfileSection key={profile.id} profile={profile} />
+      ))}
+      {/* Read after the page has started, so it grows. Nothing that is on screen by then may come after it. */}
+      <SavedData />
+      <p>
+        <a href={`${repository}/blob/main/ATTRIBUTION.md`}>Sources and licences</a>
+      </p>
+      <p>
+        <a href={repository}>Source code</a>
+      </p>
     </main>
   );
 }
