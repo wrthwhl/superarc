@@ -131,7 +131,7 @@ A check runs the last four on every pull request. After a merge to `main`, the b
 
 ## Speed and browsers
 
-Every pull request is tested in Chromium, Firefox and WebKit, the engine behind Safari. WebKit on a Linux test machine is close to Safari but not the same, so try the app in real Safari now and then. One test runs in Chromium only: it covers the dialog for saving a file directly, which only Chrome and Edge have.
+Every pull request is tested in Chromium, Firefox and WebKit, the engine behind Safari. WebKit on a Linux test machine is close to Safari but not the same, so try the app in real Safari now and then. A few tests run in Chromium only, and say why: for example, only Chrome and Edge have a dialog for saving a file directly.
 
 The check also fails when the app goes over this budget:
 
@@ -147,7 +147,7 @@ The check also fails when the app goes over this budget:
 * **Loading is tested twice,** with nothing saved and with saved data. Saved data is read after the page has started, so it can push content around. That is why it comes last on the page.
 * **The build writes the page into the HTML file.** Otherwise the browser fetches the page, then the script, and only then shows anything, which took 1.9 s. Now the content is there before the script. React takes the page over once the script has loaded, and until then the import control is disabled.
 * **This helps only what is the same for everyone.** Whatever depends on saved data still waits for the script, about 1.9 s. "Controls work" is measured so that the first number does not hide this.
-* **Not tested yet:** no frame over 50 ms during a transition. There are no transitions so far, and the check should come with the first one.
+* **Transitions have a limit too:** no frame over 50 ms, on a processor slowed down four times. The test for it belongs with the component that moves, not in `speed.spec.ts`.
 
 The budget is at the top of `e2e/speed.spec.ts`.
 
