@@ -128,7 +128,7 @@ To rebuild, install Pkl and run `catalogue/build.sh`.
 
 An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed.
 
-With Node 22.18 or later, run `npm install`, then `npm test` for the tests and `npm run check` for the types.
+With Node 22.18 or later, run `npm install`, then `npm test` for the tests and `npm run check` for the types. A check runs both on every pull request.
 
 ## To review later
 
