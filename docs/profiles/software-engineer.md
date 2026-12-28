@@ -31,10 +31,10 @@ Catches defects and design problems in a change before it merges, and helps its 
 
 | Expected behaviour | Applies from |
 |---|---|
-| Reviews the design and every assigned line of a change, not only its style | All levels |
-| Approves a change once it clearly improves the codebase, without holding it for perfection | All levels |
+| Reads all the code they were asked to review and judges its design, not only its style | All levels |
+| Does not hold up a change over minor flaws once it leaves the code better than before | All levels |
 | Explains the reason behind each requested change | All levels |
-| Labels comments by severity, such as required, optional or nit | All levels |
+| Makes clear which comments must be resolved before merging and which are only suggestions | All levels |
 | Checks that tests cover the changed behaviour and are well designed | All levels |
 | Responds to review requests within the team's agreed time | All levels |
 | Flags unnecessary complexity and features built for needs that may never arrive | Mid and up |
@@ -55,8 +55,8 @@ Makes changes that reviewers can understand quickly and that are safe to merge.
 
 | Expected behaviour | Applies from |
 |---|---|
-| Keeps each change to one self-contained purpose | All levels |
-| Includes the tests for a change in the same change | All levels |
+| Gives each change a single, complete purpose | All levels |
+| Delivers a change together with its tests | All levels |
 | Writes a description that says what changed and why | All levels |
 | Keeps the build working after every change | All levels |
 | Separates refactoring from changes in behaviour | Mid and up |
@@ -83,7 +83,7 @@ Shows that the code does what it should and keeps doing it.
 | Chooses the kind of test that fits the risk, such as unit or integration | Mid and up |
 | Improves tests that are slow, flaky or unclear | Senior and up |
 
-Sources: [O*NET 15-1252.00 Software Developers](https://www.onetonline.org/link/summary/15-1252.00), CC BY 4.0; [Google Engineering Practices: code review guide](https://google.github.io/eng-practices/review/reviewer/), CC BY 3.0. See [ATTRIBUTION.md](../../ATTRIBUTION.md).
+Sources: [O*NET OnLine: 15-1252.00 Software Developers](https://www.onetonline.org/link/summary/15-1252.00), CC BY 4.0; [Google Engineering Practices: code review guide](https://google.github.io/eng-practices/review/reviewer/), CC BY 3.0. See [ATTRIBUTION.md](../../ATTRIBUTION.md).
 
 ## Software design
 
@@ -105,7 +105,7 @@ Shapes software so that it meets the need and stays simple to change.
 | Designs for the failure cases that matter, such as bad input and unavailable dependencies | Mid and up |
 | Shapes design decisions that span several teams and records why they were made | Senior and up |
 
-Sources: [O*NET 15-1252.00 Software Developers](https://www.onetonline.org/link/summary/15-1252.00), CC BY 4.0; [Google Engineering Practices: code review guide](https://google.github.io/eng-practices/review/reviewer/), CC BY 3.0. See [ATTRIBUTION.md](../../ATTRIBUTION.md).
+Sources: [O*NET OnLine: 15-1252.00 Software Developers](https://www.onetonline.org/link/summary/15-1252.00), CC BY 4.0; [Google Engineering Practices: code review guide](https://google.github.io/eng-practices/review/reviewer/), CC BY 3.0. See [ATTRIBUTION.md](../../ATTRIBUTION.md).
 
 ## Communication
 
@@ -127,4 +127,4 @@ Gets technical results and status across to the people who must act on them.
 | Raises risks and changes in status early | Mid and up |
 | Presents recommendations to stakeholders and handles their objections | Senior and up |
 
-Sources: [O*NET 15-1252.00 Software Developers](https://www.onetonline.org/link/summary/15-1252.00), CC BY 4.0; [O*NET 15-2051.00 Data Scientists](https://www.onetonline.org/link/summary/15-2051.00), CC BY 4.0; [ESCO occupation: data scientist](https://esco.ec.europa.eu/en/classification/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2F258e46f9-0075-4a2e-adae-1ff0477e0f30), ESCO reuse terms (Decision 2011/833/EU). See [ATTRIBUTION.md](../../ATTRIBUTION.md).
+Sources: [O*NET OnLine: 15-1252.00 Software Developers](https://www.onetonline.org/link/summary/15-1252.00), CC BY 4.0; [O*NET OnLine: 15-2051.00 Data Scientists](https://www.onetonline.org/link/summary/15-2051.00), CC BY 4.0; [ESCO occupation: data scientist](https://esco.ec.europa.eu/en/classification/occupation?uri=http%3A%2F%2Fdata.europa.eu%2Fesco%2Foccupation%2F258e46f9-0075-4a2e-adae-1ff0477e0f30), ESCO reuse terms (Decision 2011/833/EU). See [ATTRIBUTION.md](../../ATTRIBUTION.md).

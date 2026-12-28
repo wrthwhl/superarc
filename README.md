@@ -43,10 +43,10 @@ Example: domain Software delivery, skill Code review.
 
 | Behaviour | Applies from |
 |---|---|
-| Reviews the design and every assigned line of a change, not only its style | All levels |
-| Approves a change once it clearly improves the codebase, without holding it for perfection | All levels |
+| Reads all the code they were asked to review and judges its design, not only its style | All levels |
+| Does not hold up a change over minor flaws once it leaves the code better than before | All levels |
 | Explains the reason behind each requested change | All levels |
-| Labels comments by severity, such as required, optional or nit | All levels |
+| Makes clear which comments must be resolved before merging and which are only suggestions | All levels |
 | Checks that tests cover the changed behaviour and are well designed | All levels |
 | Responds to review requests within the team's agreed time | All levels |
 | Flags unnecessary complexity and features built for needs that may never arrive | Mid and up |
