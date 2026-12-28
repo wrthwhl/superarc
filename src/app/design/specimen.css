@@ -39,10 +39,9 @@
   }
   .specimen .stage p {
     margin: 0;
-    color: var(--stage-muted);
   }
-  .specimen .stage .title {
-    color: inherit;
+  .summary {
+    color: var(--stage-muted);
   }
   .stages {
     display: grid;

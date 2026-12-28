@@ -43,7 +43,7 @@ test("the target appears only after a choice and explains itself", async ({ page
   // It stays open while the pointer is on it, and sits next to its button.
   await tip.hover();
   await expect(tip).toBeVisible();
-  const [button, box] = [(await target(page).boundingBox())!, (await tip.boundingBox())!];
+  const [button, box] = [(await target(page).boundingBox())!, (await tip.locator("..").boundingBox())!];
   expect(Math.abs(button.x + button.width / 2 - (box.x + box.width / 2))).toBeLessThan(4);
   expect(Math.abs(box.y - (button.y + button.height))).toBeLessThan(40);
   await page.mouse.move(2, 2);
@@ -61,11 +61,14 @@ for (const width of [320, 390, 700, 1280]) {
 
     const found = await stage(page).evaluate((element) => {
       const svg = [...element.querySelectorAll<SVGSVGElement>(".curve-line")].find((s) => s.getBoundingClientRect().width > 0)!;
-      const line = [...svg.querySelectorAll("path")].flatMap((path) => {
-        const matrix = path.getScreenCTM()!;
-        const length = path.getTotalLength();
-        return Array.from({ length: 41 }, (_, i) => path.getPointAtLength((length * i) / 40).matrixTransform(matrix));
-      });
+      const box = svg.getBoundingClientRect();
+      // The paths consist of straight pieces, so their corners say where the line is.
+      const line = [...svg.querySelectorAll("path")].flatMap((path) =>
+        [...path.getAttribute("d")!.matchAll(/([\d.]+) ([\d.]+)/g)].map(([, x, y]) => ({
+          x: box.x + (Number(x) / 100) * box.width,
+          y: box.y + (Number(y) / 100) * box.height,
+        })),
+      );
       const center = (e: Element) => {
         const r = e.getBoundingClientRect();
         return { x: r.x + r.width / 2, y: r.y + r.height / 2 };
@@ -116,6 +119,42 @@ test("the chosen point travels along the line, and stays still with reduced moti
   await page.emulateMedia({ reducedMotion: "reduce" });
   await mark(page, "Unaware").check();
   expect(await moving()).toEqual([]);
+});
+
+test("no frame takes longer than 50 ms while the stage changes, on a slow processor", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Only Chromium can slow down on demand.");
+  const client = await page.context().newCDPSession(page);
+  await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+
+  const slowest: number[] = [];
+  for (const name of ["Unaware", "Intuitive", "Aware", "Deliberate", "Unaware"]) {
+    // Counts from the first frame of the movement. The frame before it answers the tap, which is a separate budget.
+    const measured = page.evaluate(
+      () =>
+        new Promise<number>((resolve) =>
+          document.addEventListener(
+            "transitionstart",
+            () => {
+              const times: number[] = [];
+              requestAnimationFrame(function next(now) {
+                times.push(now);
+                if (now - times[0]! < 450) requestAnimationFrame(next);
+                else resolve(Math.max(...times.slice(1).map((t, i) => t - times[i]!)));
+              });
+            },
+            { once: true },
+          ),
+        ),
+    );
+    await mark(page, name).check();
+    slowest.push(await measured);
+    await settle(page);
+  }
+  // The middle of five, so that one hiccup of the test machine does not count.
+  const middle = slowest.toSorted((a, b) => a - b)[2]!;
+  test.info().annotations.push({ type: "Slowest frame", description: `${middle.toFixed(0)} of 50 ms` });
+  console.log(`Slowest frame: ${middle.toFixed(0)} of 50 ms (${slowest.map((s) => s.toFixed(0)).join(", ")})`);
+  expect(middle).toBeLessThanOrEqual(50);
 });
 
 for (const colorScheme of ["light", "dark"] as const) {

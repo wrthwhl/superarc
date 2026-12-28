@@ -6,8 +6,8 @@ import { hasLook, shown } from "./looks.ts";
 import { Target } from "./Target.tsx";
 
 // Where the second and third mark sit, as in mark-control.css.
-const narrow = strokes(1 / 4, 3 / 4, { width: 296, height: 296 });
-const wide = strokes(1 / 3, 2 / 3, { width: 520, height: 260 });
+const narrow = <Line className="curve-line-narrow" strokes={strokes(1 / 4, 3 / 4, { width: 296, height: 296 })} />;
+const wide = <Line className="curve-line-wide" strokes={strokes(1 / 3, 2 / 3, { width: 520, height: 260 })} />;
 
 interface Props {
   /** Lowest first. */
@@ -40,8 +40,8 @@ export function MarkControl({ marks, value, onChange, label, target }: Props) {
   return (
     <div className="mark-control">
       <div className="curve">
-        <Line className="curve-line-narrow" strokes={narrow} />
-        <Line className="curve-line-wide" strokes={wide} />
+        {narrow}
+        {wide}
 
         <div className="mark-word">
           {chosen ? (

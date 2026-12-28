@@ -142,14 +142,3 @@
     }
   }
 }
-
-/* Declared as colours, so that the stage can fade from one mark's colours to the next. */
-@property --stage-bg { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --stage-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --stage-muted { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --stage-accent { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --stage-border { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --stage-card { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --stage-on-ink { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --stage-on-ink-muted { syntax: "<color>"; inherits: true; initial-value: transparent; }
-@property --stage-target { syntax: "<color>"; inherits: true; initial-value: transparent; }

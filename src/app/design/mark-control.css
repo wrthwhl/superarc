@@ -19,18 +19,13 @@
     --inset: 18px;
     --card: 5.125rem;
     --rise: 18.5rem;
+    /* From a point to the card beside it */
+    --beside: 52px;
     --above: calc(5.25rem + var(--card));
     --below: calc(var(--card) + 24px);
     position: relative;
     block-size: calc(var(--above) + var(--rise) + var(--below));
   }
-  @container (width < 19rem) {
-    .curve {
-      --card: 6.6rem;
-      --rise: 25rem;
-    }
-  }
-
   .on-curve {
     /* 0.018 is the logistic function at the left end. It scales the height to run from 0 to 1. */
     --v: calc((1 / (1 + exp(4 - 8 * var(--u))) - 0.017986) / 0.964028);
@@ -161,14 +156,14 @@
     top: calc(var(--y) + 20px);
   }
   [data-at="mark-2"] .mark-card {
-    left: calc(var(--x) + 52px);
+    left: calc(var(--x) + var(--beside));
     right: 0;
     top: var(--y);
     translate: 0 -50%;
   }
   [data-at="mark-3"] .mark-card {
     left: 0;
-    right: calc(100% - var(--x) + 52px);
+    right: calc(100% - var(--x) + var(--beside));
     top: var(--y);
     translate: 0 -50%;
   }
@@ -216,7 +211,8 @@
     position: absolute;
     left: calc(var(--x) + 30px);
     top: calc(var(--y) + 24px);
-    translate: -50% -50%;
+    /* Not translate, which Firefox leaves out when it places the popover next to its button */
+    margin: calc(var(--touch) / -2);
     inline-size: var(--touch);
     block-size: var(--touch);
     padding: 0;
@@ -276,6 +272,18 @@
     .tip {
       inset: 0;
       margin: auto;
+    }
+  }
+
+  @container (width < 19rem) {
+    .curve {
+      --card: 6.6rem;
+      --rise: 25rem;
+      --beside: 44px;
+    }
+    .mark-card.mark-card {
+      padding-inline: 8px;
+      column-gap: 6px;
     }
   }
 

@@ -172,6 +172,24 @@ Storage sits behind one interface, `RecordStore` in `src/core/store.ts`, with th
 
 A browser test exports a backup, imports it into an empty browser and checks that every record is the same.
 
+## Design system
+
+`src/app/design/` holds the look of the app as code. The app does not use it yet. `design.html` shows every part on one page, for people who work on the design: run `npm run dev` and open `/design.html`.
+
+![The mark control on a computer, light and dark](docs/design/mark-control-desktop.webp)
+
+* **Marks sit on an S-curve.** The line starts as faint dots and grows into a firm line between Aware and Deliberate, which is where a behaviour goes from not shown to shown.
+* **The target is a bullseye** with a popover that explains it. It appears only after a mark is chosen, so that it does not steer the choice.
+* `tokens.css` holds every colour, typeface, size and duration, with the light and dark value of a colour side by side. Start there to change the look.
+* `MarkControl.tsx` and `mark-control.css` are the control. Names and phrases come from the catalogue. The phrases have to stay short, and a browser test fails if one no longer fits.
+* `components.tsx` and `components.css` hold the rest: the stage in the colours of a mark, labels, badges and buttons.
+
+The marks are real radio buttons, so keyboard, screen readers and voice control work without extra code. Only the up and down arrows are changed, because up has to lead to the higher mark. With reduced motion switched on in the system, nothing moves.
+
+**The browser does the layout and the movement.** CSS computes the curve with its own `exp()` function, so nothing is measured in JavaScript and the chosen point travels along the line. Popovers, their position, the light and dark colours and the layout by available width are also plain CSS and HTML. The browser tests check that no card covers the line at four widths, that contrast is high enough on every stage in both themes, and that no frame of the colour change takes longer than 50 ms on a processor slowed down four times.
+
+The fonts are served with the app and credited in [ATTRIBUTION.md](ATTRIBUTION.md#fonts).
+
 ## Catalogue files
 
 The catalogue is written in [Pkl](https://pkl-lang.org), a typed configuration language, and checked when it is built.

@@ -112,12 +112,13 @@
     background: var(--stage-bg);
     color: var(--stage-ink);
     box-shadow: var(--shadow);
-    /* The colours themselves fade, so everything on the stage changes together. */
-    transition-property:
-      --stage-bg, --stage-ink, --stage-muted, --stage-accent, --stage-border, --stage-card, --stage-on-ink,
-      --stage-on-ink-muted, --stage-target;
-    transition-duration: var(--slow);
-    transition-timing-function: var(--ease);
+    /*
+     * Only the ground fades. Declaring the --stage colours with @property and fading those would take everything on
+     * the stage along, but costs about four times the style work per frame, too much for a slow phone.
+     */
+    transition:
+      background-color var(--slow) var(--ease),
+      border-color var(--slow) var(--ease);
   }
   @media (width < 43rem) {
     .stage {

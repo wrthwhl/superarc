@@ -135,7 +135,7 @@ function SkillStage() {
               </div>
             </div>
             <h3 className="title">{skill.name}</h3>
-            <p>{skill.summary}</p>
+            <p className="summary">{skill.summary}</p>
           </div>
           <MarkControl
             marks={marks}
