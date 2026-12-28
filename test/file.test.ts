@@ -42,7 +42,23 @@ test("a hand-over with fewer notes never replaces the saved record", async () =>
   const result = await importFile(handOver, store);
   assert.equal(result.kind, "hand-over");
   assert.deepEqual(result.different.map((r) => r.id), [self!.id]);
-  assert.deepEqual(await store.list(), [self, lead]);
+  assert.deepEqual(await store.list(), [self, { ...lead, received: true }]);
+});
+
+test("only a hand-over marks its records as received, and a backup keeps that", async () => {
+  const lead = memoryStore();
+  await importFile(writeFile("hand-over", sampleRecords(), now), lead);
+  assert.deepEqual((await lead.list()).map((r) => r.received), [true, true, true]);
+
+  const restored = memoryStore();
+  await importFile(backup(await lead.list()), restored);
+  assert.deepEqual(await restored.list(), await lead.list());
+
+  // Getting one's own record back from the other person is no difference.
+  const own = memoryStore(sampleRecords());
+  const result = await importFile(writeFile("hand-over", await lead.list(), now), own);
+  assert.equal(result.unchanged.length, 3);
+  assert.deepEqual(await own.list(), sampleRecords());
 });
 
 test("a file with one broken record adds none of the others", async () => {

@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import {
   importFile,
   InvalidDataError,
+  isHidden,
+  maxDaysApart,
   withOnly,
   writeFile,
   type ExportFile,
@@ -81,7 +83,7 @@ export function SavedData() {
 
   const chosen = (records ?? []).flatMap((record) => {
     const choice = choices.get(record.id);
-    return choice ? withOnly(record, choice.flags, choice.notes) : [];
+    return choice && !isHidden(record, records!) ? withOnly(record, choice.flags, choice.notes) : [];
   });
 
   return (
@@ -130,7 +132,11 @@ export function SavedData() {
           <ul>
             {records.map((record) => (
               <li key={record.id}>
-                <RecordChoice record={record} choice={choices.get(record.id)} onChange={(c) => choose(record.id, c)} />
+                {isHidden(record, records) ? (
+                  <HiddenAssessment record={record} />
+                ) : (
+                  <RecordChoice record={record} choice={choices.get(record.id)} onChange={(c) => choose(record.id, c)} />
+                )}
                 <button
                   type="button"
                   aria-label={`Delete ${title(record)}`}
@@ -213,6 +219,26 @@ function RecordChoice(props: { record: SavedRecord; choice?: Choice; onChange: (
           ))}
         </ul>
       )}
+    </fieldset>
+  );
+}
+
+/** Shows that an assessment is here, and nothing that hints at its marks. */
+function HiddenAssessment({ record }: { record: SavedRecord }) {
+  if (record.type !== "assessment") return null;
+  const { by, marks, levelId } = record.assessment;
+  const { profile, skills } = record.wording;
+  // In the order of the profile, not in the order they were marked.
+  const marked = skills.filter((s) => marks.some((m) => m.skillId === s.id)).map((s) => s.name);
+  return (
+    <fieldset>
+      <legend>{title(record)}</legend>
+      <p>
+        The marks and any flags or notes are here, but hidden. They open once{" "}
+        {by === "self" ? "the lead's assessment" : "the person's own assessment"} for the same person, profile and level
+        ({profile.name}, {profile.levels.find((l) => l.id === levelId)?.name}) marks the same skills:{" "}
+        {marked.join(", ")}. The two may be dated up to {maxDaysApart} days apart.
+      </p>
     </fieldset>
   );
 }
