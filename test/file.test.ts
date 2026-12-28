@@ -1,0 +1,73 @@
+import assert from "node:assert/strict";
+import { test } from "node:test";
+import { importFile, readFile, withOnly, writeFile, type RecordStore, type SavedRecord } from "../src/core/index.ts";
+import { rejects, sampleRecords } from "./helpers.ts";
+
+const now = new Date("2026-04-03T10:00:00Z");
+const backup = (records = sampleRecords()) => writeFile("backup", records, now);
+
+/** Also shows that the core works with a store that is not the browser's. */
+function memoryStore(records: SavedRecord[] = []): RecordStore {
+  const saved = new Map(records.map((r) => [r.id, r]));
+  return {
+    list: async () => [...saved.values()],
+    save: async (changed) => changed.forEach((r) => saved.set(r.id, r)),
+    remove: async (id) => void saved.delete(id),
+  };
+}
+
+test("a backup restores everything in an empty store", async () => {
+  const store = memoryStore();
+  const result = await importFile(backup(), store);
+  assert.equal(result.kind, "backup");
+  assert.deepEqual(await store.list(), sampleRecords());
+  assert.equal(backup(await store.list()), backup());
+});
+
+test("importing the same file twice adds nothing", async () => {
+  const store = memoryStore(sampleRecords());
+  // Another program may write the fields in another order. That is no difference.
+  const reversed = JSON.parse(backup(), (_, v) =>
+    v && typeof v === "object" && !Array.isArray(v) ? Object.fromEntries(Object.entries(v).reverse()) : v,
+  );
+  const result = await importFile(JSON.stringify(reversed), store);
+  assert.deepEqual([result.added.length, result.unchanged.length, result.different.length], [0, 3, 0]);
+});
+
+test("a hand-over with fewer notes never replaces the saved record", async () => {
+  const [self, lead] = sampleRecords();
+  const store = memoryStore([self!]);
+  const handOver = writeFile("hand-over", [withOnly(self!, new Set(), new Set()), lead!], now);
+
+  const result = await importFile(handOver, store);
+  assert.equal(result.kind, "hand-over");
+  assert.deepEqual(result.different.map((r) => r.id), [self!.id]);
+  assert.deepEqual(await store.list(), [self, lead]);
+});
+
+test("a file with one broken record adds none of the others", async () => {
+  const file = JSON.parse(backup());
+  file.records[2].focus.date = "2026-02-30";
+  const store = memoryStore();
+  await assert.rejects(importFile(JSON.stringify(file), store), /records\.2\.focus\.date/);
+  assert.deepEqual(await store.list(), []);
+});
+
+const changed = (change: (file: any) => void) => {
+  const file = JSON.parse(backup());
+  change(file);
+  return JSON.stringify(file);
+};
+const refused: [string, string, RegExp][] = [
+  ["an empty file", "", /damaged, incomplete/],
+  ["a file cut short", backup().slice(0, -40), /damaged, incomplete/],
+  ["JSON from elsewhere", `{"version": 1}`, /not from Superarc/],
+  ["JSON that is not an object", "null", /not from Superarc/],
+  ["a newer format, without listing its other differences", changed((f) => { f.version = 2; f.extra = []; }), /newer version/],
+  ["an unknown kind", changed((f) => (f.kind = "copy")), /^kind: /],
+  ["one id used twice", changed((f) => (f.records[1].id = f.records[0].id)), /appears twice/],
+  ["a field this version does not know", changed((f) => (f.records[0].secret = 1)), /secret/],
+];
+for (const [what, text, problem] of refused) {
+  test(`refuses ${what}`, () => rejects(() => readFile(text), problem));
+}

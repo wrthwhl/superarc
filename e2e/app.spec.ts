@@ -9,7 +9,7 @@ const profiles = readdirSync(folder)
 
 test("shows every profile of the catalogue in full", async ({ page }) => {
   await page.goto("");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText(profiles.map((p) => p.name));
+  await expect(page.getByRole("heading", { level: 2 })).toHaveText(["Saved data", ...profiles.map((p) => p.name)]);
 
   for (const profile of profiles) {
     const section = page.getByRole("region", { name: profile.name });

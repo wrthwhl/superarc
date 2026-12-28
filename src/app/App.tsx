@@ -2,6 +2,7 @@
 // The real screens replace it once a design is chosen.
 import type { Profile } from "../core/index.ts";
 import { profiles } from "./catalogue.ts";
+import { SavedData } from "./SavedData.tsx";
 
 const repository = "https://github.com/wrthwhl/superarc";
 
@@ -10,9 +11,10 @@ export function App() {
     <main>
       <h1>Superarc</h1>
       <p>
-        Competency-based feedback that helps a team grow. This is an early version without a design. It only shows the
-        example profiles.
+        Competency-based feedback that helps a team grow. This is an early version without a design. It shows
+        the example profiles, and can back up, hand over and import saved data. There are no screens to assess with yet.
       </p>
+      <SavedData />
       {profiles.map((profile) => (
         <ProfileSection key={profile.id} profile={profile} />
       ))}

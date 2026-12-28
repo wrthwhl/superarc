@@ -1,9 +1,9 @@
 {
-  // Everything that runs in Node: the tests and the tool settings.
+  // Everything that runs in Node: the core tests and the tool settings.
   "extends": "./tsconfig.base.json",
   "compilerOptions": {
     "types": ["node"],
     "tsBuildInfoFile": "./node_modules/.tmp/node.tsbuildinfo"
   },
-  "include": ["test", "e2e", "*.config.ts"]
+  "include": ["test", "*.config.ts"]
 }

@@ -1,0 +1,10 @@
+{
+  // The browser tests run in Node, but hand functions to the page, so they need both sets of types.
+  "extends": "../tsconfig.base.json",
+  "compilerOptions": {
+    "lib": ["es2023", "dom", "dom.iterable"],
+    "types": ["node"],
+    "tsBuildInfoFile": "../node_modules/.tmp/e2e.tsbuildinfo"
+  },
+  "include": [".", "../src/app/files.ts"]
+}
