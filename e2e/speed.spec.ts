@@ -4,29 +4,41 @@ import { expect, test, type Page } from "@playwright/test";
 import { writeFile } from "../src/core/index.ts";
 import { sampleRecords } from "../test/helpers.ts";
 
-const budget = {
-  /** Until the main content is visible. The HTML file already holds it, so this does not wait for the script. */
-  contentMs: 1500,
-  /** Until the script has started, saved data is read and the controls work. */
-  usableMs: 2500,
-  /** From a tap or key press to the next frame on the screen. */
-  responseMs: 100,
-  /** How far content jumps around while the page loads. */
-  layoutShift: 0.02,
-  /** Compressed script on first load, in kB of 1000 bytes. */
-  scriptKb: 150,
-};
+/**
+ * Two devices. The connections are two that Lighthouse uses, slowed down the way it does in a real browser:
+ * https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/models/trace/lantern/simulation/Constants.ts
+ * (mobileSlow4G and desktopDense4G). The modern device runs at the full speed of the test machine.
+ *
+ * The limits are a little above what GitHub's machines measure. Lower them whenever the app gets faster.
+ */
+const devices = [
+  {
+    name: "slow phone",
+    processor: 4,
+    connection: { roundTrip: 150, down: 1.6 * 1024 },
+    budget: { contentMs: 800, usableMs: 1500, tapMs: 80, keyMs: 48 },
+  },
+  {
+    name: "modern device",
+    processor: 1,
+    connection: { roundTrip: 40, down: 10 * 1024 },
+    budget: { contentMs: 300, usableMs: 400, tapMs: 48, keyMs: 24 },
+  },
+];
+type Device = (typeof devices)[number];
 
 /**
- * A mid-range phone on a slow connection, with the numbers Lighthouse uses when it slows down a real browser:
- * https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/models/trace/lantern/simulation/Constants.ts (mobileSlow4G).
+ * How far content may jump around while the page loads: practically not at all. The rest is for a level's name,
+ * which can change to the reader's wording once the script runs. See localizeProfile.
  */
-const slowPhone = { cpu: 4, latency: 150 * 3.75, down: 1.6 * 1024 * 0.9, up: 750 * 0.9 };
+const layoutShiftBudget = 0.001;
+/** Compressed script on first load, in kB of 1000 bytes. */
+const scriptBudget = 95;
 
 interface Measured {
   contentMs: number;
   layoutShift: number;
-  responses: number[];
+  responses: { key: boolean; ms: number }[];
 }
 
 declare global {
@@ -45,26 +57,28 @@ test.beforeEach(async ({ context }) => {
     observe({ type: "largest-contentful-paint" }, (e) => (measured.contentMs = e.startTime));
     observe({ type: "layout-shift" }, (e) => (measured.layoutShift += e.value));
     observe({ type: "event", durationThreshold: 16 }, (e) => {
-      if (e.interactionId) measured.responses.push(e.duration);
+      if (e.interactionId) measured.responses.push({ key: e.name.startsWith("key"), ms: e.duration });
     });
   });
 });
 
-async function slowProcessor(page: Page) {
+async function setProcessor(page: Page, device: Device) {
   const client = await page.context().newCDPSession(page);
-  await client.send("Emulation.setCPUThrottlingRate", { rate: slowPhone.cpu });
+  await client.send("Emulation.setCPUThrottlingRate", { rate: device.processor });
 }
 
 /** Also switches off the cache, so that every load is as slow as the first one. */
-async function slowConnection(page: Page) {
+async function setConnection(page: Page, { connection }: Device) {
   const client = await page.context().newCDPSession(page);
   await client.send("Network.enable");
   await client.send("Network.setCacheDisabled", { cacheDisabled: true });
+  // Lighthouse's factors, which stand in for everything a connection does besides sending data.
+  const bytesPerSecond = (connection.down * 0.9 * 1024) / 8;
   await client.send("Network.emulateNetworkConditions", {
     offline: false,
-    latency: slowPhone.latency,
-    downloadThroughput: (slowPhone.down * 1024) / 8,
-    uploadThroughput: (slowPhone.up * 1024) / 8,
+    latency: connection.roundTrip * 3.75,
+    downloadThroughput: bytesPerSecond,
+    uploadThroughput: bytesPerSecond / 2,
   });
 }
 
@@ -96,72 +110,86 @@ function report(name: string, value: string) {
 }
 
 test("the script on first load stays small", async ({ page }) => {
-  const scripts: Promise<Buffer>[] = [];
-  page.on("response", (r) => r.request().resourceType() === "script" && scripts.push(r.body()));
+  const files: Promise<Buffer>[] = [];
+  page.on("response", (r) => r.request().resourceType() === "script" && files.push(r.body()));
   await page.goto("", { waitUntil: "networkidle" });
+  const inPage = await page.locator("script:not([src])").allTextContents();
 
   // Compressed here, so that the result does not depend on the test server.
-  const kb = (await Promise.all(scripts)).reduce((sum, body) => sum + gzipSync(body).length, 0) / 1000;
-  report("Compressed script", `${kb.toFixed(1)} of ${budget.scriptKb} kB`);
+  const scripts = [...(await Promise.all(files)), ...inPage];
+  const kb = scripts.reduce((sum, script) => sum + gzipSync(script).length, 0) / 1000;
+  report("Compressed script", `${kb.toFixed(1)} of ${scriptBudget} kB`);
   expect(kb).toBeGreaterThan(0);
-  expect(kb).toBeLessThanOrEqual(budget.scriptKb);
+  expect(kb).toBeLessThanOrEqual(scriptBudget);
 });
 
-for (const visit of ["first visit", "visit with saved data"]) {
-  test(`${visit}: the content appears in time and stays in place`, async ({ page, context }) => {
-    if (visit !== "first visit") {
-      await page.goto("");
-      await importSamples(page);
-    }
-    const loads: Awaited<ReturnType<typeof load>>[] = [];
-    for (let i = 0; i < 5; i++) {
-      const tab = await context.newPage();
-      await slowProcessor(tab);
-      await slowConnection(tab);
-      loads.push(await load(tab));
-      await tab.close();
-    }
-    const content = median(loads.map((l) => l.contentMs));
-    const usable = median(loads.map((l) => l.usableMs));
-    const shift = Math.max(...loads.map((l) => l.layoutShift));
-    report(`Content visible, ${visit}`, `${Math.round(content)} of ${budget.contentMs} ms`);
-    report(`Usable, ${visit}`, `${Math.round(usable)} of ${budget.usableMs} ms`);
-    report(`Layout shift, ${visit}`, `${shift.toFixed(3)} of ${budget.layoutShift}`);
-    expect(content).toBeGreaterThan(0);
-    expect.soft(content).toBeLessThanOrEqual(budget.contentMs);
-    expect.soft(usable).toBeLessThanOrEqual(budget.usableMs);
-    expect.soft(shift).toBeLessThanOrEqual(budget.layoutShift);
-  });
-}
+for (const device of devices) {
+  const { budget } = device;
 
-test("the page responds quickly to taps and keys", async ({ page }) => {
-  await page.goto("");
-  await importSamples(page);
-  await slowProcessor(page);
-
-  const own = page.getByRole("group", { name: "Own assessment of robin" });
-  const share = own.getByLabel("Share all marks");
-  const status = page.getByRole("status");
-  const slowest: number[] = [];
-  for (let i = 0; i < 5; i++) {
-    await share.tap();
-    await expect(share).toBeChecked();
-    await share.press("Space");
-    await expect(share).not.toBeChecked();
-    await share.press("Space");
-    await own.getByLabel("Note: Ein ruhiges Quartal").tap();
-    await page.getByRole("button", { name: "Export a hand-over" }).tap();
-    await expect(status).toContainText("Hand-over");
-    await page.getByRole("button", { name: "Export a backup" }).tap();
-    await expect(status).toContainText("Backup");
-    await share.tap();
-    await page.waitForTimeout(300); // the browser reports a response only after the frame is shown
-    const responses = await page.evaluate(() => window.measured.responses.splice(0));
-    expect(responses.length).toBeGreaterThan(0);
-    slowest.push(Math.max(...responses));
+  for (const visit of ["nothing saved", "saved data"]) {
+    test(`${device.name}, ${visit}: the page appears in time and stays in place`, async ({ page, context }) => {
+      if (visit === "saved data") {
+        await page.goto("");
+        await importSamples(page);
+      }
+      const loads: Awaited<ReturnType<typeof load>>[] = [];
+      for (let i = 0; i < 5; i++) {
+        const tab = await context.newPage();
+        await setProcessor(tab, device);
+        await setConnection(tab, device);
+        loads.push(await load(tab));
+        await tab.close();
+      }
+      const content = median(loads.map((l) => l.contentMs));
+      const usable = median(loads.map((l) => l.usableMs));
+      const shift = Math.max(...loads.map((l) => l.layoutShift));
+      report(`Content visible, ${device.name}, ${visit}`, `${Math.round(content)} of ${budget.contentMs} ms`);
+      report(`Controls work, ${device.name}, ${visit}`, `${Math.round(usable)} of ${budget.usableMs} ms`);
+      report(`Layout shift, ${device.name}, ${visit}`, `${shift.toFixed(3)} of ${layoutShiftBudget}`);
+      expect(content).toBeGreaterThan(0);
+      expect.soft(content).toBeLessThanOrEqual(budget.contentMs);
+      expect.soft(usable).toBeLessThanOrEqual(budget.usableMs);
+      expect.soft(shift).toBeLessThanOrEqual(layoutShiftBudget);
+    });
   }
 
-  // The slowest response of the middle round, so that one hiccup of the test machine does not fail the check.
-  report("Slowest response", `${median(slowest)} of ${budget.responseMs} ms (rounds: ${slowest.join(", ")})`);
-  expect(median(slowest)).toBeLessThanOrEqual(budget.responseMs);
-});
+  test(`${device.name}: the page responds quickly to taps and keys`, async ({ page }) => {
+    await page.goto("");
+    await importSamples(page);
+    await setProcessor(page, device);
+
+    const own = page.getByRole("group", { name: "Own assessment of robin" });
+    const share = own.getByLabel("Share all marks");
+    const status = page.getByRole("status");
+    const taps: number[] = [];
+    const keys: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      await share.tap();
+      await expect(share).toBeChecked();
+      await page.waitForTimeout(100);
+      await share.press("Space");
+      await expect(share).not.toBeChecked();
+      await share.press("Space");
+      await page.waitForTimeout(100);
+      await own.getByLabel("Note: Ein ruhiges Quartal").tap();
+      await page.getByRole("button", { name: "Export a hand-over" }).tap();
+      await expect(status).toContainText("Hand-over");
+      await page.getByRole("button", { name: "Export a backup" }).tap();
+      await expect(status).toContainText("Backup");
+      await share.tap();
+      await page.waitForTimeout(300); // the browser reports a response only after the frame is shown
+      const responses = await page.evaluate(() => window.measured.responses.splice(0));
+      expect(responses.length).toBeGreaterThan(0);
+      // A key press on a checkbox also counts as a click, with the same time.
+      // The browser reports nothing faster than one frame, which is 16 ms.
+      taps.push(Math.max(16, ...responses.filter((r) => !r.key).map((r) => r.ms)));
+      keys.push(Math.max(16, ...responses.filter((r) => r.key).map((r) => r.ms)));
+    }
+
+    // The slowest response of the middle round, so that one hiccup of the test machine does not fail the check.
+    report(`Slowest tap, ${device.name}`, `${median(taps)} of ${budget.tapMs} ms (rounds: ${taps.join(", ")})`);
+    report(`Slowest key press, ${device.name}`, `${median(keys)} of ${budget.keyMs} ms (rounds: ${keys.join(", ")})`);
+    expect.soft(median(taps)).toBeLessThanOrEqual(budget.tapMs);
+    expect.soft(median(keys)).toBeLessThanOrEqual(budget.keyMs);
+  });
+}

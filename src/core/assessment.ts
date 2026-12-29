@@ -1,5 +1,5 @@
-import { z } from "zod";
-import { parse, reportDuplicates } from "./parse.ts";
+import * as z from "zod/mini";
+import { filledIn, parse, reportDuplicates, rule } from "./parse.ts";
 import { id } from "./profile.ts";
 
 const flag = z.strictObject({
@@ -7,14 +7,14 @@ const flag = z.strictObject({
   /** Points to the behaviour, whatever its text says today. Unique within the skill. */
   behaviourId: id,
   /** The behaviour's text as it read on the day, so the flag shows what the person judged. */
-  behaviour: z.string().min(1),
+  behaviour: z.string().check(z.minLength(1)),
   kind: z.enum(["strength", "focus"]),
 });
 
 export const assessment = z
   .strictObject({
     /** Identifies the person assessed, whoever filled it in. */
-    person: z.string().trim().min(1),
+    person: filledIn(),
     by: z.enum(["self", "lead"]),
     date: z.iso.date(),
     /**
@@ -24,16 +24,18 @@ export const assessment = z
     profileId: id,
     levelId: id,
     /** The scale the marks belong to. Without it, a mark id means nothing once the scale changes. */
-    scale: z.strictObject({ id, version: z.int().min(1) }),
+    scale: z.strictObject({ id, version: z.int().check(z.gte(1)) }),
     /** One mark per skill. A light assessment lists only some skills. */
     marks: z.array(z.strictObject({ skillId: id, markId: id })),
-    flags: z.array(flag).default([]),
-    notes: z.array(z.strictObject({ text: z.string().trim().min(1), skillId: id.optional() })).default([]),
+    flags: z._default(z.array(flag), []),
+    notes: z._default(z.array(z.strictObject({ text: filledIn(), skillId: z.optional(id) })), []),
   })
-  .superRefine((a, ctx) => {
-    reportDuplicates(ctx, a.marks.map((m) => m.skillId), (i) => ["marks", i, "skillId"]);
-    reportDuplicates(ctx, a.flags.map((f) => `${f.skillId}: ${f.behaviourId}`), (i) => ["flags", i]);
-  });
+  .check(
+    rule((a, report) => {
+      reportDuplicates(report, a.marks.map((m) => m.skillId), (i) => ["marks", i, "skillId"]);
+      reportDuplicates(report, a.flags.map((f) => `${f.skillId}: ${f.behaviourId}`), (i) => ["flags", i]);
+    }),
+  );
 
 export type Assessment = z.infer<typeof assessment>;
 
