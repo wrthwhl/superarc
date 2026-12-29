@@ -203,6 +203,28 @@ Storage sits behind one interface, `RecordStore` in `src/core/store.ts`, with th
 
 A browser test exports a backup, imports it into an empty browser and checks that every record is the same.
 
+## Design system
+
+`src/app/design/` holds the look of the app as code. The app does not use it yet. `design.html` shows every part on one page, for people who work on the design: run `npm run dev` and open `/design.html`.
+
+![The mark control on a computer, light and dark](docs/design/mark-control-desktop.webp)
+
+* **Marks sit on an S-curve.** The line starts as faint dots and grows into a firm line between Aware and Deliberate, which is where a behaviour goes from not shown to shown.
+* **Each marker on the line is the symbol of its mark.** Its name stands beside it, and the chosen one grows large.
+* **The line answers to the pointer.** It swells where the pointer is nearest. Close to a mark it glides there, opens into a ring around the symbol and says what the mark means. A click anywhere near the mark chooses it. On a touch screen, tap a mark or run a finger along the line and let go.
+* **The target is a flag planted on the line.** It appears only after a mark is chosen, so that it does not steer the choice. Its label stands next to the flag.
+* **Each person has a colour, a shape and a letter:** petrol in a circle, mauve in a diamond. Some colour-blind people cannot tell the two colours apart, so always show all three.
+* `tokens.css` holds every colour, typeface, size and duration, with the light and dark value of a colour side by side. Start there to change the look.
+* `MarkControl.tsx` and `mark-control.css` are the control. `swell.ts` draws the swelling line, and the numbers at its top set how it feels. Names and phrases come from the catalogue. The names have to stay short, and a browser test fails if one covers the line or another name.
+* `transitions.tsx` moves what two pages share, such as a name, a skill or the main button, from its old place to its new one.
+* `components.tsx` and `components.css` hold the rest: the stage in the colours of a mark, labels, badges and buttons.
+
+The marks are real radio buttons, so keyboard, screen readers and voice control work without extra code. Only the up and down arrows are changed, because up has to lead to the higher mark. With reduced motion switched on in the system, nothing moves, and the ring appears at once.
+
+**The browser does the layout and most of the movement.** CSS computes the curve with its own `exp()` function, so the chosen point travels along the line without any script. The light and dark colours and the layout by available width are also plain CSS. Only the swelling line needs JavaScript, and it measures the curve only while it moves. The browser tests check that no name covers the line and no explanation covers a name at four widths, that contrast is high enough on every stage in both themes, and that the colour change and the swelling line miss no frame, or at most one in a row on a processor slowed down four times.
+
+The fonts are served with the app and credited in [ATTRIBUTION.md](ATTRIBUTION.md#fonts).
+
 ## Catalogue files
 
 The catalogue is written in [Pkl](https://pkl-lang.org), a typed configuration language, and checked when it is built.

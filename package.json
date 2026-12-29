@@ -6,6 +6,7 @@
     "node": ">=22.18"
   },
   "scripts": {
+    "postbuild": "vite build --config vite.design.config.ts",
     "check": "tsc -b",
     "test": "node --test \"test/**/*.test.ts\"",
     "dev": "vite",
