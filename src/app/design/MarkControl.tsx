@@ -1,13 +1,13 @@
-import { useId, type CSSProperties, type KeyboardEvent } from "react";
+import { useId, useState, type CSSProperties, type KeyboardEvent } from "react";
 import type { Scale } from "../../core/index.ts";
 import { strokes, type Stroke } from "./curve.ts";
 import { Explanation } from "./Explanation.tsx";
-import { MarkIcon } from "./icons.tsx";
+import { MarkIcon, PlantedTarget, TargetIcon } from "./icons.tsx";
 import { hasLook, shown } from "./looks.ts";
 
 // Where the second and third mark sit, as in mark-control.css.
-const narrow = <Line className="curve-line-narrow" strokes={strokes(0.28, 0.72, { width: 272, height: 262 })} />;
-const wide = <Line className="curve-line-wide" strokes={strokes(1 / 3, 2 / 3, { width: 520, height: 280 })} />;
+const narrow = <Line className="curve-line-narrow" strokes={strokes(0.28, 0.72, { width: 272, height: 224 })} />;
+const wide = <Line className="curve-line-wide" strokes={strokes(1 / 3, 2 / 3, { width: 560, height: 240 })} />;
 
 interface Props {
   /** Lowest first. */
@@ -23,6 +23,8 @@ interface Props {
 /** Chooses one mark on the curve. Place it inside a `Stage` with the same mark, which gives it its colours. */
 export function MarkControl({ marks, value, onChange, label, target }: Props) {
   const id = useId();
+  /** Whether someone has chosen a mark here. A mark that was there from the start does not make an entrance. */
+  const [moved, setMoved] = useState(false);
   const chosen = marks.find((m) => m.id === value);
   const targetMark = chosen && marks.find((m) => m.id === target?.markId);
 
@@ -39,27 +41,20 @@ export function MarkControl({ marks, value, onChange, label, target }: Props) {
 
   return (
     <div className="mark-control">
-      <div className="curve">
+      <div className="curve" data-moved={moved || undefined}>
         {narrow}
         {wide}
 
-        <div className="mark-word">
-          {chosen ? (
-            // The chosen radio button already says this to a screen reader.
-            <p key={chosen.id} className="mark-word-name" data-mark={chosen.id} aria-hidden="true">
-              {chosen.name}
+        {!chosen && (
+          <div className="mark-word">
+            <p className="mark-word-name" aria-hidden="true">
+              Choose
             </p>
-          ) : (
-            <>
-              <p className="mark-word-name" aria-hidden="true">
-                Choose
-              </p>
-              <p className="mark-word-hint" id={`${id}-hint`}>
-                Pick what fits the last few times best.
-              </p>
-            </>
-          )}
-        </div>
+            <p className="mark-word-hint" id={`${id}-hint`}>
+              Pick what fits the last few times best.
+            </p>
+          </div>
+        )}
 
         <div
           role="radiogroup"
@@ -69,29 +64,58 @@ export function MarkControl({ marks, value, onChange, label, target }: Props) {
         >
           {marks.map((mark) => {
             if (!hasLook(mark.id)) throw new Error(`The design has no look for the mark ${mark.id}`);
-            const targetLevel = mark.id === targetMark?.id ? target?.levelName : undefined;
+            const isTarget = target !== undefined && mark.id === targetMark?.id;
             const input = `${id}-${mark.id}`;
             return (
               <div key={mark.id} className="mark-choice on-curve" data-at={mark.id}>
-                <div className="mark-card">
-                  <label>
-                    <input
-                      id={input}
-                      type="radio"
-                      name={id}
-                      value={mark.id}
-                      checked={mark.id === value}
-                      onChange={() => onChange(mark.id)}
-                    />
-                    <span className="mark-name">{mark.name}</span>
-                    {/* The line, the "i" and the rings say this to everyone who sees them. */}
-                    <span className="sr-only">
-                      {shown[mark.id] ? ", shown. " : ", not shown. "}
-                      {mark.meaning}. {targetLevel && `${targetLevel} target.`}
-                    </span>
-                  </label>
-                </div>
-                <Explanation mark={mark} targetLevel={targetLevel} />
+                <Explanation
+                  className="mark-info"
+                  label={`What ${mark.name} means`}
+                  symbol="i"
+                  area="mark-label"
+                  beside={
+                    <label>
+                      <input
+                        id={input}
+                        type="radio"
+                        name={id}
+                        value={mark.id}
+                        checked={mark.id === value}
+                        onChange={() => {
+                          setMoved(true);
+                          onChange(mark.id);
+                        }}
+                      />
+                      <span className="mark-name">{mark.name}</span>
+                      {/* The line, the "i" and the target's flag say this to everyone who sees them. */}
+                      <span className="sr-only">
+                        {shown[mark.id] ? ", shown. " : ", not shown. "}
+                        {mark.meaning}. {isTarget && `${target.levelName} target.`}
+                      </span>
+                    </label>
+                  }
+                >
+                  <p>{mark.meaning}</p>
+                  {isTarget && (
+                    <p className="tip-target">
+                      <TargetIcon />
+                      {target.levelName} target
+                    </p>
+                  )}
+                </Explanation>
+                {isTarget && (
+                  <Explanation
+                    className="target"
+                    label={`${target.levelName} target: ${mark.name}`}
+                    symbol={<PlantedTarget />}
+                  >
+                    <p className="tip-target">
+                      <TargetIcon />
+                      {target.levelName} target: {mark.name}
+                    </p>
+                    <p>The same for everyone at this level.</p>
+                  </Explanation>
+                )}
                 <label className="mark-point" htmlFor={input}>
                   <MarkIcon id={mark.id} size={27} />
                 </label>

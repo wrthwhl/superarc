@@ -26,12 +26,61 @@
     outline-offset: 2px;
   }
 
-  /* React's <ViewTransition> runs these. */
-  ::view-transition-group(*),
+  /* From one page to the next, on one clock. The classes come from transitions.tsx. */
+  ::view-transition-group(*) {
+    animation-duration: var(--page);
+    animation-timing-function: cubic-bezier(0.22, 0.8, 0.24, 1);
+  }
   ::view-transition-old(*),
   ::view-transition-new(*) {
     animation-duration: var(--medium);
-    animation-timing-function: var(--ease);
+    animation-timing-function: ease-out;
+  }
+  ::view-transition-old(.paper),
+  ::view-transition-new(.paper) {
+    block-size: 100%;
+  }
+  ::view-transition-group(.words) {
+    overflow: clip;
+  }
+  ::view-transition-old(.words),
+  ::view-transition-new(.words) {
+    block-size: auto;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(.words) {
+    animation: words-go 100ms linear both;
+  }
+  ::view-transition-new(.words) {
+    animation: words-come 240ms 80ms ease-out both;
+  }
+  ::view-transition-group(.travels) {
+    z-index: 2;
+  }
+  /* Keeps the proportions of letters while the box around them changes */
+  ::view-transition-old(.travels),
+  ::view-transition-new(.travels) {
+    inline-size: 100%;
+    block-size: 100%;
+    object-fit: contain;
+    object-position: 0 50%;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-old(.travels) {
+    animation: words-go 160ms linear both;
+  }
+  ::view-transition-new(.travels) {
+    animation: words-come 200ms 60ms ease-out both;
+  }
+  @keyframes words-go {
+    to {
+      opacity: 0;
+    }
+  }
+  @keyframes words-come {
+    from {
+      opacity: 0;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
     ::view-transition-group(*),

@@ -6,25 +6,18 @@
  * the line instead of cutting the corner.
  */
 @property --u { syntax: "<number>"; inherits: true; initial-value: 0; }
-/* 1 when a card is chosen */
-@property --chosen { syntax: "<number>"; inherits: true; initial-value: 0; }
-
 @layer components {
   .mark-control {
     container-type: inline-size;
   }
 
-  /* Narrow: the line runs from bottom left to top right, with the choices on both sides of it. */
+  /* Narrow: the line runs from bottom left to top right, with the names on both sides of it. */
   .curve {
     --inset: 30px;
-    --card: 3.25rem;
-    --card-width: 10.75rem;
-    --rise: 16.5rem;
-    /* From a marker to its card. Leaves room for the rings of the target. */
-    --beside: 42px;
-    --gap: 38px;
-    --above: calc(5.25rem + var(--card) + var(--gap));
-    --below: calc(var(--card) + var(--gap));
+    --rise: 14rem;
+    --above: 6.5rem;
+    --below: 4.2rem;
+    --large: min(10cqi, 2.5rem);
     position: relative;
     block-size: calc(var(--above) + var(--rise) + var(--below));
   }
@@ -42,7 +35,7 @@
 
   .curve-line {
     /* 3:1 or more against every stage colour */
-    --not-shown: color-mix(in srgb, var(--stage-ink) 54%, var(--stage-bg));
+    --not-shown: color-mix(in srgb, var(--stage-ink) 62%, var(--stage-bg));
     position: absolute;
     inset-block-start: var(--above);
     inset-inline-start: var(--inset);
@@ -63,9 +56,10 @@
     display: none;
   }
 
-  /* On the line, from back to front: the rings of the target, the symbol of each mark, the chosen mark.
-     Centred with a margin, because Firefox leaves out translate when it places a popover next to an element. */
-  .target,
+  /* The explanations find their place by these two. */
+  .mark-choice {
+    anchor-scope: --marker, --name;
+  }
   .mark-point,
   .mark-chosen {
     --size: 33px;
@@ -79,32 +73,45 @@
     place-items: center;
     border-radius: 50%;
   }
-  .target,
-  .target::before,
   .mark-point {
-    /* In step with the stage behind them */
+    anchor-name: --marker;
+    /* In step with the stage behind it */
     transition: background-color var(--slow) var(--ease);
   }
+
+  /* A flag planted on the line, behind the marker */
   .target {
-    --size: 60px;
-    border: 2.2px solid var(--stage-target);
-    background: color-mix(in srgb, var(--stage-target) 13%, var(--stage-bg));
+    --scale: 0.9;
+    position: absolute;
+    left: calc(var(--x) - 6px * var(--scale));
+    top: calc(var(--y) - 43px * var(--scale));
+    inline-size: calc(44px * var(--scale));
+    block-size: calc(43px * var(--scale));
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--stage-target);
     cursor: help;
+  }
+  .target svg {
+    display: block;
+    inline-size: 100%;
+    block-size: 100%;
+  }
+  .target-fold {
+    fill: var(--stage-bg);
+    opacity: 0.17;
+  }
+  .curve[data-moved] .target svg {
     transition:
-      background-color var(--slow) var(--ease),
-      opacity var(--slow) var(--ease);
+      opacity var(--slow),
+      translate var(--slow) cubic-bezier(0.3, 0.9, 0.3, 1.25);
     @starting-style {
       opacity: 0;
+      translate: 0 -16px;
     }
   }
-  .target::before {
-    content: "";
-    position: absolute;
-    inset: 5px;
-    border: inherit;
-    border-radius: 50%;
-    background: var(--stage-bg);
-  }
+
   .mark-point {
     background: var(--stage-bg);
     color: var(--stage-ink);
@@ -128,63 +135,48 @@
     }
   }
 
-  .mark-card,
-  .mark-info {
-    left: var(--card-left);
-    top: var(--card-top);
+  /* Each name grows away from the line: the lower two down and to the right, the upper two up and to the left. */
+  .mark-label {
+    --pad: 6px;
+    anchor-name: --name;
     position: absolute;
-  }
-  .mark-choice[data-at="mark-1"] {
-    --card-left: 0px;
-    --card-top: calc(var(--y) + var(--gap));
-  }
-  .mark-choice[data-at="mark-2"] {
-    --card-width: min(10.75rem, 100% - var(--x) - var(--beside));
-    --card-left: calc(var(--x) + var(--beside));
-    --card-top: calc(var(--y) - var(--card) / 2);
-  }
-  .mark-choice[data-at="mark-3"] {
-    --card-width: min(10.75rem, var(--x) - var(--beside));
-    --card-left: calc(var(--x) - var(--beside) - var(--card-width));
-    --card-top: calc(var(--y) - var(--card) / 2);
-  }
-  .mark-choice[data-at="mark-4"] {
-    --card-left: calc(100% - var(--card-width));
-    --card-top: calc(var(--y) - var(--gap) - var(--card));
-  }
-
-  .mark-card {
-    inline-size: var(--card-width);
-    block-size: var(--card);
-    border: 1.5px solid color-mix(in srgb, var(--stage-ink) calc(var(--chosen) * 100%), var(--stage-border));
-    border-radius: var(--radius-m);
-    background: color-mix(in srgb, var(--stage-ink) calc(var(--chosen) * 100%), var(--stage-card));
-    color: color-mix(in srgb, var(--stage-on-ink) calc(var(--chosen) * 100%), var(--stage-ink));
-    transition: --chosen var(--fast);
-  }
-  .mark-choice:has(:checked) .mark-card {
-    --chosen: 1;
-  }
-  .mark-card:hover {
-    border-color: var(--stage-ink);
-  }
-  .mark-card:has(:focus-visible) {
-    outline: 3px solid var(--focus-ring);
-    outline-offset: 2px;
-  }
-  /* The ring's usual blue is too dark on Intuitive, which is a dark stage in the light theme too. */
-  .stage[data-mark="mark-4"] :is(.mark-card:has(:focus-visible), .mark-info:focus-visible) {
-    outline-color: var(--stage-accent);
-  }
-  .mark-card label {
-    block-size: 100%;
-    padding-inline: 12px 36px;
     display: flex;
     align-items: center;
+  }
+  [data-at="mark-1"] .mark-label {
+    left: calc(var(--x) - 14px - var(--pad));
+    top: calc(var(--y) + 12px);
+  }
+  [data-at="mark-2"] .mark-label {
+    left: calc(var(--x) + 24px - var(--pad));
+    top: calc(var(--y) - 21px);
+  }
+  [data-at="mark-3"] .mark-label {
+    flex-direction: row-reverse;
+    right: calc(100% - var(--x) + 24px - var(--pad));
+    bottom: calc(100% - var(--y) - 21px);
+  }
+  [data-at="mark-4"] .mark-label {
+    flex-direction: row-reverse;
+    right: calc(100% - var(--x) + 14px - var(--pad));
+    bottom: calc(100% - var(--y) + 10px);
+  }
+  .mark-label label {
+    position: relative;
+    padding: 12px var(--pad);
+    border-radius: var(--radius-s);
     cursor: pointer;
   }
-  /* The real radio button covers the card, so a tap, a screen reader and voice control all find it there. */
-  .mark-card input {
+  .mark-label label:has(:focus-visible) {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: -4px;
+  }
+  /* The ring's usual blue is too dark on Intuitive, which is a dark stage in the light theme too. */
+  .stage[data-mark="mark-4"] :is(label:has(:focus-visible), .mark-info:focus-visible, .target:focus-visible) {
+    outline-color: var(--stage-accent);
+  }
+  /* The real radio button covers the name, so a tap, a screen reader and voice control all find it there. */
+  .mark-label input {
     appearance: none;
     position: absolute;
     inset: 0;
@@ -193,56 +185,73 @@
     cursor: pointer;
   }
   .mark-name {
-    font: 550 var(--text-name) / 1.1 var(--font-display);
+    display: block;
+    font: 550 1.25rem / 1 var(--font-display);
     letter-spacing: -0.015em;
+    white-space: nowrap;
+  }
+  label:hover > input:not(:checked) + .mark-name {
+    text-decoration: underline 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  /* The chosen name grows into the large word, in letters of its own: light, italic, firm, italic. */
+  :checked + .mark-name {
+    font-size: var(--large);
+    line-height: 0.86;
+    letter-spacing: -0.035em;
+  }
+  [data-at="mark-1"] :checked + .mark-name { font-weight: 300; }
+  [data-at="mark-2"] :checked + .mark-name { font-weight: 450; font-style: italic; }
+  [data-at="mark-3"] :checked + .mark-name { font-weight: 620; }
+  [data-at="mark-4"] :checked + .mark-name { font-weight: 450; font-style: italic; }
+  .curve[data-moved] :checked + .mark-name {
+    transform-origin: 0 0;
+    animation: grow var(--medium) var(--ease);
+  }
+  .curve[data-moved] :is([data-at="mark-3"], [data-at="mark-4"]) :checked + .mark-name {
+    transform-origin: 100% 100%;
+  }
+  @keyframes grow {
+    from {
+      scale: 0.4;
+      opacity: 0.4;
+    }
   }
 
   .mark-info {
-    margin: calc((var(--card) - var(--touch)) / 2) 0 0 calc(var(--card-width) - var(--touch));
+    flex: none;
     inline-size: var(--touch);
     block-size: var(--touch);
+    /* The letter is small, the area to hit is not. It reaches under the name's edge. */
+    margin-inline: -16px;
     padding: 0;
-    display: grid;
-    place-items: center;
     border: 0;
     border-radius: 50%;
     background: none;
     color: var(--stage-muted);
+    font: italic 450 1.02rem / 1 var(--font-display);
     cursor: pointer;
   }
-  .mark-info:hover {
+  .mark-info:is(:hover, :focus-visible) {
     color: var(--stage-ink);
-  }
-  .mark-choice:has(:checked) .mark-info {
-    color: var(--stage-on-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
   }
 
   .mark-word {
     position: absolute;
     inset-block-start: 0;
     inset-inline-start: 0;
-    pointer-events: none;
+    inline-size: 47%;
   }
   .mark-word > * {
     margin: 0;
-    transition:
-      opacity var(--medium) var(--ease),
-      translate var(--medium) var(--ease);
-    @starting-style {
-      opacity: 0;
-      translate: 0 0.12em;
-    }
   }
   .mark-word-name {
-    font: 400 2.7rem / 0.95 var(--font-display);
+    font: 400 2.1rem / 0.95 var(--font-display);
     letter-spacing: -0.035em;
-    white-space: nowrap;
   }
-  /* The letters change with the mark: light, italic, firm, italic. */
-  .mark-word-name[data-mark="mark-1"] { font-weight: 300; }
-  .mark-word-name[data-mark="mark-2"] { font-weight: 450; font-style: italic; }
-  .mark-word-name[data-mark="mark-3"] { font-weight: 620; }
-  .mark-word-name[data-mark="mark-4"] { font-weight: 450; font-style: italic; }
   .mark-word-hint {
     margin-block-start: 8px;
     font-size: var(--text-small);
@@ -250,21 +259,23 @@
     color: var(--stage-muted);
   }
 
+  /*
+   * An explanation is a plain line on the stage, across the curve from the name it belongs to.
+   * It has the stage's own ground, so it stays readable where it crosses the line.
+   */
   .tip {
-    /* Anchored to what opens it. They touch, so the pointer can move onto it. */
     inset: auto;
     margin: 0;
-    position-area: block-end span-all;
-    position-try-fallbacks: flip-block;
-    justify-self: anchor-center;
-    max-inline-size: min(16.25rem, 100vw - 20px);
-    padding: 12px 14px;
-    border: 1px solid var(--border-strong);
-    border-radius: var(--radius-m);
-    background: var(--surface);
-    color: var(--ink);
-    font: 400 var(--text-small) / 1.4 var(--font-text);
-    box-shadow: var(--shadow);
+    padding: 0;
+    border: 0;
+    overflow: visible;
+    background: var(--stage-bg);
+    box-shadow: 0 0 4px 3px var(--stage-bg);
+    color: var(--stage-ink);
+    font: 400 0.95rem / 1.35 var(--font-text);
+    text-align: start;
+    position-anchor: --marker;
+    max-inline-size: 16.9rem;
     opacity: 0;
     transition:
       opacity var(--fast),
@@ -280,44 +291,87 @@
   .tip p {
     margin: 0;
   }
-  .tip hr {
-    margin: 10px 0;
-    border: 0;
-    border-block-start: 1px solid var(--border-strong);
+  .tip p + p {
+    margin-block-start: 3px;
   }
   .tip-target {
     display: flex;
     align-items: center;
-    gap: 7px;
-  }
-  .tip-target svg {
-    color: var(--target);
-  }
-  /* Without anchor positioning the browser's own place for a popover, the centre of the window, is best. */
-  @supports not (position-area: block-end) {
-    .tip {
-      inset: 0;
-      margin: auto;
-    }
+    gap: 6px;
+    color: var(--stage-target);
+    font-weight: 550;
   }
 
+  [data-at="mark-1"] .tip {
+    left: calc(anchor(center) - 14px);
+    bottom: calc(anchor(center) + 25px);
+  }
+  [data-at="mark-2"] .tip {
+    right: calc(anchor(center) - 6px);
+    bottom: calc(anchor(center) + 20px);
+    max-inline-size: calc(38px + 0.28 * (100cqi - 60px));
+    text-align: end;
+  }
+  [data-at="mark-3"] .tip {
+    left: calc(anchor(center) + 3px);
+    top: calc(anchor(center) + 20px);
+    max-inline-size: calc(28px + 0.28 * (100cqi - 60px));
+  }
+  [data-at="mark-4"] .tip {
+    right: calc(anchor(center) - 30px);
+    top: calc(anchor(center) + 44px);
+    text-align: end;
+  }
+  [data-at="mark-4"] .tip-target {
+    justify-content: end;
+  }
+
+  @container (width < 37.5rem) {
+    /* Across the line there is no room at the two ends, so these stay with their name. */
+    [data-at="mark-1"] .mark-info-tip {
+      left: calc(anchor(--name left) + 6px);
+      top: calc(anchor(--name bottom) - 5px);
+      bottom: auto;
+    }
+    [data-at="mark-4"] .mark-info-tip {
+      right: calc(anchor(--name right) + 6px);
+      bottom: calc(anchor(--name top) - 4px);
+      top: auto;
+    }
+    /* Beside the hint, not over it */
+    .curve:has(.mark-word) [data-at="mark-4"] .tip {
+      max-inline-size: 7.4rem;
+    }
+    .tip-target svg {
+      display: none;
+    }
+  }
   @container (width < 19rem) {
     .curve {
-      --beside: 37px;
+      --above: 8.75rem;
     }
-    .mark-card label {
-      padding-inline-start: 9px;
+    .mark-word {
+      inline-size: 38%;
     }
   }
 
-  /* Wide: the choices sit above and below the line, and the large word fills the free corner. */
+  /* Without anchor positioning the browser's own place for a popover, the centre of the window, is best. */
+  @supports not (left: anchor(center)) {
+    .tip.tip {
+      inset: 0;
+      margin: auto;
+      padding: 8px;
+    }
+  }
+
+  /* Wide: the same curve, lying down */
   @container (width >= 37.5rem) {
     .curve {
       --inset: 12.5%;
-      --above: calc(var(--card) + var(--gap));
-      block-size: 29rem;
-      /* The inner two cards stand clear of the steep part of the line. */
-      --clear: calc(9px + 0.13 * (100% - var(--above) - var(--below)));
+      --rise: 15rem;
+      --above: 5.9rem;
+      --below: 4.6rem;
+      --large: min(9.8cqi, 4.4rem);
     }
     .on-curve[data-at="mark-2"] { --u: calc(1 / 3); }
     .on-curve[data-at="mark-3"] { --u: calc(2 / 3); }
@@ -328,39 +382,53 @@
     .curve-line-narrow {
       display: none;
     }
-
-    .mark-choice.on-curve {
-      --card-width: min(25cqi - 8px, 10.75rem);
-      --card-left: calc(var(--x) - var(--card-width) / 2 + var(--shift, 0px));
-    }
-    .mark-choice.on-curve[data-at="mark-2"] {
-      --shift: 22px;
-      --card-top: calc(var(--y) + var(--clear));
-    }
-    .mark-choice.on-curve[data-at="mark-3"] {
-      --shift: -22px;
-      --card-top: calc(var(--y) - var(--clear) - var(--card));
+    .target {
+      --scale: 1;
     }
 
     .mark-word {
-      inset: auto 0 4px calc(50% + 34px);
+      inline-size: 44%;
     }
     .mark-word-name {
-      font-size: min(9.6cqi, 4.9rem);
+      font-size: min(10cqi, 4.6rem);
+    }
+    .mark-word-hint {
+      font-size: var(--text-body);
+    }
+
+    [data-at="mark-1"] .tip {
+      max-inline-size: 7.4rem;
+    }
+    [data-at="mark-1"] .target-tip {
+      max-inline-size: 16.9rem;
+    }
+    [data-at="mark-2"] .tip {
+      right: calc(anchor(center) + 24px);
+      bottom: calc(anchor(center) - 6px);
+      max-inline-size: 16.9rem;
+    }
+    /* The large word stands clear of the line below its last letter. */
+    [data-at="mark-3"] .mark-label {
+      bottom: calc(100% - var(--y) - 17px);
+    }
+    [data-at="mark-3"] .tip {
+      left: calc(anchor(center) + 14px);
+      max-inline-size: 16.9rem;
+    }
+    [data-at="mark-4"] .tip {
+      right: calc(anchor(center) - 12.5cqi - 14px);
+      top: calc(anchor(center) + 32px);
     }
   }
 
   @media (forced-colors: active) {
-    .mark-choice:has(:checked) .mark-card {
-      outline: 4px solid Highlight;
-      outline-offset: -4px;
-    }
-    .mark-choice:has(:checked) :is(.mark-name, .mark-info) {
-      color: CanvasText;
-    }
     .mark-chosen {
       forced-color-adjust: none;
       color: HighlightText;
+    }
+    .tip {
+      border: 1px solid CanvasText;
+      padding: 4px;
     }
   }
 }

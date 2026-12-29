@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
 import type { MarkId } from "./looks.ts";
 
-// Two rings mean the target. No other icon may look like a bullseye.
 const markShapes: Record<MarkId, ReactNode> = {
   "mark-1": <circle cx="12" cy="12" r="8.2" strokeDasharray="3.2 3.2" />,
   "mark-2": (
@@ -46,23 +45,41 @@ export function MarkIcon({ id, size = 22 }: { id: MarkId; size?: number }) {
   return <Icon size={size}>{markShapes[id]}</Icon>;
 }
 
-export function Bullseye({ size = 24 }: { size?: number }) {
+const cloth = "M6-40C11-45 15-37 20-40S27-43 30-41C28-36.5 28-32.5 29.5-28C25-30.5 22-28 18-27S9-30.5 4.2-27Z";
+
+/** The target: a flag with a leaning post. Not to be confused with the flags on a behaviour, see `FlagIcon`. */
+export function TargetIcon({ size = 18 }: { size?: number }) {
   return (
     <Icon size={size}>
-      <circle cx="12" cy="12" r="10" strokeWidth="2" />
-      <circle cx="12" cy="12" r="5.9" strokeWidth="2" />
-      <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none" />
+      <g transform="translate(3 22.5) scale(.49)" strokeLinejoin="round">
+        <path d="M0 0L6.3-42" strokeWidth="4" />
+        <path d={cloth} strokeWidth="1.5" fill="currentColor" />
+      </g>
     </Icon>
   );
 }
 
-export function InfoIcon() {
+/** The same flag, large enough for a fold in the cloth. Its foot is at 6, 43. */
+export function PlantedTarget() {
   return (
-    <Icon size={20}>
-      <circle cx="12" cy="12" r="9" />
-      <path d="M12 11v5.4" strokeWidth="2" />
-      <circle cx="12" cy="7.7" r="1.25" fill="currentColor" stroke="none" />
-    </Icon>
+    <svg
+      viewBox="-6 -43 44 43"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2.6"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      overflow="visible"
+      aria-hidden="true"
+    >
+      <path d="M0 0L6.4-43" />
+      <path d={cloth} strokeWidth="1.2" fill="currentColor" />
+      <path
+        d="M13.5-39.6C16-38.6 18-39 20-40C19-36 19-31 18-27C16.4-26.6 14.4-27 12.6-27.6C13.6-31.5 14.2-35 13.5-39.6Z"
+        className="target-fold"
+        stroke="none"
+      />
+    </svg>
   );
 }
 

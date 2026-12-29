@@ -179,15 +179,16 @@ A browser test exports a backup, imports it into an empty browser and checks tha
 ![The mark control on a computer, light and dark](docs/design/mark-control-desktop.webp)
 
 * **Marks sit on an S-curve.** The line starts as faint dots and grows into a firm line between Aware and Deliberate, which is where a behaviour goes from not shown to shown.
-* **Each marker on the line is the symbol of its mark,** and a click on it chooses the mark. An "i" on each card explains what the mark means.
-* **The target is two rings around its own marker,** so together they look like a bullseye. It appears only after a mark is chosen, so that it does not steer the choice. The "i" of that mark explains it.
+* **Each marker on the line is the symbol of its mark,** and a click on it chooses the mark. The name stands beside it, and the chosen one grows large. A small "i" explains the mark in a plain line on the other side of the curve.
+* **The target is a flag planted on the line.** It appears only after a mark is chosen, so that it does not steer the choice.
 * `tokens.css` holds every colour, typeface, size and duration, with the light and dark value of a colour side by side. Start there to change the look.
-* `MarkControl.tsx` and `mark-control.css` are the control. Names and phrases come from the catalogue. The names have to stay short, and a browser test fails if one no longer fits its card.
+* `MarkControl.tsx` and `mark-control.css` are the control. Names and phrases come from the catalogue. The names have to stay short, and a browser test fails if one covers the line or another name.
+* `transitions.tsx` moves what two pages share, such as a name, a skill or the main button, from its old place to its new one.
 * `components.tsx` and `components.css` hold the rest: the stage in the colours of a mark, labels, badges and buttons.
 
 The marks are real radio buttons, so keyboard, screen readers and voice control work without extra code. Only the up and down arrows are changed, because up has to lead to the higher mark. With reduced motion switched on in the system, nothing moves.
 
-**The browser does the layout and the movement.** CSS computes the curve with its own `exp()` function, so nothing is measured in JavaScript and the chosen point travels along the line. Popovers, their position, the light and dark colours and the layout by available width are also plain CSS and HTML. The browser tests check that no card covers the line at four widths, that contrast is high enough on every stage in both themes, and that no frame of the colour change takes longer than 50 ms on a processor slowed down four times.
+**The browser does the layout and the movement.** CSS computes the curve with its own `exp()` function, so nothing is measured in JavaScript and the chosen point travels along the line. Popovers, their position, the light and dark colours and the layout by available width are also plain CSS and HTML. The browser tests check that no name covers the line and no explanation covers a name at four widths, that contrast is high enough on every stage in both themes, and that no frame of the colour change takes longer than 50 ms on a processor slowed down four times.
 
 The fonts are served with the app and credited in [ATTRIBUTION.md](ATTRIBUTION.md#fonts).
 

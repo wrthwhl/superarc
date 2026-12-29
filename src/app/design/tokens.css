@@ -56,6 +56,7 @@
     --fast: 160ms;
     --medium: 320ms;
     --slow: 480ms;
+    --page: 460ms;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -63,6 +64,7 @@
       --fast: 0s;
       --medium: 0s;
       --slow: 0s;
+      --page: 0s;
     }
   }
 
@@ -80,9 +82,7 @@
     --stage-muted: light-dark(#5a534a, #aba296);
     --stage-accent: light-dark(#4e473e, #c7beb1);
     --stage-border: light-dark(rgb(24 22 20 / 0.14), rgb(243 237 226 / 0.14));
-    --stage-card: color-mix(in srgb, var(--surface) 82%, var(--stage-bg));
     --stage-on-ink: light-dark(#fcf9f3, #181614);
-    --stage-on-ink-muted: light-dark(#d5cdc2, #57483b);
     --stage-target: var(--target);
   }
   /* Unaware */
@@ -93,7 +93,6 @@
     --stage-accent: light-dark(#4e4a44, #c9c3b8);
     --stage-border: light-dark(rgb(27 26 24 / 0.16), rgb(242 237 228 / 0.16));
     --stage-on-ink: light-dark(#faf7f2, #161514);
-    --stage-on-ink-muted: light-dark(#cfcac2, #4f4c46);
   }
   /* Aware */
   .stage[data-mark="mark-2"] {
@@ -103,7 +102,6 @@
     --stage-accent: light-dark(#955806, #e9b068);
     --stage-border: light-dark(rgb(149 88 6 / 0.24), rgb(233 176 104 / 0.28));
     --stage-on-ink: light-dark(#fcf9f3, #1c1510);
-    --stage-on-ink-muted: light-dark(#d8cec2, #57483b);
     --stage-target: light-dark(#6d4d0e, #ebc872);
   }
   /* Deliberate */
@@ -114,7 +112,6 @@
     --stage-accent: light-dark(#1b44b8, #82acff);
     --stage-border: light-dark(rgb(27 68 184 / 0.24), rgb(130 172 255 / 0.28));
     --stage-on-ink: light-dark(#f5f8fd, #111929);
-    --stage-on-ink-muted: light-dark(#c2cee2, #414f6b);
     --stage-target: light-dark(#6a4b0c, #ecc977);
   }
   /* Intuitive. Dark in both themes. */
@@ -124,9 +121,7 @@
     --stage-muted: light-dark(#bdc7dc, #c4bce0);
     --stage-accent: light-dark(#95b8ff, #b4bcff);
     --stage-border: light-dark(rgb(149 184 255 / 0.3), rgb(180 188 255 / 0.3));
-    --stage-card: color-mix(in srgb, #fff 9%, var(--stage-bg));
     --stage-on-ink: light-dark(#141a29, #171327);
-    --stage-on-ink-muted: light-dark(#454d61, #4a4461);
     --stage-target: #ecc977;
   }
 
@@ -138,10 +133,8 @@
       --stage-muted: CanvasText;
       --stage-accent: Highlight;
       --stage-border: CanvasText;
-      --stage-card: Canvas;
-      --stage-on-ink: Canvas;
-      --stage-on-ink-muted: Canvas;
-      --stage-target: CanvasText;
+        --stage-on-ink: Canvas;
+        --stage-target: CanvasText;
     }
   }
 }

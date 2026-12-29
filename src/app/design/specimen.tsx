@@ -4,9 +4,10 @@ import { createRoot } from "react-dom/client";
 import { profiles } from "../catalogue.ts";
 import { FlagButton, PersonBadge, Stage } from "./components.tsx";
 import "./design.css";
-import { Bullseye, MarkIcon } from "./icons.tsx";
+import { MarkIcon, TargetIcon } from "./icons.tsx";
 import { hasLook } from "./looks.ts";
 import { MarkControl } from "./MarkControl.tsx";
+import { Paper, Travels, Words } from "./transitions.tsx";
 import "./specimen.css";
 
 const profile = profiles.find((p) => p.id === "software-engineer")!;
@@ -58,7 +59,7 @@ function Specimen() {
                 <p className="title">{name}</p>
               </div>
               <ul className="swatches">
-                {["ink", "muted", "accent", "card", "target"].map((colour) => (
+                {["ink", "muted", "accent", "target"].map((colour) => (
                   <li key={colour}>
                     <span style={{ background: `var(--stage-${colour})` }} />
                     {colour}
@@ -70,6 +71,13 @@ function Specimen() {
         </div>
       </section>
 
+      <section aria-labelledby="pages">
+        <h2 id="pages" className="title">
+          From page to page
+        </h2>
+        <TwoPages />
+      </section>
+
       <section aria-labelledby="parts">
         <h2 id="parts" className="title">
           Labels, badges and buttons
@@ -79,7 +87,7 @@ function Specimen() {
           <span className="label">Robin</span>
           <PersonBadge name="Alex" by="lead" />
           <span className="label">Alex</span>
-          <Bullseye />
+          <TargetIcon size={22} />
           <span className="label">Target</span>
         </div>
         <p>{behaviour}</p>
@@ -105,6 +113,45 @@ function Specimen() {
   );
 }
 
+/** Two small pages. The skill, the person and the main button are on both, so they travel. */
+function TwoPages() {
+  const [second, setSecond] = useState(false);
+  const { skill } = profile.requirements[0]!;
+  const name = (
+    <Travels name="person">
+      <span className={second ? "label" : "name-large"}>Robin</span>
+    </Travels>
+  );
+  const button = (
+    <Travels name="main-button">
+      <button
+        type="button"
+        className="button button-primary"
+        onClick={() => startTransition(() => setSecond(!second))}
+      >
+        {second ? "Finish" : "Start marking"}
+      </button>
+    </Travels>
+  );
+  return (
+    <Paper name="stage">
+      <Stage mark={second ? "mark-3" : undefined} label={second ? "Second page" : "First page"}>
+        <Words name="stage" key={String(second)}>
+          <div className="page">
+            {second && name}
+            <Travels name={skill.id}>
+              <h3 className={second ? "title" : "small-title"}>{skill.name}</h3>
+            </Travels>
+            {second && <p className="summary">{skill.summary}</p>}
+            {!second && name}
+            {button}
+          </div>
+        </Words>
+      </Stage>
+    </Paper>
+  );
+}
+
 function SkillStage() {
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<Record<string, string | undefined>>({});
@@ -118,7 +165,10 @@ function SkillStage() {
         <Stage mark={mark} label={skill.name}>
           <div>
             <div className="row spread">
-              <p className="label">Robin</p>
+              <div className="row">
+                <PersonBadge name="Robin" by="self" />
+                <span className="label">Robin</span>
+              </div>
               <div className="row">
                 {mark && (
                   <button type="button" className="button-quiet" onClick={() => choose(undefined)}>

@@ -43,6 +43,22 @@
   .summary {
     color: var(--stage-muted);
   }
+  .page {
+    display: grid;
+    gap: 14px;
+    justify-items: start;
+  }
+  .page h3 {
+    margin: 0;
+  }
+  .small-title {
+    font: 550 1.1rem / 1.25 var(--font-display);
+  }
+  .name-large {
+    font: 400 clamp(2.8rem, 5.6vw, 4.4rem) / 0.95 var(--font-display);
+    letter-spacing: -0.035em;
+    margin-inline-start: auto;
+  }
   .stages {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));

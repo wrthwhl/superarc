@@ -1,81 +1,64 @@
-import { useId, useRef, type PointerEvent } from "react";
-import type { Scale } from "../../core/index.ts";
-import { Bullseye, InfoIcon } from "./icons.tsx";
+import { useId, useRef, type PointerEvent, type ReactNode } from "react";
 
 interface Props {
-  mark: Scale["marks"][number];
-  /** Set when this mark is the target and the target is visible. */
-  targetLevel: string | undefined;
+  /** Class of the button, which decides where it sits. */
+  className: string;
+  /** Name of the button for screen readers. */
+  label: string;
+  /** What the button shows. */
+  symbol: ReactNode;
+  /** Class of the box around the button and what is beside it. */
+  area?: string;
+  /** Stands before the button and opens the explanation on hover too. */
+  beside?: ReactNode;
+  /** The explanation: a plain line on the stage, on the other side of the curve from the mark's name. */
+  children: ReactNode;
 }
 
-/**
- * The "i" on a card. Its popover says what the mark means. On the target mark it also explains the target, and two
- * rings around the marker on the line open it too.
- */
-export function Explanation({ mark, targetLevel }: Props) {
+/** A small button that writes an explanation onto the stage on hover, on a tap and by keyboard. */
+export function Explanation({ className, label, symbol, area, beside, children }: Props) {
   const id = useId();
   const button = useRef<HTMLButtonElement>(null);
-  const rings = useRef<HTMLSpanElement>(null);
   const tip = useRef<HTMLDivElement>(null);
+  /** Opened by a click or a key. Then it stays when the pointer leaves. */
+  const pinned = useRef(false);
+  const closing = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  function enter(event: PointerEvent) {
+    if (event.pointerType !== "mouse") return;
+    clearTimeout(closing.current);
+    tip.current?.showPopover({ source: button.current! });
+  }
+  /** Leaves time to move across the curve and onto the explanation. */
+  function leave(event: PointerEvent) {
+    if (event.pointerType !== "mouse") return;
+    closing.current = setTimeout(() => !pinned.current && tip.current?.hidePopover(), 250);
+  }
+
+  // The browser handles taps, Enter, Escape and clicks elsewhere. Only hover needs code.
   return (
-    <>
+    <div className={area} onPointerEnter={enter} onPointerLeave={leave}>
+      {beside}
       <button
         ref={button}
         type="button"
-        className="mark-info"
+        className={className}
         popoverTarget={id}
         popoverTargetAction="show"
-        aria-label={`What ${mark.name} means`}
-        onPointerEnter={(e) => showOnHover(e, tip.current)}
-        onPointerLeave={(e) => hideOnLeave(e, tip.current, button.current)}
+        aria-label={label}
+        onClick={() => (pinned.current = true)}
       >
-        <InfoIcon />
+        {symbol}
       </button>
-      {targetLevel && (
-        // For a mouse or a finger. The "i" does the same by keyboard, and the card names the target to screen readers.
-        <span
-          ref={rings}
-          className="target"
-          aria-hidden="true"
-          onClick={(e) => tip.current?.showPopover({ source: e.currentTarget })}
-          onPointerEnter={(e) => showOnHover(e, tip.current)}
-          onPointerLeave={(e) => hideOnLeave(e, tip.current, rings.current)}
-        />
-      )}
       <div
         ref={tip}
         id={id}
         popover="auto"
-        className="tip"
-        onPointerLeave={(e) => hideOnLeave(e, tip.current, button.current, rings.current)}
+        className={`tip ${className}-tip`}
+        onToggle={(e) => e.newState === "closed" && (pinned.current = false)}
       >
-        <strong>{mark.name}</strong>
-        <p>{mark.meaning}</p>
-        {targetLevel && (
-          <>
-            <hr />
-            <strong className="tip-target">
-              <Bullseye size={16} />
-              {targetLevel} target
-            </strong>
-            <p>It is the same for everyone at this level and never limits a mark.</p>
-          </>
-        )}
+        {children}
       </div>
-    </>
+    </div>
   );
-}
-
-// The browser handles taps, Enter, Escape and clicks elsewhere. Only hover needs code.
-function showOnHover(event: PointerEvent<HTMLElement>, tip: HTMLElement | null) {
-  if (event.pointerType === "mouse") tip?.showPopover({ source: event.currentTarget });
-}
-
-/** Keeps the popover open while the pointer moves onto it, or back to what opened it. */
-function hideOnLeave(event: PointerEvent, tip: HTMLElement | null, ...openers: (HTMLElement | null)[]) {
-  if (event.pointerType !== "mouse") return;
-  const to = event.relatedTarget;
-  if (to instanceof Node && [tip, ...openers].some((e) => e?.contains(to))) return;
-  tip?.hidePopover();
 }
