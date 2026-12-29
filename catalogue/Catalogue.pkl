@@ -3,6 +3,13 @@ module Catalogue
 
 local const idPattern = Regex("[a-z][a-z0-9]*(-[a-z0-9]+)*")
 
+/// A language, such as "de", or a language and region, such as "en-GB".
+typealias Locale = String(matches(Regex("[a-z]{2,3}(-[A-Z]{2})?")))
+
+/// Other wordings of a text for some locales. The text itself is the default for everyone else.
+/// Goes next to the text it belongs to and is named after it: `name` and `nameByLocale`.
+typealias ByLocale = Mapping<Locale, String(!isBlank)>
+
 /// One mark on a proficiency scale.
 class Mark {
   id: String(matches(idPattern))
@@ -62,6 +69,8 @@ class SkillRef {
 class Level {
   id: String(matches(idPattern))
   name: String
+  /// Left out of the JSON when unset.
+  nameByLocale: ByLocale? = Null(new ByLocale {})
 }
 
 /// What a profile expects of a skill. A target is an expectation, not a limit on ratings.

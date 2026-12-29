@@ -7,6 +7,12 @@ export const id = z.string().regex(/^[a-z][a-z0-9]*(-[a-z0-9]+)*$/, "must be a l
 
 export const mark = z.object({ id, name: z.string(), meaning: z.string() });
 
+/** Other wordings of a text for a language ("de") or a language and region ("en-GB"). See localizeProfile. */
+const byLocale = z.record(
+  z.string().regex(/^[a-z]{2,3}(-[A-Z]{2})?$/),
+  z.string().regex(/\S/, "must not be blank"),
+);
+
 const scale = z
   .object({ id, version: z.int().min(1), marks: z.array(mark).min(2) })
   .superRefine((s, ctx) => reportDuplicates(ctx, s.marks.map((m) => m.id), (i) => ["marks", i, "id"]));
@@ -45,7 +51,7 @@ const profile = z
     note: z.string().optional(),
     scale,
     /** In order, lowest first. */
-    levels: z.array(z.object({ id, name: z.string() })).min(1),
+    levels: z.array(z.object({ id, name: z.string(), nameByLocale: byLocale.optional() })).min(1),
     requirements: z.array(requirement).min(1),
   })
   .superRefine((p, ctx) => {

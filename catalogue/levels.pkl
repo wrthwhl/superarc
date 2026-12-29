@@ -1,0 +1,16 @@
+// Levels that several profiles use, so that a name is written once. Saved assessments point to the ids.
+import "Catalogue.pkl"
+
+junior: Catalogue.Level = new { id = "junior"; name = "Junior" }
+
+// "Medior" is common in Dutch job ads. Readers in the US and the UK may take it for a typo.
+medior: Catalogue.Level = new {
+  id = "mid"
+  name = "Medior"
+  nameByLocale {
+    ["en-US"] = "Mid-level"
+    ["en-GB"] = "Mid-level"
+  }
+}
+
+senior: Catalogue.Level = new { id = "senior"; name = "Senior" }
