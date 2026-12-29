@@ -29,6 +29,12 @@ const meaning = (name: string) => scale.marks.find((m) => m.name === name)!.mean
 const settle = (page: Page) =>
   page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
 
+/** Without motion, in light or dark. Motion goes first: Firefox can apply the two one by one, and would then fade to dark. */
+const stillIn = async (page: Page, colorScheme: "light" | "dark") => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.emulateMedia({ colorScheme });
+};
+
 test.beforeEach(async ({ page }) => {
   await page.goto("design.html");
   await page.evaluate(() => document.fonts.ready);
@@ -310,7 +316,7 @@ test("the chosen point travels along the line, and stays still with reduced moti
 
 for (const colorScheme of ["light", "dark"] as const) {
   test(`every mark has a stage colour of its own, and pointing at a mark changes none, ${colorScheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await stillIn(page, colorScheme);
     const colour = () => stage(page).evaluate((e) => getComputedStyle(e).backgroundColor);
     const seen = [await colour()];
     await mark(page, "Deliberate").hover();
@@ -323,7 +329,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 
   test(`text and symbols have enough contrast on every stage, ${colorScheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await stillIn(page, colorScheme);
     const weak: string[] = [];
     for (const name of [undefined, "Unaware", "Aware", "Deliberate", "Intuitive"]) {
       if (name) await mark(page, name).check();
