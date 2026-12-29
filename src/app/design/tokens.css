@@ -31,6 +31,9 @@
     --focus: light-dark(#6a286d, #e0a2e7);
     --on-focus: light-dark(#fcf9f3, #240c26);
 
+    /* The target of a level */
+    --target: light-dark(#6d4d0e, #e7c26b);
+
     /* Type */
     --font-display: "Fraunces", Georgia, "Times New Roman", serif;
     --font-text: "DM Sans", system-ui, sans-serif;
@@ -80,7 +83,7 @@
     --stage-card: color-mix(in srgb, var(--surface) 82%, var(--stage-bg));
     --stage-on-ink: light-dark(#fcf9f3, #181614);
     --stage-on-ink-muted: light-dark(#d5cdc2, #57483b);
-    --stage-target: light-dark(#6d4d0e, #e7c26b);
+    --stage-target: var(--target);
   }
   /* Unaware */
   .stage[data-mark="mark-1"] {

@@ -2,7 +2,9 @@ import { expect, test, type Page } from "@playwright/test";
 
 const stage = (page: Page) => page.getByRole("region").filter({ has: page.getByRole("radiogroup") }).last();
 const mark = (page: Page, name: string) => page.getByRole("radio", { name: new RegExp(`^${name}`) });
-const target = (page: Page) => page.getByRole("button", { name: /^Mid target/ });
+/** The rings around the marker of the target */
+const target = (page: Page) => stage(page).locator(".target");
+const tip = (page: Page) => page.locator(".tip:popover-open");
 
 /** Waits until every fade and movement has ended. */
 const settle = (page: Page) =>
@@ -27,27 +29,44 @@ test("marks can be chosen by keyboard, and up leads to the higher mark", async (
   await expect(stage(page)).toHaveAttribute("data-mark", "mark-2");
 });
 
-test("the target appears only after a choice and explains itself", async ({ page }) => {
-  await expect(target(page)).toHaveCount(0);
-  await mark(page, "Aware").check();
-  const tip = page.getByText("It is the same for everyone at this level");
-
-  await target(page).focus();
+test('the "i" explains a mark, by keyboard and on hover', async ({ page }) => {
+  const info = page.getByRole("button", { name: "What Deliberate means" });
+  await info.focus();
   await page.keyboard.press("Enter");
-  await expect(tip).toBeVisible();
+  await expect(tip(page)).toContainText("Takes conscious effort");
+  // Nothing hints at the target before a mark is chosen.
+  await expect(tip(page)).not.toContainText("target");
   await page.keyboard.press("Escape");
-  await expect(tip).toBeHidden();
+  await expect(tip(page)).toHaveCount(0);
 
-  await target(page).hover();
-  await expect(tip).toBeVisible();
-  // It stays open while the pointer is on it, and sits next to its button.
-  await tip.hover();
-  await expect(tip).toBeVisible();
-  const [button, box] = [(await target(page).boundingBox())!, (await tip.locator("..").boundingBox())!];
+  await info.hover();
+  await expect(tip(page)).toBeVisible();
+  // It sits next to its button, and stays open while the pointer is on it.
+  const [button, box] = [(await info.boundingBox())!, (await tip(page).boundingBox())!];
   expect(Math.abs(button.x + button.width / 2 - (box.x + box.width / 2))).toBeLessThan(4);
-  expect(Math.abs(box.y - (button.y + button.height))).toBeLessThan(40);
+  expect(Math.abs(box.y - (button.y + button.height))).toBeLessThan(4);
+  await page.mouse.move(box.x + box.width / 2, box.y + 20, { steps: 8 });
+  await expect(tip(page)).toBeVisible();
   await page.mouse.move(2, 2);
-  await expect(tip).toBeHidden();
+  await expect(tip(page)).toHaveCount(0);
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+});
+
+test("the target appears only after a choice, around its own marker", async ({ page }) => {
+  await expect(target(page)).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: /Mid target/ })).toHaveCount(0);
+
+  // A click on a marker on the line chooses the mark.
+  await stage(page).locator('[data-at="mark-2"] .mark-point').click();
+  await expect(mark(page, "Aware")).toBeChecked();
+  await expect(target(page)).toHaveCount(1);
+  await expect(page.getByRole("radio", { name: /Mid target/ })).toHaveAccessibleName(/^Deliberate/);
+  await settle(page);
+
+  await target(page).click({ position: { x: 30, y: 4 } });
+  await expect(tip(page)).toContainText("Mid target");
+  await expect(mark(page, "Aware")).toBeChecked();
+  await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Clear mark" }).click();
   await expect(target(page)).toHaveCount(0);
@@ -87,12 +106,15 @@ for (const width of [320, 390, 700, 1280]) {
       const boxes = [...element.querySelectorAll(".mark-card, .mark-word > *")].map((e) => e.getBoundingClientRect());
       const cards = [...element.querySelectorAll(".mark-card")];
       return {
-        offLine: Math.max(...[...element.querySelectorAll(".mark-point, .mark-chosen")].map((p) => distance(center(p)))),
+        offLine: Math.max(...[...element.querySelectorAll(".mark-point, .mark-chosen, .target")].map((p) => distance(center(p)))),
         covered: line.filter((l) => boxes.some((b) => l.x > b.left - 4 && l.x < b.right + 4 && l.y > b.top - 4 && l.y < b.bottom + 4)).length,
         overlaps: boxes.filter((a, i) =>
           boxes.some((b, j) => i !== j && a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom),
         ).length,
-        cutOff: cards.filter((c) => c.scrollWidth > c.clientWidth).length,
+        cutOff: cards.filter((c) => {
+          const [name, info] = [c.querySelector(".mark-name")!, c.parentElement!.querySelector(".mark-info svg")!];
+          return name.getBoundingClientRect().right > info.getBoundingClientRect().left;
+        }).length,
         points: [...element.querySelectorAll(".mark-point")].map(center),
         pageScrollsSideways: document.documentElement.scrollWidth > innerWidth,
       };
@@ -186,8 +208,8 @@ for (const colorScheme of ["light", "dark"] as const) {
               (e): [string, string, string, number] => [e.className, style(e).color, ground, 4.5],
             ),
             ...[...element.querySelectorAll(".mark-card")].flatMap((card) =>
-              [...card.querySelectorAll(".mark-name, .mark-meaning")].map((e): [string, string, string, number] => [
-                `${e.textContent} on its card`,
+              [...card.parentElement!.querySelectorAll(".mark-name, .mark-info")].map((e): [string, string, string, number] => [
+                `${e.className} on its card`,
                 style(e).color,
                 style(card).backgroundColor,
                 4.5,
@@ -195,7 +217,13 @@ for (const colorScheme of ["light", "dark"] as const) {
             ),
             ...[...element.querySelectorAll(".curve-line path")].map((e): [string, string, string, number] => ["line", style(e).stroke, ground, 3]),
             ...[...element.querySelectorAll(".mark-chosen")].map((e): [string, string, string, number] => ["chosen", style(e).backgroundColor, ground, 3]),
-            ...[...element.querySelectorAll(".target")].map((e): [string, string, string, number] => ["target", style(e).color, ground, 3]),
+            ...[...element.querySelectorAll(".mark-point, .mark-chosen")].map((e): [string, string, string, number] => [
+              `symbol in ${e.className}`,
+              style(e).color,
+              style(e).backgroundColor,
+              3,
+            ]),
+            ...[...element.querySelectorAll(".target")].map((e): [string, string, string, number] => ["target", style(e).borderTopColor, ground, 3]),
           ];
           return pairs
             .filter(([, a, b, least]) => contrast(a, b) < least)

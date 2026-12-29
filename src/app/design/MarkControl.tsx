@@ -1,13 +1,13 @@
 import { useId, type CSSProperties, type KeyboardEvent } from "react";
 import type { Scale } from "../../core/index.ts";
 import { strokes, type Stroke } from "./curve.ts";
+import { Explanation } from "./Explanation.tsx";
 import { MarkIcon } from "./icons.tsx";
 import { hasLook, shown } from "./looks.ts";
-import { Target } from "./Target.tsx";
 
 // Where the second and third mark sit, as in mark-control.css.
-const narrow = <Line className="curve-line-narrow" strokes={strokes(1 / 4, 3 / 4, { width: 296, height: 296 })} />;
-const wide = <Line className="curve-line-wide" strokes={strokes(1 / 3, 2 / 3, { width: 520, height: 260 })} />;
+const narrow = <Line className="curve-line-narrow" strokes={strokes(0.28, 0.72, { width: 272, height: 262 })} />;
+const wide = <Line className="curve-line-wide" strokes={strokes(1 / 3, 2 / 3, { width: 520, height: 280 })} />;
 
 interface Props {
   /** Lowest first. */
@@ -69,31 +69,41 @@ export function MarkControl({ marks, value, onChange, label, target }: Props) {
         >
           {marks.map((mark) => {
             if (!hasLook(mark.id)) throw new Error(`The design has no look for the mark ${mark.id}`);
+            const targetLevel = mark.id === targetMark?.id ? target?.levelName : undefined;
+            const input = `${id}-${mark.id}`;
             return (
-              <label key={mark.id} className="mark-choice on-curve" data-at={mark.id}>
-                <span className="mark-point" data-shown={shown[mark.id]} />
-                <span className="mark-card">
-                  <input
-                    type="radio"
-                    name={id}
-                    value={mark.id}
-                    checked={mark.id === value}
-                    onChange={() => onChange(mark.id)}
-                  />
-                  <MarkIcon id={mark.id} />
-                  <span className="mark-name">{mark.name}</span>
-                  {/* The line says this to everyone who sees it. */}
-                  <span className="sr-only">{shown[mark.id] ? ", shown. " : ", not shown. "}</span>
-                  <span className="mark-meaning">{mark.meaning}</span>
-                </span>
-              </label>
+              <div key={mark.id} className="mark-choice on-curve" data-at={mark.id}>
+                <div className="mark-card">
+                  <label>
+                    <input
+                      id={input}
+                      type="radio"
+                      name={id}
+                      value={mark.id}
+                      checked={mark.id === value}
+                      onChange={() => onChange(mark.id)}
+                    />
+                    <span className="mark-name">{mark.name}</span>
+                    {/* The line, the "i" and the rings say this to everyone who sees them. */}
+                    <span className="sr-only">
+                      {shown[mark.id] ? ", shown. " : ", not shown. "}
+                      {mark.meaning}. {targetLevel && `${targetLevel} target.`}
+                    </span>
+                  </label>
+                </div>
+                <Explanation mark={mark} targetLevel={targetLevel} />
+                <label className="mark-point" htmlFor={input}>
+                  <MarkIcon id={mark.id} size={27} />
+                </label>
+              </div>
             );
           })}
         </div>
 
-        {chosen && <span className="mark-chosen on-curve" data-at={chosen.id} />}
-        {target && targetMark && hasLook(targetMark.id) && (
-          <Target at={targetMark.id} markName={targetMark.name} levelName={target.levelName} />
+        {chosen && hasLook(chosen.id) && (
+          <span className="mark-chosen on-curve" data-at={chosen.id}>
+            <MarkIcon id={chosen.id} size={25} />
+          </span>
         )}
       </div>
     </div>

@@ -179,9 +179,10 @@ A browser test exports a backup, imports it into an empty browser and checks tha
 ![The mark control on a computer, light and dark](docs/design/mark-control-desktop.webp)
 
 * **Marks sit on an S-curve.** The line starts as faint dots and grows into a firm line between Aware and Deliberate, which is where a behaviour goes from not shown to shown.
-* **The target is a bullseye** with a popover that explains it. It appears only after a mark is chosen, so that it does not steer the choice.
+* **Each marker on the line is the symbol of its mark,** and a click on it chooses the mark. An "i" on each card explains what the mark means.
+* **The target is two rings around its own marker,** so together they look like a bullseye. It appears only after a mark is chosen, so that it does not steer the choice. The "i" of that mark explains it.
 * `tokens.css` holds every colour, typeface, size and duration, with the light and dark value of a colour side by side. Start there to change the look.
-* `MarkControl.tsx` and `mark-control.css` are the control. Names and phrases come from the catalogue. The phrases have to stay short, and a browser test fails if one no longer fits.
+* `MarkControl.tsx` and `mark-control.css` are the control. Names and phrases come from the catalogue. The names have to stay short, and a browser test fails if one no longer fits its card.
 * `components.tsx` and `components.css` hold the rest: the stage in the colours of a mark, labels, badges and buttons.
 
 The marks are real radio buttons, so keyboard, screen readers and voice control work without extra code. Only the up and down arrows are changed, because up has to lead to the higher mark. With reduced motion switched on in the system, nothing moves.

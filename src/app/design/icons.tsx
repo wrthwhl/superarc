@@ -1,7 +1,7 @@
 import type { ReactNode } from "react";
 import type { MarkId } from "./looks.ts";
 
-// No icon other than the bullseye may look like a bullseye.
+// Two rings mean the target. No other icon may look like a bullseye.
 const markShapes: Record<MarkId, ReactNode> = {
   "mark-1": <circle cx="12" cy="12" r="8.2" strokeDasharray="3.2 3.2" />,
   "mark-2": (
@@ -52,6 +52,16 @@ export function Bullseye({ size = 24 }: { size?: number }) {
       <circle cx="12" cy="12" r="10" strokeWidth="2" />
       <circle cx="12" cy="12" r="5.9" strokeWidth="2" />
       <circle cx="12" cy="12" r="2.3" fill="currentColor" stroke="none" />
+    </Icon>
+  );
+}
+
+export function InfoIcon() {
+  return (
+    <Icon size={20}>
+      <circle cx="12" cy="12" r="9" />
+      <path d="M12 11v5.4" strokeWidth="2" />
+      <circle cx="12" cy="7.7" r="1.25" fill="currentColor" stroke="none" />
     </Icon>
   );
 }

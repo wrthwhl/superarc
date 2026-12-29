@@ -16,16 +16,19 @@
 
   /* Narrow: the line runs from bottom left to top right, with the choices on both sides of it. */
   .curve {
-    --inset: 18px;
-    --card: 5.125rem;
-    --rise: 18.5rem;
-    /* From a point to the card beside it */
-    --beside: 52px;
-    --above: calc(5.25rem + var(--card));
-    --below: calc(var(--card) + 24px);
+    --inset: 30px;
+    --card: 3.25rem;
+    --card-width: 10.75rem;
+    --rise: 16.5rem;
+    /* From a marker to its card. Leaves room for the rings of the target. */
+    --beside: 42px;
+    --gap: 38px;
+    --above: calc(5.25rem + var(--card) + var(--gap));
+    --below: calc(var(--card) + var(--gap));
     position: relative;
     block-size: calc(var(--above) + var(--rise) + var(--below));
   }
+
   .on-curve {
     /* 0.018 is the logistic function at the left end. It scales the height to run from 0 to 1. */
     --v: calc((1 / (1 + exp(4 - 8 * var(--u))) - 0.017986) / 0.964028);
@@ -33,8 +36,8 @@
     --y: calc(var(--above) + (1 - var(--v)) * (100% - var(--above) - var(--below)));
   }
   .on-curve[data-at="mark-1"] { --u: 0; }
-  .on-curve[data-at="mark-2"] { --u: 0.25; }
-  .on-curve[data-at="mark-3"] { --u: 0.75; }
+  .on-curve[data-at="mark-2"] { --u: 0.28; }
+  .on-curve[data-at="mark-3"] { --u: 0.72; }
   .on-curve[data-at="mark-4"] { --u: 1; }
 
   .curve-line {
@@ -60,35 +63,62 @@
     display: none;
   }
 
+  /* On the line, from back to front: the rings of the target, the symbol of each mark, the chosen mark.
+     Centred with a margin, because Firefox leaves out translate when it places a popover next to an element. */
+  .target,
   .mark-point,
   .mark-chosen {
+    --size: 33px;
     position: absolute;
     left: var(--x);
     top: var(--y);
-    translate: -50% -50%;
+    inline-size: var(--size);
+    block-size: var(--size);
+    margin: calc(var(--size) / -2);
+    display: grid;
+    place-items: center;
     border-radius: 50%;
   }
+  .target,
+  .target::before,
   .mark-point {
-    inline-size: 18.6px;
-    block-size: 18.6px;
-    border: 2.6px solid var(--stage-ink);
-    background: var(--stage-bg);
-    cursor: pointer;
+    /* In step with the stage behind them */
+    transition: background-color var(--slow) var(--ease);
   }
-  .mark-point[data-shown="false"] {
-    border-color: color-mix(in srgb, var(--stage-ink) 54%, var(--stage-bg));
+  .target {
+    --size: 60px;
+    border: 2.2px solid var(--stage-target);
+    background: color-mix(in srgb, var(--stage-target) 13%, var(--stage-bg));
+    cursor: help;
+    transition:
+      background-color var(--slow) var(--ease),
+      opacity var(--slow) var(--ease);
+    @starting-style {
+      opacity: 0;
+    }
   }
-  .mark-point::after {
+  .target::before {
     content: "";
     position: absolute;
-    inset: -12px;
+    inset: 5px;
+    border: inherit;
     border-radius: 50%;
+    background: var(--stage-bg);
+  }
+  .mark-point {
+    background: var(--stage-bg);
+    color: var(--stage-ink);
+    cursor: pointer;
+  }
+  .mark-point:hover {
+    background: var(--stage-ink);
+    color: var(--stage-on-ink);
+    transition: none;
   }
   .mark-chosen {
-    inline-size: 27px;
-    block-size: 27px;
-    border: 3px solid var(--stage-bg);
+    --size: 35px;
     background: var(--stage-accent);
+    color: var(--stage-bg);
     pointer-events: none;
     transition:
       --u var(--slow) var(--ease),
@@ -98,27 +128,44 @@
     }
   }
 
-  .mark-card {
+  .mark-card,
+  .mark-info {
+    left: var(--card-left);
+    top: var(--card-top);
     position: absolute;
-    min-block-size: var(--card);
-    padding: 10px 11px;
-    display: grid;
-    grid-template-columns: 24px 1fr;
-    gap: 3px 10px;
-    align-content: center;
-    align-items: center;
-    border: 1.5px solid;
+  }
+  .mark-choice[data-at="mark-1"] {
+    --card-left: 0px;
+    --card-top: calc(var(--y) + var(--gap));
+  }
+  .mark-choice[data-at="mark-2"] {
+    --card-width: min(10.75rem, 100% - var(--x) - var(--beside));
+    --card-left: calc(var(--x) + var(--beside));
+    --card-top: calc(var(--y) - var(--card) / 2);
+  }
+  .mark-choice[data-at="mark-3"] {
+    --card-width: min(10.75rem, var(--x) - var(--beside));
+    --card-left: calc(var(--x) - var(--beside) - var(--card-width));
+    --card-top: calc(var(--y) - var(--card) / 2);
+  }
+  .mark-choice[data-at="mark-4"] {
+    --card-left: calc(100% - var(--card-width));
+    --card-top: calc(var(--y) - var(--gap) - var(--card));
+  }
+
+  .mark-card {
+    inline-size: var(--card-width);
+    block-size: var(--card);
+    border: 1.5px solid color-mix(in srgb, var(--stage-ink) calc(var(--chosen) * 100%), var(--stage-border));
     border-radius: var(--radius-m);
-    --ground: color-mix(in srgb, var(--stage-ink) calc(var(--chosen) * 100%), var(--stage-card));
-    border-color: color-mix(in srgb, var(--stage-ink) calc(var(--chosen) * 100%), var(--stage-border));
-    background: var(--ground);
+    background: color-mix(in srgb, var(--stage-ink) calc(var(--chosen) * 100%), var(--stage-card));
     color: color-mix(in srgb, var(--stage-on-ink) calc(var(--chosen) * 100%), var(--stage-ink));
     transition: --chosen var(--fast);
   }
-  .mark-card:has(:checked) {
+  .mark-choice:has(:checked) .mark-card {
     --chosen: 1;
   }
-  .mark-choice:hover .mark-card {
+  .mark-card:hover {
     border-color: var(--stage-ink);
   }
   .mark-card:has(:focus-visible) {
@@ -126,9 +173,15 @@
     outline-offset: 2px;
   }
   /* The ring's usual blue is too dark on Intuitive, which is a dark stage in the light theme too. */
-  .stage[data-mark="mark-4"] .mark-card:has(:focus-visible),
-  .stage[data-mark="mark-4"] .target:focus-visible {
+  .stage[data-mark="mark-4"] :is(.mark-card:has(:focus-visible), .mark-info:focus-visible) {
     outline-color: var(--stage-accent);
+  }
+  .mark-card label {
+    block-size: 100%;
+    padding-inline: 12px 36px;
+    display: flex;
+    align-items: center;
+    cursor: pointer;
   }
   /* The real radio button covers the card, so a tap, a screen reader and voice control all find it there. */
   .mark-card input {
@@ -143,34 +196,25 @@
     font: 550 var(--text-name) / 1.1 var(--font-display);
     letter-spacing: -0.015em;
   }
-  .mark-meaning {
-    grid-column: 2;
-    font-size: var(--text-small);
-    line-height: 1.3;
-    color: color-mix(in srgb, var(--stage-on-ink-muted) calc(var(--chosen) * 100%), var(--stage-muted));
-  }
 
-  [data-at="mark-1"] .mark-card {
-    left: 0;
-    inline-size: calc(100% - 44px);
-    top: calc(var(--y) + 20px);
+  .mark-info {
+    margin: calc((var(--card) - var(--touch)) / 2) 0 0 calc(var(--card-width) - var(--touch));
+    inline-size: var(--touch);
+    block-size: var(--touch);
+    padding: 0;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: none;
+    color: var(--stage-muted);
+    cursor: pointer;
   }
-  [data-at="mark-2"] .mark-card {
-    left: calc(var(--x) + var(--beside));
-    right: 0;
-    top: var(--y);
-    translate: 0 -50%;
+  .mark-info:hover {
+    color: var(--stage-ink);
   }
-  [data-at="mark-3"] .mark-card {
-    left: 0;
-    right: calc(100% - var(--x) + var(--beside));
-    top: var(--y);
-    translate: 0 -50%;
-  }
-  [data-at="mark-4"] .mark-card {
-    right: 0;
-    inline-size: calc(100% - 44px);
-    bottom: calc(100% - var(--y) + 20px);
+  .mark-choice:has(:checked) .mark-info {
+    color: var(--stage-on-ink);
   }
 
   .mark-word {
@@ -206,39 +250,8 @@
     color: var(--stage-muted);
   }
 
-  /* Bullseye, on the free side of the line */
-  .target {
-    position: absolute;
-    left: calc(var(--x) + 30px);
-    top: calc(var(--y) + 24px);
-    /* Not translate, which Firefox leaves out when it places the popover next to its button */
-    margin: calc(var(--touch) / -2);
-    inline-size: var(--touch);
-    block-size: var(--touch);
-    padding: 0;
-    display: grid;
-    place-items: center;
-    border: 0;
-    border-radius: 50%;
-    background: none;
-    color: var(--stage-target);
-    cursor: pointer;
-  }
-  .target[data-at="mark-1"] {
-    left: var(--x);
-    top: calc(var(--y) - 36px);
-  }
-  .target[data-at="mark-2"] {
-    left: calc(var(--x) - 30px);
-    top: calc(var(--y) - 24px);
-  }
-  .target[data-at="mark-4"] {
-    left: var(--x);
-    top: calc(var(--y) + 36px);
-  }
-
   .tip {
-    /* Anchored to the button that opens it. It touches the button, so the pointer can move onto it. */
+    /* Anchored to what opens it. They touch, so the pointer can move onto it. */
     inset: auto;
     margin: 0;
     position-area: block-end span-all;
@@ -264,8 +277,21 @@
       opacity: 0;
     }
   }
-  .tip strong {
-    display: block;
+  .tip p {
+    margin: 0;
+  }
+  .tip hr {
+    margin: 10px 0;
+    border: 0;
+    border-block-start: 1px solid var(--border-strong);
+  }
+  .tip-target {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+  }
+  .tip-target svg {
+    color: var(--target);
   }
   /* Without anchor positioning the browser's own place for a popover, the centre of the window, is best. */
   @supports not (position-area: block-end) {
@@ -277,13 +303,10 @@
 
   @container (width < 19rem) {
     .curve {
-      --card: 6.6rem;
-      --rise: 25rem;
-      --beside: 44px;
+      --beside: 37px;
     }
-    .mark-card.mark-card {
-      padding-inline: 8px;
-      column-gap: 6px;
+    .mark-card label {
+      padding-inline-start: 9px;
     }
   }
 
@@ -291,10 +314,10 @@
   @container (width >= 37.5rem) {
     .curve {
       --inset: 12.5%;
-      --card: 7.375rem;
-      --above: calc(var(--card) + 24px);
-      --below: calc(var(--card) + 24px);
-      block-size: 34rem;
+      --above: calc(var(--card) + var(--gap));
+      block-size: 29rem;
+      /* The inner two cards stand clear of the steep part of the line. */
+      --clear: calc(9px + 0.13 * (100% - var(--above) - var(--below)));
     }
     .on-curve[data-at="mark-2"] { --u: calc(1 / 3); }
     .on-curve[data-at="mark-3"] { --u: calc(2 / 3); }
@@ -306,28 +329,17 @@
       display: none;
     }
 
-    .mark-card.mark-card {
-      right: auto;
-      inline-size: min(25cqi - 10px, 11.875rem);
-      left: var(--x);
-      translate: -50% 0;
-      padding: 12px 13px;
-      grid-template-columns: 1fr;
-      gap: 5px;
-      align-content: start;
+    .mark-choice.on-curve {
+      --card-width: min(25cqi - 8px, 10.75rem);
+      --card-left: calc(var(--x) - var(--card-width) / 2 + var(--shift, 0px));
     }
-    .mark-meaning {
-      grid-column: 1;
+    .mark-choice.on-curve[data-at="mark-2"] {
+      --shift: 22px;
+      --card-top: calc(var(--y) + var(--clear));
     }
-    /* The inner two stand clear of the steep part of the line. */
-    [data-at="mark-2"] .mark-card {
-      left: calc(var(--x) + 22px);
-      top: calc(var(--y) + 9px + 0.13 * (100% - var(--above) - var(--below)));
-    }
-    [data-at="mark-3"] .mark-card {
-      left: calc(var(--x) - 22px);
-      top: auto;
-      bottom: calc(100% - var(--y) + 9px + 0.13 * (100% - var(--above) - var(--below)));
+    .mark-choice.on-curve[data-at="mark-3"] {
+      --shift: -22px;
+      --card-top: calc(var(--y) - var(--clear) - var(--card));
     }
 
     .mark-word {
@@ -336,30 +348,19 @@
     .mark-word-name {
       font-size: min(9.6cqi, 4.9rem);
     }
-
-    .target[data-at="mark-1"] {
-      left: var(--x);
-    }
-    .target[data-at="mark-2"] {
-      left: calc(var(--x) - 2px);
-      top: calc(var(--y) - 34px);
-    }
-    .target[data-at="mark-3"] {
-      left: calc(var(--x) + 2px);
-      top: calc(var(--y) + 34px);
-    }
   }
 
   @media (forced-colors: active) {
-    .mark-card:has(:checked) {
+    .mark-choice:has(:checked) .mark-card {
       outline: 4px solid Highlight;
       outline-offset: -4px;
     }
-    .mark-card:has(:checked) :is(.mark-name, .mark-meaning, .mark-icon) {
+    .mark-choice:has(:checked) :is(.mark-name, .mark-info) {
       color: CanvasText;
     }
     .mark-chosen {
       forced-color-adjust: none;
+      color: HighlightText;
     }
   }
 }
