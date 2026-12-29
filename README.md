@@ -198,7 +198,15 @@ On every pull request, a check rebuilds the catalogue and fails if `docs/profile
 
 The first agent feature flags a mark that its note does not support. To test it, `evals/evidence/cases.json` holds 40 cases. Each has a profile, a level, a skill, a mark, who wrote the note, and the note. All people and notes are invented.
 
-* Claude wrote the cases. Marco labels each one "supported" or "not supported" without knowing what Claude had in mind. Otherwise the test would only measure whether Claude agrees with itself. So the file holds no expected answers, and a test refuses extra fields.
+* Claude wrote the cases. Marco labels each one without knowing what Claude had in mind. Otherwise the test would only measure whether Claude agrees with itself. So the file holds no expected answers, and a test refuses extra fields.
+* There are three possible answers. The first plan had only "supported" and "not supported". While labelling the first cases, Marco found notes that show the behaviour but not whether it was Deliberate or Intuitive, and neither answer fits those. The check has to tell the same three apart:
+
+  | Label | Meaning |
+  |---|---|
+  | `supports` | The note gives a reason to believe this mark |
+  | `mark-unclear` | The note shows the behaviour, but not which mark fits. For the two lower marks, it shows that the behaviour was missing, but not whether the person noticed |
+  | `no-support` | The note does neither |
+
 * A mark is measured against the behaviours expected at the person's level. This is an assumption, not a decision yet, and the file states it as `measuredAgainst`. The behaviours are not copied into the cases. They come from the catalogue, by profile, level and skill.
 * Ten cases will be used to tune the prompt. The other 30 are scored only at the end.
 
