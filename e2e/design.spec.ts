@@ -11,7 +11,16 @@ const stage = (page: Page) => page.getByRole("region").filter({ has: page.getByR
 const mark = (page: Page, name: string) => page.getByRole("radio", { name: new RegExp(`^${name}`) });
 /** The flag at the marker of the target */
 const target = (page: Page) => stage(page).locator(".target");
-const tip = (page: Page) => page.locator(".tip:popover-open");
+/** The explanation that is on show */
+const tip = (page: Page) => stage(page).locator("[data-near] > .tip");
+const targetLabel = (page: Page) => stage(page).locator("[data-near] > .target-name, .target-name[data-open]");
+/** The swelling line. Its box shows how wide it is and where. */
+const swell = (page: Page) => stage(page).locator(".swell");
+const marker = async (page: Page, id: string) => {
+  const box = (await stage(page).locator(`[data-at="${id}"] .mark-point`).boundingBox())!;
+  return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+};
+const meaning = (name: string) => scale.marks.find((m) => m.name === name)!.meaning;
 
 /** Waits until every fade and movement has ended. */
 const settle = (page: Page) =>
@@ -36,30 +45,89 @@ test("marks can be chosen by keyboard, and up leads to the higher mark", async (
   await expect(stage(page)).toHaveAttribute("data-mark", "mark-2");
 });
 
-test('the "i" explains a mark, by keyboard and on hover', async ({ page }) => {
-  const info = page.getByRole("button", { name: "What Deliberate means" });
-  await info.focus();
-  await page.keyboard.press("Enter");
-  await expect(tip(page)).toContainText(scale.marks.find((m) => m.name === "Deliberate")!.meaning);
-  // Nothing hints at the target before a mark is chosen.
-  await expect(tip(page)).not.toContainText("target");
-  await page.keyboard.press("Escape");
+test("the line swells near the pointer, and opens into a ring at a mark", async ({ page }) => {
+  const [aware, deliberate] = [await marker(page, "mark-2"), await marker(page, "mark-3")];
+  const halfway = { x: (aware.x + deliberate.x) / 2, y: (aware.y + deliberate.y) / 2 };
+  const opacity = async () => Number(await swell(page).evaluate((e) => (e as SVGPathElement).style.opacity || 0));
+
+  await page.mouse.move(halfway.x + 60, halfway.y + 90);
+  await expect.poll(opacity).toBeGreaterThan(0.2);
+  await expect.poll(opacity).toBeLessThan(0.8);
+  await page.mouse.move(halfway.x, halfway.y);
+  await expect.poll(opacity).toBeGreaterThan(0.9);
   await expect(tip(page)).toHaveCount(0);
 
-  await info.hover();
-  await expect(tip(page)).toBeVisible();
-  // It stays while the pointer crosses the curve to it.
-  const box = (await tip(page).boundingBox())!;
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2, { steps: 4 });
-  await page.waitForTimeout(400);
-  await expect(tip(page)).toBeVisible();
+  // Beside the marker is close enough: it catches there, says what the mark means, and a click chooses it.
+  await page.mouse.move(deliberate.x + 28, deliberate.y + 22);
+  await expect(tip(page)).toHaveText(meaning("Deliberate"));
+  // Nothing hints at the target before a mark is chosen.
+  await expect(targetLabel(page)).toHaveCount(0);
+  const ring = () =>
+    swell(page).evaluate(
+      (path, { x, y }) => {
+        const { left, top } = (path as SVGPathElement).ownerSVGElement!.getBoundingClientRect();
+        // 19 pixels from the centre in all directions, between the marker and the outer edge of the ring
+        return [0, 1, 2, 3, 4, 5, 6, 7].every((i) => {
+          const angle = (i * Math.PI) / 4;
+          const point = new DOMPoint(x - left + 19 * Math.cos(angle), y - top + 19 * Math.sin(angle));
+          return (path as SVGPathElement).isPointInFill(point);
+        });
+      },
+      deliberate,
+    );
+  await expect.poll(ring).toBe(true);
+  await page.mouse.click(deliberate.x + 28, deliberate.y + 22);
+  await expect(mark(page, "Deliberate")).toBeChecked();
+
   await page.mouse.move(2, 2);
   await expect(tip(page)).toHaveCount(0);
+  await expect(swell(page)).toHaveAttribute("d", "");
+});
 
-  // The name explains itself on hover too, and only a click chooses it.
+test("a name explains itself on hover, and halfway between two marks a click chooses nothing", async ({ page }) => {
   await mark(page, "Aware").hover();
-  await expect(tip(page)).toContainText(scale.marks.find((m) => m.name === "Aware")!.meaning);
+  await expect(tip(page)).toHaveText(meaning("Aware"));
+  const [aware, deliberate] = [await marker(page, "mark-2"), await marker(page, "mark-3")];
+  await page.mouse.click((aware.x + deliberate.x) / 2, (aware.y + deliberate.y) / 2);
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+});
+
+test("a finger can run along the line and let go at a mark", async ({ page }) => {
+  const [aware, intuitive] = [await marker(page, "mark-2"), await marker(page, "mark-4")];
+  const line = stage(page).locator(".curve-reach").filter({ visible: true });
+  const touch = (type: string, { x, y }: { x: number; y: number }) =>
+    line.dispatchEvent(type, { pointerType: "touch", isPrimary: true, clientX: x, clientY: y });
+  await expect(line).toHaveCSS("touch-action", "none");
+
+  await touch("pointerdown", aware);
+  await touch("pointermove", { x: aware.x + 20, y: aware.y - 10 });
+  await expect(tip(page)).toHaveText(meaning("Aware"));
+  await touch("pointermove", intuitive);
+  await expect(tip(page)).toHaveText(meaning("Intuitive"));
+  await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
+  await touch("pointerup", intuitive);
+  await expect(mark(page, "Intuitive")).toBeChecked();
+  await expect(tip(page)).toHaveText(meaning("Intuitive"));
+
+  // Let go halfway, and nothing changes.
+  await touch("pointerdown", intuitive);
+  await touch("pointermove", aware);
+  await touch("pointercancel", aware);
+  await expect(mark(page, "Intuitive")).toBeChecked();
+  await expect(tip(page)).toHaveCount(0);
+});
+
+test("the keyboard opens the ring and the explanation too, and Escape closes the explanation", async ({ page }) => {
+  await page.getByRole("button", { name: "Next skill" }).focus();
+  await page.keyboard.press(process.platform === "darwin" ? "Alt+Tab" : "Tab");
+  await expect(mark(page, "Unaware")).toBeFocused();
+  await expect(tip(page)).toHaveText(meaning("Unaware"));
+  await expect(swell(page)).toHaveAttribute("d", /^M/);
+  await page.keyboard.press("ArrowUp");
+  await expect(tip(page)).toHaveText(meaning("Aware"));
+  await page.keyboard.press("Escape");
+  await expect(tip(page)).toHaveCount(0);
+  await expect(mark(page, "Aware")).toBeChecked();
 });
 
 test("the target appears only after a choice, as a flag at its own marker", async ({ page }) => {
@@ -71,18 +139,19 @@ test("the target appears only after a choice, as a flag at its own marker", asyn
   await expect(mark(page, "Aware")).toBeChecked();
   await expect(target(page)).toHaveCount(1);
   await expect(page.getByRole("radio", { name: targetName })).toHaveAccessibleName(/^Deliberate/);
+  await expect(targetLabel(page)).toHaveCount(0);
   await settle(page);
 
-  const flag = page.getByRole("button", { name: `${targetName}: Deliberate` });
-  const [cloth, marker] = [(await flag.boundingBox())!, (await stage(page).locator('[data-at="mark-3"] .mark-point').boundingBox())!];
-  expect(Math.abs(cloth.x + 6 - (marker.x + marker.width / 2))).toBeLessThan(2);
-  expect(Math.abs(cloth.y + cloth.height - (marker.y + marker.height / 2))).toBeLessThan(2);
+  const [flag, at] = [(await target(page).boundingBox())!, await marker(page, "mark-3")];
+  expect(Math.abs(flag.x + 6 - at.x)).toBeLessThan(2);
+  expect(Math.abs(flag.y + flag.height - at.y)).toBeLessThan(2);
 
-  await flag.focus();
-  await page.keyboard.press("Enter");
-  await expect(tip(page)).toContainText(targetName);
+  // Its label stands right above the flag.
+  await page.mouse.move(flag.x + 20, flag.y + 8);
+  await expect(targetLabel(page)).toHaveText(targetName);
+  const label = (await targetLabel(page).boundingBox())!;
+  expect(Math.abs(label.y + label.height - flag.y)).toBeLessThan(6);
   await expect(mark(page, "Aware")).toBeChecked();
-  await page.keyboard.press("Escape");
 
   await page.getByRole("button", { name: "Clear mark" }).click();
   await expect(target(page)).toHaveCount(0);
@@ -149,29 +218,39 @@ for (const width of [320, 390, 700, 1280]) {
   test(`at ${width} px every explanation stays on the stage and off the names`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
-    for (const chosen of [undefined, ...scale.marks]) {
-      if (chosen) await mark(page, chosen.name).check();
-      for (const { name } of scale.marks) {
-        await page.getByRole("button", { name: `What ${name} means` }).click();
-        await settle(page);
+    // Where the target is matters only at its own mark.
+    const all = scale.marks.map((m) => m.name);
+    const cases = [undefined, ...all].flatMap((chosen) => all.map((name) => ({ chosen, name })));
+    for (const targetMark of all) {
+      await page.getByRole("combobox", { name: "Target" }).selectOption(targetMark);
+      for (const { chosen, name } of targetMark === "Deliberate" ? cases : cases.filter((c) => c.name === targetMark)) {
+        if (chosen) await mark(page, chosen).check();
+        else if (await page.getByRole("button", { name: "Clear mark" }).count()) await page.getByRole("button", { name: "Clear mark" }).click();
+        await mark(page, name).hover();
+        await expect(tip(page)).toHaveText(meaning(name));
         const problems = await stage(page).evaluate((element) => {
-          const [tip, outer] = [element.querySelector(".tip:popover-open")!.getBoundingClientRect(), element.getBoundingClientRect()];
-          const covered = [...element.querySelectorAll(".mark-name, .mark-word > *, .mark-point")].filter((e) => {
-            const range = document.createRange();
-            range.selectNodeContents(e);
-            return [...range.getClientRects()].some(
-              (r) => r.left < tip.right && tip.left < r.right && r.top < tip.bottom && tip.top < r.bottom,
-            );
-          });
-          return [
-            ...covered.map((e) => `covers ${e.className} ${e.textContent}`),
-            ...(tip.left < outer.left || tip.right > outer.right || tip.top < outer.top || tip.bottom > outer.bottom
-              ? ["leaves the stage"]
-              : []),
-          ];
+          const outer = element.getBoundingClientRect();
+          const boxes = (selector: string) =>
+            [...element.querySelectorAll(selector)]
+              .filter((e) => e.checkVisibility({ opacityProperty: true }))
+              .flatMap((e) => {
+                // A name's own box ends at its letters. Its text has empty space above and below.
+                if (e.matches(".mark-name")) return [{ what: `name ${e.textContent}`, box: e.getBoundingClientRect() }];
+                const range = document.createRange();
+                range.selectNodeContents(e);
+                return [...range.getClientRects()].map((box) => ({ what: `${e.className} ${e.textContent}`, box }));
+              });
+          const texts = boxes("[data-near] > :is(.tip, .target-name)");
+          const others = boxes(".mark-name, .mark-word > *, .mark-point");
+          return texts.flatMap(({ what, box }) => [
+            ...(box.left < outer.left || box.right > outer.right || box.bottom > outer.bottom ? [`${what} leaves the stage`] : []),
+            ...[...others, ...texts]
+              .filter((o) => o.what !== what)
+              .filter(({ box: b }) => b.left < box.right && box.left < b.right && b.top < box.bottom && box.top < b.bottom)
+              .map((o) => `${what} covers ${o.what}`),
+          ]);
         });
-        expect(problems, `${name} while ${chosen?.name ?? "nothing"} is chosen`).toEqual([]);
-        await page.keyboard.press("Escape");
+        expect(problems, `${name} while ${chosen ?? "nothing"} is chosen and the target is ${targetMark}`).toEqual([]);
       }
     }
   });
@@ -217,6 +296,13 @@ test("the chosen point travels along the line, and stays still with reduced moti
   await page.emulateMedia({ reducedMotion: "reduce" });
   await mark(page, "Unaware").check();
   expect(await moving()).toEqual([]);
+
+  // The line does not swell or glide either. Only the ring is there, at once.
+  const [aware, deliberate] = [await marker(page, "mark-2"), await marker(page, "mark-3")];
+  await page.mouse.move((aware.x + deliberate.x) / 2, (aware.y + deliberate.y) / 2);
+  await expect(swell(page)).toHaveAttribute("d", "");
+  await page.mouse.move(deliberate.x, deliberate.y);
+  await expect(swell(page)).toHaveAttribute("d", /^M/);
 });
 
 test("no frame takes longer than 50 ms while the stage changes, on a slow processor", async ({ page, browserName }) => {
@@ -255,15 +341,36 @@ test("no frame takes longer than 50 ms while the stage changes, on a slow proces
   expect(middle).toBeLessThanOrEqual(50);
 });
 
+test("no frame takes longer than 50 ms while the line follows the pointer, on a slow processor", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Only Chromium can slow down on demand.");
+  const client = await page.context().newCDPSession(page);
+  await client.send("Emulation.setCPUThrottlingRate", { rate: 4 });
+  const [from, to] = [await marker(page, "mark-1"), await marker(page, "mark-4")];
+  await page.mouse.move(from.x, from.y);
+  const measured = page.evaluate(
+    () =>
+      new Promise<number[]>((resolve) => {
+        const times: number[] = [];
+        requestAnimationFrame(function next(now) {
+          times.push(now);
+          if (now - times[0]! < 1500) requestAnimationFrame(next);
+          else resolve(times.slice(1).map((t, i) => t - times[i]!).sort((a, b) => b - a));
+        });
+      }),
+  );
+  for (let i = 1; i <= 40; i++) await page.mouse.move(from.x + ((to.x - from.x) * i) / 40, from.y + ((to.y - from.y) * i) / 40);
+  // The third slowest, so that one hiccup of the test machine does not count.
+  const slow = (await measured)[2]!;
+  console.log(`Slow frame along the line: ${slow.toFixed(0)} of 50 ms`);
+  expect(slow).toBeLessThanOrEqual(50);
+});
+
 for (const colorScheme of ["light", "dark"] as const) {
   test(`text and symbols have enough contrast on every stage, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     const weak: string[] = [];
     for (const name of [undefined, "Unaware", "Aware", "Deliberate", "Intuitive"]) {
       if (name) await mark(page, name).check();
-      // Measured while open: WebKit reports old colours for a closed explanation.
-      await page.getByRole("button", { name: "What Deliberate means" }).click();
-      await expect(tip(page).locator(".tip-target")).toHaveCount(name ? 1 : 0);
       weak.push(
         ...(await stage(page).evaluate((element, name) => {
           const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
@@ -283,10 +390,10 @@ for (const colorScheme of ["light", "dark"] as const) {
           const ground = style(element).backgroundColor;
           // Symbols and lines need 3, text needs 4.5 (WCAG 2.2, 1.4.3 and 1.4.11).
           const pairs: [string, string, string, number][] = [
-            ...[...element.querySelectorAll(".label, .title, .button-quiet, .mark-word > *, .mark-name, .mark-info, .tip:popover-open, .tip:popover-open .tip-target")].map(
+            ...[...element.querySelectorAll(".label, .title, .button-quiet, .mark-word > *, .mark-name, .tip, .target-name")].map(
               (e): [string, string, string, number] => [e.className, style(e).color, ground, 4.5],
             ),
-            ...[...element.querySelectorAll(".curve-line path")].map((e): [string, string, string, number] => ["line", style(e).stroke, ground, 3]),
+            ...[...element.querySelectorAll(".curve-line path:not([class])")].map((e): [string, string, string, number] => ["line", style(e).stroke, ground, 3]),
             ...[...element.querySelectorAll(".mark-chosen")].map((e): [string, string, string, number] => ["chosen", style(e).backgroundColor, ground, 3]),
             ...[...element.querySelectorAll(".mark-point, .mark-chosen")].map((e): [string, string, string, number] => [
               `symbol in ${e.className}`,
@@ -301,7 +408,6 @@ for (const colorScheme of ["light", "dark"] as const) {
             .map(([what, a, b]) => `${name}: ${what} ${contrast(a, b).toFixed(2)}`);
         }, name)),
       );
-      await page.keyboard.press("Escape");
     }
     expect(weak).toEqual([]);
   });

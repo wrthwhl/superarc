@@ -17,19 +17,27 @@
     --border: light-dark(rgb(24 22 20 / 0.14), rgb(243 237 226 / 0.14));
     --border-strong: light-dark(rgb(24 22 20 / 0.28), rgb(243 237 226 / 0.3));
     --shadow: 0 14px 32px -18px light-dark(rgb(24 22 20 / 0.18), rgb(0 0 0 / 0.6));
-    --focus-ring: light-dark(#1b44b8, #82acff);
+    --focus-ring: light-dark(#075062, #94d8e4);
 
-    /* The two people. Shape tells them apart too: a circle and a diamond. */
-    --self: light-dark(#1b44b8, #82acff);
-    --on-self: light-dark(#fcf9f3, #0e172a);
-    --lead: light-dark(#a83819, #f48d68);
-    --on-lead: light-dark(#fcf9f3, #240d06);
+    /*
+     * The two people: petrol and mauve. Neither is the colour of a mark, nor a verdict like red and green.
+     * To some colour-blind people they look alike, so always show the shape and the letter with them.
+     */
+    --self: light-dark(#075062, #94d8e4);
+    --on-self: light-dark(#fcf9f3, #0b1b20);
+    --lead: light-dark(#84527b, #bc88b4);
+    --on-lead: light-dark(#fcf9f3, #22121e);
 
-    /* Flags on a behaviour */
-    --strength: light-dark(#1e1b18, #efe8dc);
-    --on-strength: light-dark(#fcf9f3, #151412);
-    --focus: light-dark(#6a286d, #e0a2e7);
-    --on-focus: light-dark(#fcf9f3, #240c26);
+    /* A pressed flag on a behaviour, "Strength" or "Focus" */
+    --flag: light-dark(#1e1b18, #efe8dc);
+    --on-flag: light-dark(#fcf9f3, #151412);
+
+    /* A mark's own colour, for its badge on a neutral ground */
+    --mark-1: light-dark(#4e4a44, #c9c3b8);
+    --mark-2: light-dark(#955806, #e9b068);
+    --mark-3: light-dark(#3d5fa8, #93b2ec);
+    --mark-4: light-dark(#182034, #b4bcff);
+    --on-mark: light-dark(#fcf9f3, #171512);
 
     /* The target of a level */
     --target: light-dark(#6d4d0e, #e7c26b);
@@ -109,13 +117,18 @@
     --stage-bg: light-dark(#e4ecf8, #141d2d);
     --stage-ink: light-dark(#121b2e, #eff4fc);
     --stage-muted: light-dark(#3c4c6a, #b6c5de);
-    --stage-accent: light-dark(#1b44b8, #82acff);
-    --stage-border: light-dark(rgb(27 68 184 / 0.24), rgb(130 172 255 / 0.28));
+    --stage-accent: light-dark(#3d5fa8, #93b2ec);
+    --stage-border: light-dark(rgb(61 95 168 / 0.24), rgb(147 178 236 / 0.28));
     --stage-on-ink: light-dark(#f5f8fd, #111929);
     --stage-target: light-dark(#6a4b0c, #ecc977);
   }
-  /* Intuitive. Dark in both themes. */
+  /* Intuitive. Dark in both themes, so the two people and the focus ring have their light tones here. */
   .stage[data-mark="mark-4"] {
+    --self: #94d8e4;
+    --on-self: #0b1b20;
+    --lead: #bc88b4;
+    --on-lead: #22121e;
+    --focus-ring: #94d8e4;
     --stage-bg: light-dark(#182034, #1d1830);
     --stage-ink: light-dark(#f5f0e6, #f5f1fa);
     --stage-muted: light-dark(#bdc7dc, #c4bce0);
@@ -133,8 +146,8 @@
       --stage-muted: CanvasText;
       --stage-accent: Highlight;
       --stage-border: CanvasText;
-        --stage-on-ink: Canvas;
-        --stage-target: CanvasText;
+      --stage-on-ink: Canvas;
+      --stage-target: CanvasText;
     }
   }
 }

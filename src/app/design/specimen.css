@@ -18,7 +18,13 @@
   .specimen h2 {
     margin: 0 0 14px;
   }
-  .specimen p {
+  .specimen .spread > h2 {
+    margin: 0;
+  }
+  .specimen section > .spread {
+    margin-block-end: 14px;
+  }
+  .specimen p:not(.mark-control p) {
     max-inline-size: 62ch;
   }
   .row {
@@ -26,6 +32,9 @@
     flex-wrap: wrap;
     align-items: center;
     gap: 10px 14px;
+  }
+  .row + .row {
+    margin-block-start: 14px;
   }
   .spread {
     justify-content: space-between;
@@ -37,7 +46,7 @@
   .specimen .stage > * {
     min-inline-size: 0;
   }
-  .specimen .stage p {
+  .specimen .stage p:not(.mark-control p) {
     margin: 0;
   }
   .summary {

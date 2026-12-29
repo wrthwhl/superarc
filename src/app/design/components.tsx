@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
-import { FlagIcon } from "./icons.tsx";
+import { FlagIcon, MarkIcon } from "./icons.tsx";
+import type { MarkId } from "./looks.ts";
 
 /** The coloured ground of a skill. It takes the colours of the chosen mark, or neutral ones without a mark. */
 export function Stage({ mark, label, children }: { mark: string | undefined; label: string; children: ReactNode }) {
@@ -19,6 +20,15 @@ export function PersonBadge({ name, by }: { name: string; by: "self" | "lead" })
   );
 }
 
+/** A mark in its own colour, for a neutral ground such as the cards of the comparison. */
+export function MarkBadge({ id }: { id: MarkId }) {
+  return (
+    <span className="mark-badge" data-mark={id}>
+      <MarkIcon id={id} />
+    </span>
+  );
+}
+
 /** Flags one behaviour as a strength or a focus. */
 export function FlagButton(props: {
   kind: "strength" | "focus";
@@ -32,7 +42,6 @@ export function FlagButton(props: {
     <button
       type="button"
       className="button flag"
-      data-kind={kind}
       aria-pressed={pressed}
       aria-label={`${name}: ${behaviour}`}
       onClick={onToggle}

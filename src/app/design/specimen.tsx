@@ -2,7 +2,7 @@
 import { startTransition, StrictMode, useState, ViewTransition } from "react";
 import { createRoot } from "react-dom/client";
 import { profiles } from "../catalogue.ts";
-import { FlagButton, PersonBadge, Stage } from "./components.tsx";
+import { FlagButton, MarkBadge, PersonBadge, Stage } from "./components.tsx";
 import "./design.css";
 import { MarkIcon, TargetIcon } from "./icons.tsx";
 import { hasLook } from "./looks.ts";
@@ -17,6 +17,7 @@ const behaviour = profile.requirements[0]!.skill.behaviours[0]!.text;
 
 function Specimen() {
   const [flag, setFlag] = useState<"strength" | "focus">();
+  const [target, setTarget] = useState("");
   return (
     <main className="specimen">
       <header className="row spread">
@@ -41,10 +42,23 @@ function Specimen() {
       </header>
 
       <section aria-labelledby="control">
-        <h2 id="control" className="title">
-          Mark control
-        </h2>
-        <SkillStage />
+        <div className="row spread">
+          <h2 id="control" className="title">
+            Mark control
+          </h2>
+          <label className="row">
+            Target
+            <select className="theme" defaultValue="" onChange={(e) => setTarget(e.target.value)}>
+              <option value="">From the catalogue</option>
+              {marks.map(({ id, name }) => (
+                <option key={id} value={id}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
+        <SkillStage target={target} />
       </section>
 
       <section aria-labelledby="colours">
@@ -89,6 +103,14 @@ function Specimen() {
           <span className="label">Alex</span>
           <TargetIcon size={22} />
           <span className="label">Target</span>
+        </div>
+        <div className="row">
+          {marks.map(({ id, name }) => (
+            <span key={id} className="row">
+              {hasLook(id) && <MarkBadge id={id} />}
+              <span className="label">{name}</span>
+            </span>
+          ))}
         </div>
         <p>{behaviour}</p>
         <div className="row">
@@ -152,7 +174,8 @@ function TwoPages() {
   );
 }
 
-function SkillStage() {
+/** `target` is a mark to try out as the target. Empty means the one of the catalogue. */
+function SkillStage({ target }: { target: string }) {
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<Record<string, string | undefined>>({});
   const { skill, targets } = profile.requirements[index]!;
@@ -192,7 +215,7 @@ function SkillStage() {
             value={mark}
             onChange={choose}
             label={`Your mark for ${skill.name}`}
-            target={{ markId: targets[level.id]!, levelName: level.name }}
+            target={{ markId: target || targets[level.id]!, levelName: level.name }}
           />
         </Stage>
       </div>

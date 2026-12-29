@@ -7,6 +7,12 @@ export function height(u: number): number {
   return (logistic(u) - logistic(0)) / (logistic(1) - logistic(0));
 }
 
+/** Where the four marks sit, from 0 (left) to 1 (right), as in mark-control.css */
+export const places = {
+  narrow: [0, 0.28, 0.72, 1],
+  wide: [0, 1 / 3, 2 / 3, 1],
+} as const;
+
 export interface Stroke {
   d: string;
   /** 0 is a faint dot, "not shown". 1 is the firm line, "shown". */
