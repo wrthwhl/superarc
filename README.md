@@ -191,7 +191,7 @@ A browser test exports a backup, imports it into an empty browser and checks tha
 
 The marks are real radio buttons, so keyboard, screen readers and voice control work without extra code. Only the up and down arrows are changed, because up has to lead to the higher mark. With reduced motion switched on in the system, nothing moves, and the ring appears at once.
 
-**The browser does the layout and most of the movement.** CSS computes the curve with its own `exp()` function, so the chosen point travels along the line without any script. The light and dark colours and the layout by available width are also plain CSS. Only the swelling line needs JavaScript, and it measures the curve only while it moves. The browser tests check that no name covers the line and no explanation covers a name at four widths, that contrast is high enough on every stage in both themes, and that no frame of the colour change or the swelling line takes longer than 50 ms on a processor slowed down four times.
+**The browser does the layout and most of the movement.** CSS computes the curve with its own `exp()` function, so the chosen point travels along the line without any script. The light and dark colours and the layout by available width are also plain CSS. Only the swelling line needs JavaScript, and it measures the curve only while it moves. The browser tests check that no name covers the line and no explanation covers a name at four widths, that contrast is high enough on every stage in both themes, and that the colour change and the swelling line miss no frame, or at most one in a row on a processor slowed down four times.
 
 The fonts are served with the app and credited in [ATTRIBUTION.md](ATTRIBUTION.md#fonts).
 
