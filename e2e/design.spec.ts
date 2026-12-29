@@ -1,4 +1,11 @@
+import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
+import { parseProfile } from "../src/core/index.ts";
+
+const file = new URL("../docs/profiles/software-engineer.json", import.meta.url);
+const { levels, scale } = parseProfile(JSON.parse(readFileSync(file, "utf8")));
+/** What the page calls the target of the level it shows. */
+const targetName = `${levels.find((l) => l.id === "mid")!.name} target`;
 
 const stage = (page: Page) => page.getByRole("region").filter({ has: page.getByRole("radiogroup") }).last();
 const mark = (page: Page, name: string) => page.getByRole("radio", { name: new RegExp(`^${name}`) });
@@ -33,7 +40,7 @@ test('the "i" explains a mark, by keyboard and on hover', async ({ page }) => {
   const info = page.getByRole("button", { name: "What Deliberate means" });
   await info.focus();
   await page.keyboard.press("Enter");
-  await expect(tip(page)).toContainText("Takes conscious effort");
+  await expect(tip(page)).toContainText(scale.marks.find((m) => m.name === "Deliberate")!.meaning);
   // Nothing hints at the target before a mark is chosen.
   await expect(tip(page)).not.toContainText("target");
   await page.keyboard.press("Escape");
@@ -54,17 +61,17 @@ test('the "i" explains a mark, by keyboard and on hover', async ({ page }) => {
 
 test("the target appears only after a choice, around its own marker", async ({ page }) => {
   await expect(target(page)).toHaveCount(0);
-  await expect(page.getByRole("radio", { name: /Mid target/ })).toHaveCount(0);
+  await expect(page.getByRole("radio", { name: targetName })).toHaveCount(0);
 
   // A click on a marker on the line chooses the mark.
   await stage(page).locator('[data-at="mark-2"] .mark-point').click();
   await expect(mark(page, "Aware")).toBeChecked();
   await expect(target(page)).toHaveCount(1);
-  await expect(page.getByRole("radio", { name: /Mid target/ })).toHaveAccessibleName(/^Deliberate/);
+  await expect(page.getByRole("radio", { name: targetName })).toHaveAccessibleName(/^Deliberate/);
   await settle(page);
 
   await target(page).click({ position: { x: 30, y: 4 } });
-  await expect(tip(page)).toContainText("Mid target");
+  await expect(tip(page)).toContainText(targetName);
   await expect(mark(page, "Aware")).toBeChecked();
   await page.keyboard.press("Escape");
 
