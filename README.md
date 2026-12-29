@@ -50,8 +50,8 @@ Example: domain Software delivery, skill Code review.
 | Makes clear which comments must be resolved before merging and which are only suggestions | All levels |
 | Checks that tests cover the changed behaviour and are well designed | All levels |
 | Responds to review requests within the team's agreed time | All levels |
-| Flags unnecessary complexity and features built for needs that may never arrive | Mid and up |
-| Spots failure cases that the author did not consider | Mid and up |
+| Flags unnecessary complexity and features built for needs that may never arrive | Medior and up |
+| Spots failure cases that the author did not consider | Medior and up |
 | Uses reviews to coach authors and to point to the team's standards | Senior and up |
 
 The generated profiles in [`docs/profiles/`](docs/profiles/) show this with targets per level.
