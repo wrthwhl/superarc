@@ -45,9 +45,9 @@
     --target: light-dark(#6d4d0e, #e7c26b);
 
     /* Type */
-    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-    --font-text: "DM Sans", system-ui, sans-serif;
-    --font-label: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --font-display: "Fraunces", "Fraunces before", "Fraunces before on Android", Georgia, "Times New Roman", serif;
+    --font-text: "DM Sans", "DM Sans before", "DM Sans before on Android", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", "IBM Plex Mono before", ui-monospace, Menlo, monospace;
     --text-label: 0.8125rem;
     --text-small: 0.875rem;
     --text-body: 1rem;

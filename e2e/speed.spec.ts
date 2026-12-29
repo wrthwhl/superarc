@@ -17,7 +17,7 @@ const devices = [
     name: "slow phone",
     processor: 4,
     connection: { roundTrip: 150, down: 1.6 * 1024 },
-    budget: { contentMs: 800, usableMs: 1550, skillMs: 1650, tapMs: 150, keyMs: 56 },
+    budget: { contentMs: 800, usableMs: 1550, skillMs: 1650, tapMs: 120, keyMs: 56 },
   },
   {
     name: "modern device",
@@ -29,10 +29,11 @@ const devices = [
 type Device = (typeof devices)[number];
 
 /**
- * How far content may jump around while the page loads: practically not at all. The rest is for a level's name,
- * which can change to the reader's wording once the script runs. See localizeProfile.
+ * How far content may jump around while the page loads: practically not at all. The rest is for words that get a few
+ * pixels wider or narrower when the typefaces arrive, and for a level's name, which can change to the reader's wording
+ * once the script runs. See fonts.css and localizeProfile.
  */
-const layoutShiftBudget = 0.001;
+const layoutShiftBudget = 0.002;
 /** Compressed script on first load, in kB of 1000 bytes. */
 const scriptBudget = 101;
 
@@ -93,7 +94,10 @@ async function load(page: Page, address: string): Promise<Measured & { usableMs:
   );
   const usableMs = Number(await usable.jsonValue());
   await page.waitForTimeout(500);
-  return { ...(await page.evaluate(() => window.measured)), usableMs };
+  const measured = await page.evaluate(() => window.measured);
+  // A skill appears as a whole, in its first paint. The largest text would count again once its typeface has loaded.
+  if (address !== "") measured.contentMs = await page.evaluate(() => performance.getEntriesByName("first-contentful-paint")[0]!.startTime);
+  return { ...measured, usableMs };
 }
 
 function median(values: number[]): number {

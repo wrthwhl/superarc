@@ -170,19 +170,19 @@ The check also fails when the app goes over this budget:
 
 | Measure | Slow phone: limit | measured | Modern device: limit | measured |
 |---|---|---|---|---|
-| Main content of the first page visible | 800 ms | 750 to 800 ms | 220 ms | 190 to 200 ms |
-| Controls of the first page work | 1,550 ms | 1,370 to 1,460 ms | 340 ms | 300 to 310 ms |
-| A skill, opened by its address | 1,650 ms | 1,490 to 1,560 ms | 360 ms | 310 to 340 ms |
-| Response to a key press while marking | 56 ms | 40 to 48 ms | 24 ms | 24 ms |
-| Response to a tap while marking | 150 ms | 96 to 136 ms | 48 ms | 40 ms |
-| Layout shift score while loading | 0.001 | below 0.001 | 0.001 | below 0.001 |
+| Main content of the first page visible | 800 ms | 730 to 780 ms | 220 ms | 190 to 200 ms |
+| Controls of the first page work | 1,550 ms | 1,370 to 1,520 ms | 340 ms | 300 to 330 ms |
+| A skill, opened by its address | 1,650 ms | 1,530 to 1,650 ms | 360 ms | 320 to 360 ms |
+| Response to a key press while marking | 56 ms | 40 to 56 ms | 24 ms | 16 to 24 ms |
+| Response to a tap while marking | 120 ms | 72 to 104 ms | 48 ms | 40 ms |
+| Layout shift score while loading | 0.002 | up to 0.001 | 0.002 | up to 0.001 |
 | Compressed script on first load | 101 kB | 100 kB | 101 kB | 100 kB |
 
 For comparison, Google calls a page good when the main content is visible within [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds), it responds within 200 ms and its layout shift stays below 0.1.
 
 The limits are a little above what is measured, so that they catch a small step back and not only a large one. Lower them whenever the app gets faster.
 
-**What moved with the marking screens, on 29 December 2026.** The script grew by 14 kB, because the app now holds its real screens and the design system. The first page still keeps its old limits. Taps and keys used to be measured on a checkbox. Now they are measured where people spend their time: choosing a mark, picking a behaviour, writing a note and changing the skill. That is more work per tap, so those limits had to rise, on the modern device only for keys and by one step of the browser's clock, 8 ms. A tap during a page change takes two frames more. The test waits until the movement has ended.
+**What moved with the marking screens, on 29 December 2026.** The script grew by 14 kB, because the app now holds its real screens and the design system. The first page still keeps its old limits. Taps and keys used to be measured on a checkbox. Now they are measured where people spend their time: choosing a mark, picking a behaviour, writing a note and changing the skill. That is more work per tap, so those limits had to rise, on the modern device only for keys and by one step of the browser's clock, 8 ms. A tap during a page change takes two frames more. The test waits until the movement has ended. The limit for layout shift went from 0.001 to 0.002, because the app now loads typefaces.
 
 * **Both devices are simulated.** The slow phone has a processor slowed down four times and a slow 4G connection, the modern device has the full speed of the test machine and a fast 4G connection. The [numbers are Lighthouse's](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/models/trace/lantern/simulation/Constants.ts). Times are the middle one of five loads.
 * **A tap has a floor of 32 ms** in the test browser, also where the app does nothing at all. So the limit for taps is one or two frames above that, and the one for keys shows best how fast the app itself is.
@@ -260,6 +260,8 @@ A browser test exports a backup, imports it into an empty browser and checks tha
 The marks are real radio buttons, so keyboard, screen readers and voice control work without extra code. Only the up and down arrows are changed, because up has to lead to the higher mark. With reduced motion switched on in the system, nothing moves, and the ring appears at once.
 
 **The browser does the layout and most of the movement.** CSS computes the curve with its own `exp()` function, so the chosen point travels along the line without any script. The light and dark colours and the layout by available width are also plain CSS. Only the swelling line needs JavaScript, and it measures the curve only while it moves. The browser tests check that no name covers the line and no explanation covers a name at four widths, that contrast is high enough on every stage in both themes, and that the colour change and the swelling line miss no frame, or at most one in a row on a processor slowed down four times.
+
+**Lines stay where they are when the typefaces arrive.** Until then, fonts that most systems have stand in, stretched in `fonts.css` to the same width and height.
 
 The fonts are served with the app and credited in [ATTRIBUTION.md](ATTRIBUTION.md#fonts).
 
