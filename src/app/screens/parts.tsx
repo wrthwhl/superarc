@@ -65,7 +65,7 @@ export function Say({ word, children }: { word: ReactNode; children: ReactNode }
 }
 
 /** The one button that leads on. It travels from page to page. */
-export function MainButton({ children, ...button }: { children: ReactNode; onClick?: () => void; type?: "submit"; form?: string }) {
+export function MainButton({ children, ...button }: { children: ReactNode; onClick?: () => void; type?: "submit"; form?: string; disabled?: boolean }) {
   return (
     <Travels name="main-button">
       <button type="button" className="button button-primary" {...button}>
@@ -138,11 +138,12 @@ export function OpenFile({ label, records, disabled }: { label: string; records:
     setMessage("");
     setProblems([]);
     try {
-      const { kind, added, unchanged, different } = await records.importText(await readText(file));
+      const { kind, added, unchanged, updated, different } = await records.importText(await readText(file));
       const what = kind === "backup" ? "Backup" : "File";
       setMessage(
         [
           `${what} opened: ${added.length} added.`,
+          updated.length > 0 && `Updated: ${updated.length}.`,
           unchanged.length > 0 && `Already here: ${unchanged.length}.`,
           different.length > 0 &&
             `Already here with other content, and left as saved: ${different.length}. To use the file's version, delete the saved one first.`,

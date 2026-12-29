@@ -40,6 +40,7 @@ export const savedRecord = z
 
 export type SavedRecord = z.infer<typeof savedRecord>;
 export type AssessmentRecord = Extract<SavedRecord, { type: "assessment" }>;
+export type FocusRecord = Extract<SavedRecord, { type: "focus" }>;
 
 /** Checks data from storage. Throws an InvalidDataError that lists every problem. */
 export function parseRecords(data: unknown): SavedRecord[] {
@@ -54,9 +55,9 @@ export function assessmentRecord(id: string, assessment: Assessment, profile: Pr
 }
 
 /** Pass the profile the focus skills were chosen from, as localizeProfile returned it for the reader. Its present wording is saved along. */
-export function focusRecord(id: string, focus: Focus, profile: Profile): SavedRecord {
+export function focusRecord(id: string, focus: Focus, profile: Profile): FocusRecord {
   const record = { id, type: "focus", focus, wording: wordingFor(skillsInFocus(focus), profile) };
-  return parse(savedRecord, record, "focus skills to save");
+  return parse(savedRecord, record, "focus skills to save") as FocusRecord;
 }
 
 /** The words someone wrote, given by their position in the assessment. */

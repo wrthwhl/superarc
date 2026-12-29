@@ -4,21 +4,16 @@ import {
   useId,
   useRef,
   useState,
-  type CSSProperties,
   type KeyboardEvent,
   type MouseEvent,
   type PointerEvent,
 } from "react";
 import type { Scale } from "../../core/index.ts";
-import { places, strokes } from "./curve.ts";
+import { places } from "./curve.ts";
+import { CurveLine } from "./CurveLine.tsx";
 import { MarkIcon, PlantedTarget } from "./icons.tsx";
 import { hasLook, shown } from "./looks.ts";
 import { curve, nearest, Swell, type Curve } from "./swell.ts";
-
-const lines = {
-  narrow: strokes(places.narrow[1], places.narrow[2], { width: 272, height: 224 }),
-  wide: strokes(places.wide[1], places.wide[2], { width: 560, height: 240 }),
-};
 
 interface Props {
   /** Lowest first. */
@@ -177,21 +172,7 @@ export function MarkControl({ marks, value, onChange, label, target, autoFocus }
         onPointerCancel={touchEnd}
         onClick={click}
       >
-        {(["narrow", "wide"] as const).map((layout) => (
-          <svg
-            key={layout}
-            className={`curve-line curve-line-${layout}`}
-            viewBox="0 0 100 100"
-            preserveAspectRatio="none"
-            aria-hidden="true"
-          >
-            {lines[layout].map(({ d, shown }, i) => (
-              <path key={i} d={d} style={{ "--shown": shown.toFixed(3) } as CSSProperties} />
-            ))}
-            {/* Wide and invisible, for fingers */}
-            <path className="curve-reach" d={wholeLine} />
-          </svg>
-        ))}
+        <CurveLine answersToTouch />
         <svg className="curve-line" aria-hidden="true">
           <path className="swell" ref={swellPath} />
         </svg>
@@ -280,8 +261,6 @@ export function MarkControl({ marks, value, onChange, label, target, autoFocus }
     </div>
   );
 }
-
-const wholeLine = strokes(0, 0, { width: 100, height: 100 }).at(-1)!.d;
 
 const curves = new Map<string, Curve>();
 

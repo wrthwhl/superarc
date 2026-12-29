@@ -5,8 +5,8 @@ export { parseAssessment, type Assessment, type PickedBehaviour } from "./assess
 export { finish, markOf, noteOf, ownMark, pick, pickedOf, setMark, setNote } from "./marking.ts";
 export { type Focus } from "./focus.ts";
 export { compareAssessments, gapToTarget, type SkillDifference, type TargetGap } from "./compare.ts";
-export { assessmentRecord, focusRecord, parseRecords, withOnly, type AssessmentRecord, type SavedRecord, type Words } from "./record.ts";
-export { areBothOpen, isHidden, maxDaysApart, otherSide, reviewDay, sameReview } from "./hidden.ts";
+export { assessmentRecord, focusRecord, parseRecords, withOnly, type AssessmentRecord, type FocusRecord, type SavedRecord, type Words } from "./record.ts";
+export { areBothOpen, earlierPairs, isHidden, maxDaysApart, otherSide, pairOf, reviewDay, sameReview, type Pair } from "./hidden.ts";
 export { type RecordStore } from "./store.ts";
 export { importFile, readFile, writeFile, type ExportFile, type ImportResult } from "./file.ts";
 export { upgradeRecord } from "./upgrade.ts";

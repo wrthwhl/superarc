@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { areBothOpen, assessmentRecord, isHidden, otherSide, parseAssessment, reviewDay, sameReview, type AssessmentRecord, type SavedRecord } from "../src/core/index.ts";
+import { areBothOpen, assessmentRecord, earlierPairs, isHidden, otherSide, pairOf, parseAssessment, reviewDay, sameReview, type AssessmentRecord, type SavedRecord } from "../src/core/index.ts";
 import { assessmentJson, sampleRecords, softwareEngineer } from "./helpers.ts";
 
 const both = { "code-review": "mark-2", testing: "mark-3" };
@@ -67,4 +67,55 @@ test("an answer to a file that waited here for long still belongs to its review"
   assert.equal(reviewDay(assessment, "2026-04-05"), "2026-04-05");
   assert.equal(reviewDay(assessment, "2026-12-29"), "2026-04-30");
   assert.equal(sameReview(assessment, record("lead", both, { date: "2026-04-30" }).assessment), true);
+});
+
+test("the other side is the one nearest in time", () => {
+  const own = record("self", both);
+  const before = record("lead", both, { date: "2026-03-05" });
+  const near = record("lead", both, { date: "2026-04-02" });
+  assert.equal(otherSide(own, [own, before, near]), near);
+  assert.equal(otherSide(own, [near, own, before]), near);
+});
+
+test("marks from different versions of the scale are not two sides of one review", () => {
+  const [self, lead] = [record("self", both), record("lead", both)];
+  lead.assessment.scale = { ...lead.assessment.scale, version: 2 };
+  assert.equal(pairOf(self, [self, lead]), undefined);
+});
+
+test("both sides of a review are found from either of them, but only once both are open", () => {
+  const [self, lead] = [record("self", both), record("lead", both)];
+  assert.deepEqual(pairOf(self, [self, lead]), { self, lead });
+  assert.deepEqual(pairOf(lead, [self, lead]), { self, lead });
+  assert.equal(pairOf(self, [self]), undefined);
+  assert.equal(pairOf(self, [self, draft(lead)]), undefined);
+  assert.equal(pairOf(theirs, [theirs]), undefined);
+});
+
+test("earlier reviews are the person's own, open, and on the same version of the scale", () => {
+  const review = (date: string, changes = {}) => ({
+    self: record("self", both, { date, ...changes }),
+    lead: record("lead", both, { date, ...changes }),
+  });
+  const now = review("2026-12-28");
+  const september = review("2026-09-28");
+  const june = review("2026-06-28", { levelId: "junior" }); // a promotion does not end the history
+  const otherScale = review("2026-08-01");
+  for (const { assessment } of [otherScale.self, otherScale.lead]) assessment.scale = { ...assessment.scale, version: 2 };
+  const left = [
+    review("2026-09-20", { person: "kim" }),
+    otherScale,
+    review("2027-03-28"),
+  ].flatMap((r) => [r.self, r.lead]);
+  const unanswered = received(record("lead", both, { date: "2026-01-15" }));
+  const saved = [june, now, september].flatMap((r) => [r.lead, r.self]);
+  assert.deepEqual(earlierPairs(now, [...left, unanswered, ...saved]), [september, june]);
+  assert.deepEqual(earlierPairs(june, saved), []);
+});
+
+test("an earlier review never borrows an assessment of the present one", () => {
+  const self = record("self", both, { date: "2026-12-28" });
+  const lead = record("lead", both, { date: "2026-12-28" });
+  const other = record("self", both, { date: "2026-12-10" }); // by the same person, and without an answer of its own
+  assert.deepEqual(earlierPairs({ self, lead }, [self, lead, other]), []);
 });

@@ -265,6 +265,76 @@ for (const width of [320, 390, 700, 1280]) {
   });
 }
 
+for (const width of [320, 390, 700, 1280]) {
+  test(`at ${width} px nothing covers anything on the comparison, whatever the two chose now and last time`, async ({ page }) => {
+    test.slow();
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    const problems = await page.evaluate(async () => {
+      const element = document.querySelector('section[aria-label="Two views"]')!;
+      const select = (label: string) => [...document.querySelectorAll("label")].find((l) => l.firstChild!.textContent + (l.childNodes[2]?.textContent ?? "") === label || l.textContent!.startsWith(label))!.querySelector("select")!;
+      const [self, lead, selfBefore, leadBefore, target] = ["Robin now", "Alex now", "Robin in September", "Alex in September", "Target"].map(select);
+      const set = (list: HTMLSelectElement, value: string) => {
+        if (list.value === value) return;
+        list.value = value;
+        list.dispatchEvent(new Event("change", { bubbles: true }));
+      };
+      const ids = ["mark-1", "mark-2", "mark-3", "mark-4"];
+      const found = new Set<string>();
+      let checked = 0;
+      const look = (state: string) => {
+        checked++;
+        const outer = element.getBoundingClientRect();
+        const boxes = (selector: string) =>
+          [...element.querySelectorAll(selector)].flatMap((e) => {
+            // Last time's tags step aside while an explanation is open.
+            if (!e.checkVisibility({ opacityProperty: true })) return [];
+            const what = `${e.className} ${e.textContent}`;
+            // A badge is a circle or a diamond, so the corners of its box are empty.
+            if (e.matches(".standing")) {
+              const { x, y, width, height } = e.getBoundingClientRect();
+              return [{ e, what, box: new DOMRect(x + 3, y + 3, width - 6, height - 6) }];
+            }
+            // A text without a border ends at its letters.
+            if (!e.matches(".tip, .target-name, .mark-word > *")) return [{ e, what, box: e.getBoundingClientRect() }];
+            const range = document.createRange();
+            range.selectNodeContents(e);
+            return [...range.getClientRects()].map((box) => ({ e, what, box }));
+          });
+        const fixed = boxes(".mark-name, .mark-word > *, .mark-choice:not([data-taken]) .mark-point, .standing, .before-tag");
+        const open = boxes("[data-near] > :is(.tip, .target-name)");
+        const all = [...fixed, ...open];
+        for (const a of all) {
+          if (a.box.left < outer.left || a.box.right > outer.right || a.box.bottom > outer.bottom) found.add(`${a.what} leaves the stage: ${state}`);
+          for (const b of all) {
+            if (a.e === b.e || a.what >= b.what) continue;
+            const [x, y] = [Math.min(a.box.right, b.box.right) - Math.max(a.box.left, b.box.left), Math.min(a.box.bottom, b.box.bottom) - Math.max(a.box.top, b.box.top)];
+            if (x > 0.5 && y > 0.5) found.add(`${a.what} covers ${b.what}: ${state}`);
+          }
+        }
+      };
+      for (const near of [undefined, ...ids]) {
+        set(target!, near ?? "mark-3");
+        if (near) element.querySelector<HTMLElement>(`[data-at="${near}"] .mark-label`)!.focus();
+        await new Promise(requestAnimationFrame);
+        for (const a of ids)
+          for (const b of ids)
+            for (const c of ids)
+              for (const d of ids) {
+                set(self!, a), set(lead!, b), set(selfBefore!, c), set(leadBefore!, d);
+                await Promise.resolve(); // React has drawn it by then
+                const tags = Number(a !== c) + Number(b !== d);
+                if (element.querySelectorAll(".before-tag").length !== tags) throw new Error("The page has not changed yet.");
+                look(`now ${a} ${b}, before ${c} ${d}, open ${near ?? "nothing"}`);
+              }
+      }
+      return { checked, found: [...found] };
+    });
+    expect(problems.checked).toBe(5 * 256);
+    expect(problems.found.length, problems.found.slice(0, 12).join("\n")).toBe(0);
+  });
+}
+
 test("what is on both pages travels between them, except with reduced motion", async ({ page }) => {
   test.skip(!(await page.evaluate(() => "startViewTransition" in document)), "This browser changes pages without movement.");
   /** The parts that move during the next page change */

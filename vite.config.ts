@@ -1,5 +1,6 @@
 import react from "@vitejs/plugin-react";
 import { createServer, defineConfig, type Plugin } from "vite";
+import { catalogue } from "./vite.catalogue.ts";
 
 /** Writes the app into index.html, and into no other page, so that it is visible before the script has loaded. */
 const prerender: Plugin = {
@@ -11,7 +12,7 @@ const prerender: Plugin = {
       configFile: false,
       appType: "custom",
       server: { middlewareMode: true, ws: false },
-      plugins: [react()],
+      plugins: [catalogue, react()],
     });
     try {
       const { html } = await server.ssrLoadModule("/src/app/prerender.tsx");
@@ -59,5 +60,7 @@ const inline: Plugin = {
 export default defineConfig({
   // Relative links, so the same build works at any address, including a folder such as /superarc/ on GitHub Pages.
   base: "./",
-  plugins: [react(), prerender, inline],
+  plugins: [catalogue, react(), prerender, inline],
+  // Describing data with Zod does nothing by itself, so a description that the app does not use can go.
+  build: { rolldownOptions: { treeshake: { manualPureFunctions: ["z", "rule", "filledIn"] } } },
 });

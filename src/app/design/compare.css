@@ -1,0 +1,424 @@
+/* The comparison: two people on one curve, a card for each, and one skill over time. */
+@property --aside { syntax: "<length>"; inherits: false; initial-value: 0px; }
+@layer components {
+  .compare-curve .curve {
+    --above: 10.75rem;
+  }
+  .compare-curve .mark-word {
+    inline-size: 100%;
+  }
+  .compare-curve .mark-word-name {
+    font-size: 2.7rem;
+    white-space: nowrap;
+  }
+  .compare-curve .mark-word-hint {
+    font-size: var(--text-body);
+  }
+
+  /* Someone's badge takes the place of the symbol. The names that nobody chose step back. */
+  .compare-curve .mark-point {
+    cursor: auto;
+    transition:
+      opacity var(--medium),
+      background-color var(--slow) var(--ease);
+  }
+  .compare-curve [data-taken] .mark-point {
+    opacity: 0;
+  }
+  .compare-curve .mark-label {
+    border: 0;
+    background: none;
+    color: var(--stage-ink);
+    text-align: start;
+    cursor: help;
+  }
+  /* Two badges side by side need more room than one symbol. */
+  .compare-curve [data-taken="both"]:is([data-at="mark-2"], [data-at="mark-3"]) .mark-label {
+    margin-inline: 9px;
+  }
+  .compare-curve .mark-label:focus-visible {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: -4px;
+  }
+  .compare-curve .mark-choice:not([data-taken]) .mark-name {
+    font-weight: 450;
+    color: var(--stage-muted);
+  }
+  .compare-curve .mark-choice[data-near] .mark-name {
+    text-decoration: underline 1.5px;
+    text-underline-offset: 4px;
+  }
+
+  .standing {
+    --size: 26px;
+    /* When both chose the same mark, they stand side by side on it. */
+    --aside: 0px;
+    position: absolute;
+    left: calc(var(--x) + var(--aside));
+    top: var(--y);
+    margin: calc(var(--size) / -2);
+    pointer-events: none;
+    transition:
+      --u var(--slow) var(--ease),
+      --aside var(--slow) var(--ease);
+  }
+  .standing[data-together] {
+    --aside: 15px;
+  }
+  .standing[data-together][data-by="self"] {
+    --aside: -15px;
+  }
+  .standing .person {
+    display: grid;
+    inline-size: var(--size);
+    block-size: var(--size);
+    font-size: 0.8125rem;
+  }
+  /* Both views have just opened: the two walk along the line to where they stand. */
+  [data-opening] .standing {
+    animation: walk calc(1.8 * var(--slow)) var(--fast) var(--ease) backwards;
+  }
+  [data-opening] .standing[data-by="lead"] {
+    animation-delay: calc(1.6 * var(--fast));
+  }
+  @keyframes walk {
+    from {
+      --u: var(--start);
+    }
+  }
+  .standing[data-from] { --start: 0; }
+  .standing[data-from="mark-2"] { --start: 0.28; }
+  .standing[data-from="mark-3"] { --start: 0.72; }
+  .standing[data-from="mark-4"] { --start: 1; }
+
+  /* The way between the two, drawn once they stand */
+  .curve-line.between path {
+    stroke-width: 7;
+  }
+  .between {
+    clip-path: inset(-30px calc(100% * (1 - var(--to)) - 12px) -30px -30px);
+    animation: draw var(--medium) calc(0.6 * var(--slow)) var(--ease) backwards;
+  }
+  [data-opening] .between {
+    animation-delay: calc(1.7 * var(--slow));
+  }
+  @keyframes draw {
+    from {
+      clip-path: inset(-30px calc(100% * (1 - var(--from))) -30px -30px);
+    }
+  }
+
+  /* Last time, only here: the person's shape and the month, beside the mark it was */
+  .before-tag {
+    --dx: 0px;
+    --dy: -40px;
+    --step: -28px;
+    position: absolute;
+    left: clamp(31px, var(--x) + var(--dx), 100% - 31px);
+    top: calc(var(--y) + var(--dy) + var(--row) * var(--step));
+    min-inline-size: 60px;
+    block-size: 24px;
+    padding-inline: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    translate: -50% -50%;
+    border: 1.5px solid var(--by);
+    border-radius: var(--radius-full);
+    background: var(--stage-bg);
+    font: 400 var(--text-label) / 1 var(--font-label);
+    white-space: nowrap;
+  }
+  .before-tag::before {
+    content: "";
+    inline-size: 12px;
+    block-size: 12px;
+    border: 2px solid var(--by);
+    border-radius: 50%;
+  }
+  .before-tag[data-by="self"] {
+    --by: color-mix(in srgb, var(--self) 55%, var(--stage-ink, var(--ink)));
+  }
+  .before-tag[data-by="lead"] {
+    --by: color-mix(in srgb, var(--lead) 55%, var(--stage-ink, var(--ink)));
+  }
+  .before-tag[data-by="lead"]::before {
+    inline-size: 10px;
+    block-size: 10px;
+    border-radius: 1.5px;
+    rotate: 45deg;
+  }
+  [data-at="mark-2"] .before-tag { --dx: -30px; --dy: -44px; }
+  [data-at="mark-3"] .before-tag { --dx: 54px; --dy: 20px; --step: 28px; }
+  [data-at="mark-4"] .before-tag { --dy: 42px; --step: 28px; }
+
+  /* An open explanation comes first. The tags come back once it closes. */
+  .before-tag {
+    transition: opacity var(--fast);
+  }
+  .curve:is([data-near], :has(> * > .target-name[data-open])) .before-tag {
+    opacity: 0;
+  }
+  @container (width >= 37.5rem) {
+    .compare-curve .curve {
+      --above: 7rem;
+    }
+    .compare-curve .mark-word {
+      inline-size: 44%;
+    }
+    .compare-curve .mark-word-name {
+      font-size: min(10cqi, 4.6rem);
+    }
+    [data-at="mark-2"] .before-tag { --dx: -52px; --dy: -16px; }
+    .standing[data-from="mark-2"] { --start: calc(1 / 3); }
+    .standing[data-from="mark-3"] { --start: calc(2 / 3); }
+  }
+
+  .relation {
+    padding: 4px 10px;
+    border: 1px solid var(--ink);
+    border-radius: var(--radius-full);
+    background: var(--ink);
+    color: var(--bg);
+    font: 400 var(--text-label) / 1.4 var(--font-label);
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    white-space: nowrap;
+  }
+  .relation[data-same] {
+    border-color: var(--border-strong);
+    background: var(--surface);
+    color: var(--ink-secondary);
+  }
+
+  /* One person's view. Neutral, with the colour of the mark only in its badge */
+  .voices {
+    min-inline-size: 0;
+    display: grid;
+    grid-auto-rows: 1fr;
+    gap: 14px;
+  }
+  .voice {
+    padding: 16px 20px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-l);
+    background: var(--surface);
+    box-shadow: var(--shadow);
+    overflow-wrap: anywhere;
+  }
+  .voice header {
+    padding-block-end: 9px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    border-block-end: 1px solid var(--border-strong);
+  }
+  .voice .label {
+    color: var(--ink);
+  }
+  .voice h2 {
+    margin: 2px 0 0;
+    font: 500 clamp(2rem, 3.1vw, 2.6rem) / 1 var(--font-display);
+    letter-spacing: -0.03em;
+  }
+  .voice[data-chose="mark-1"] h2 { font-weight: 300; }
+  .voice[data-chose="mark-2"] h2,
+  .voice[data-chose="mark-4"] h2 { font-style: italic; }
+  .voice[data-chose="mark-3"] h2 { font-weight: 620; }
+  .voice p {
+    margin: 0;
+  }
+  .voice q {
+    font: 400 1.08rem / 1.4 var(--font-display);
+  }
+  .voice-before {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+  }
+  .voice-none {
+    font-size: 0.95rem;
+    color: var(--ink-muted);
+  }
+  .picked {
+    padding: 10px 12px;
+    display: grid;
+    gap: 3px;
+    border-inline-start: 3px solid var(--ink);
+    border-radius: var(--radius-s);
+    background: color-mix(in srgb, var(--ink) 7%, var(--surface));
+    font-size: 0.95rem;
+    line-height: 1.35;
+  }
+  .picked .label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 2px 6px;
+    letter-spacing: 0.05em;
+  }
+  .picked .label small {
+    font-size: inherit;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+  .picked q {
+    font-size: 0.98rem;
+  }
+  .picked[data-differs] {
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: 10px;
+  }
+  .picked[data-differs] > * {
+    grid-column: 2;
+  }
+  .picked[data-differs] > .label {
+    grid-column: 1 / -1;
+  }
+  .picked > .mark-badge {
+    grid-column: 1;
+    grid-row: span 2;
+    inline-size: 28px;
+    block-size: 28px;
+  }
+  .picked strong {
+    font: 600 1.12rem / 1.2 var(--font-display);
+  }
+
+  /* One skill over time, folded under the curve */
+  .over-time {
+    border-block-start: 1px solid var(--stage-border);
+  }
+  .over-time summary {
+    inline-size: max-content;
+    max-inline-size: 100%;
+    min-block-size: 48px;
+    padding-inline-end: 12px;
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    list-style: none;
+    font-size: 0.88rem;
+    color: var(--stage-muted);
+    cursor: pointer;
+  }
+  .over-time summary::-webkit-details-marker {
+    display: none;
+  }
+  .over-time summary::before {
+    content: "";
+    flex: none;
+    inline-size: 7px;
+    block-size: 7px;
+    margin: -2px 2px 0 3px;
+    border: solid;
+    border-width: 0 1.7px 1.7px 0;
+    rotate: -45deg;
+    transition: rotate var(--fast);
+  }
+  .over-time[open] summary::before {
+    rotate: 45deg;
+  }
+  .over-time summary:hover .label {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .track {
+    display: block;
+    inline-size: 100%;
+    max-inline-size: 560px;
+    color: var(--stage-muted);
+  }
+  .track-level {
+    stroke: currentColor;
+    stroke-width: 1.4;
+    stroke-linecap: round;
+    opacity: 0.45;
+  }
+  .track-way {
+    fill: none;
+    stroke-width: 2.4;
+    stroke-linejoin: round;
+  }
+  .track .target-icon {
+    color: var(--stage-target);
+  }
+  .track text {
+    font: 400 11px var(--font-label);
+    text-anchor: middle;
+    fill: currentColor;
+  }
+  @media (width < 43rem) {
+    .track text {
+      font-size: 14px;
+    }
+  }
+  .then {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .then > li {
+    padding-block: 14px 4px;
+  }
+  .then > li > p {
+    margin: 0 0 8px;
+  }
+  .then-both {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    gap: 16px 24px;
+  }
+  .then-one {
+    min-inline-size: 0;
+    display: grid;
+    gap: 7px;
+    align-content: start;
+    font-size: 0.95rem;
+    line-height: 1.4;
+    overflow-wrap: anywhere;
+  }
+  .then-one p {
+    margin: 0;
+    display: flex;
+    gap: 8px;
+  }
+  .then-one p > svg {
+    flex: none;
+    margin-block-start: 3px;
+  }
+  .then-one > p:first-child {
+    align-items: center;
+  }
+  .then-one > p:first-child > svg {
+    margin: 0;
+  }
+  .then-one q {
+    display: block;
+    font: 400 1.02rem / 1.4 var(--font-display);
+  }
+  .then .agreed-step {
+    margin: 10px 0 0;
+    font-size: 0.95rem;
+    color: var(--stage-muted);
+  }
+
+  @media (width < 64rem) {
+    .voices {
+      grid-auto-rows: auto;
+    }
+  }
+  @media (width < 43rem) {
+    .voice {
+      padding-inline: 14px;
+      border-radius: var(--radius-m);
+    }
+  }
+}

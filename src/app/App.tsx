@@ -1,13 +1,16 @@
-import { useLayoutEffect, useRef } from "react";
-import { isHidden, reviewDay, type AssessmentRecord, type Profile, type SavedRecord } from "../core/index.ts";
+import { startTransition, useLayoutEffect, useRef } from "react";
+import { isHidden, pairOf, reviewDay, type AssessmentRecord, type FocusRecord, type Pair, type Profile, type SavedRecord } from "../core/index.ts";
 import "./design/design.css";
-import { MarkIcon, MoonIcon, SuperarcIcon, TargetIcon } from "./design/icons.tsx";
+import { LockIcon, MarkIcon, MoonIcon, SuperarcIcon, TargetIcon } from "./design/icons.tsx";
 import { hasLook } from "./design/looks.ts";
-import { monthOf, namesOf, otherOf, profileFor, skillsOf, today, waitsFor } from "./review.ts";
-import type { Invite, Route } from "./routes.ts";
+import { focusOf, monthOf, namesOf, otherOf, profileFor, skillsOf, today, waitsFor } from "./review.ts";
+import type { Go, Invite, Route } from "./routes.ts";
+import { Compare } from "./screens/Compare.tsx";
 import { Finished } from "./screens/Finished.tsx";
+import { Focus } from "./screens/Focus.tsx";
 import { Home } from "./screens/Home.tsx";
 import { Mark } from "./screens/Mark.tsx";
+import { Saved } from "./screens/Saved.tsx";
 import "./screens/screens.css";
 import { Start } from "./screens/Start.tsx";
 import { useProfiles } from "./useProfiles.ts";
@@ -30,7 +33,7 @@ export function App() {
 
   // A new page starts at its top, and a screen reader starts with its heading. Not on the first page, nor for a skill button.
   // It happens together with the page change, so that the focus never moves away from where someone has put it since.
-  const place = page.name === "mark" ? `${page.record.id} ${route.page === "mark" && route.skillId}` : page.name;
+  const place = page.name === "mark" || page.name === "compare" ? `${page.name} ${"skillId" in route && route.skillId}` : page.name;
   const before = useRef<string>(undefined);
   useLayoutEffect(() => {
     if (page.name === "reading") return;
@@ -41,12 +44,19 @@ export function App() {
     document.querySelector<HTMLElement>("main h1")?.focus({ preventScroll: true });
   }, [place, page.name]);
 
-  const context = page.name === "start" || page.name === "mark" || page.name === "finished" ? page : undefined;
+  const about = "about" in page ? page.about : page.name === "saved" ? page.record.focus : undefined;
+  const profile = about && profileFor(profiles, about);
+  const pair = "pair" in page ? page.pair : undefined;
   return (
     <div className="app">
       <Masthead
-        context={context && `${namesOf(context.about)[context.by]} · ${monthOf(context.date)}`}
-        targets={context && profileFor(profiles, context.about) && <Targets profile={profileFor(profiles, context.about)!} levelId={context.about.levelId} />}
+        context={titleOf(page)}
+        targets={profile && <Targets profile={profile} levelId={about.levelId} />}
+        views={
+          (page.name === "mark" || page.name === "finished" || pair) && (
+            <Views now={page.name} pair={pair} focus={pair && focusOf(pair, records.all!)} canChoose={!!profile} go={go} />
+          )
+        }
       />
       <main>
         {records.problems.length > 0 && (
@@ -62,6 +72,9 @@ export function App() {
         {page.name === "finished" && (
           <Finished {...{ records, go }} record={page.record} profile={profileFor(profiles, page.record.assessment)} />
         )}
+        {page.name === "compare" && <Compare key={page.id} {...{ records, go }} {...page} />}
+        {page.name === "focus" && <Focus key={page.id} {...{ records, go }} {...page} />}
+        {page.name === "saved" && <Saved key={page.record.id} {...page} go={go} canChange={!!page.profile} />}
       </main>
       <footer className="colophon">
         <a href={`${repository}/blob/main/ATTRIBUTION.md`}>Sources and licences</a>
@@ -77,7 +90,21 @@ type Page =
   | { name: "home" | "reading" }
   | { name: "start"; about: About; by: Side; date: string; own: AssessmentRecord | undefined }
   | { name: "mark"; about: About; by: Side; date: string; record: AssessmentRecord; skillId: string; profile: Profile }
-  | { name: "finished"; about: About; by: Side; date: string; record: AssessmentRecord };
+  | { name: "finished"; about: About; by: Side; date: string; record: AssessmentRecord }
+  | { name: "compare"; about: About; id: string; pair: Pair; skillId: string | undefined; profile: Profile | undefined; opening: boolean }
+  | { name: "focus"; about: About; id: string; pair: Pair; profile: Profile }
+  | { name: "saved"; record: FocusRecord; pair: Pair | undefined; profile: Profile | undefined };
+
+/** Whose page it is, and when. The pages for after both have finished belong to both. */
+function titleOf(page: Page): string | undefined {
+  if (page.name === "start" || page.name === "mark" || page.name === "finished") {
+    return `${namesOf(page.about)[page.by]} · ${monthOf(page.date)}`;
+  }
+  if (page.name === "saved" && !page.pair) return `${page.record.focus.person} · ${monthOf(page.record.focus.date)}`;
+  if (!("pair" in page) || !page.pair) return undefined;
+  const { self, lead } = page.pair;
+  return `${self.assessment.person} & ${namesOf(lead.assessment).lead} · ${monthOf(self.assessment.date)}`;
+}
 
 /** The page that an address may show. This decides who sees what, so no page has to ask again. */
 function pageOf(route: Route, saved: SavedRecord[] | undefined, profiles: Profile[]): Page {
@@ -101,13 +128,27 @@ function pageOf(route: Route, saved: SavedRecord[] | undefined, profiles: Profil
   }
 
   const record = saved.find((r) => r.id === route.id);
-  if (record?.type !== "assessment") return { name: "home" };
+  if (!record) return { name: "home" };
+  if (record.type === "focus") {
+    const self = saved.find((r): r is AssessmentRecord => r.type === "assessment" && r.id === record.focus.assessments?.self);
+    const pair = self && pairOf(self, saved);
+    return { name: "saved", record, pair: pair?.lead.id === record.focus.assessments?.lead ? pair : undefined, profile: profileFor(profiles, record.focus) };
+  }
   const { assessment } = record;
   const { by, date } = assessment;
   const profile = profileFor(profiles, assessment);
   // The other person's assessment, closed: it leads to one's own marks.
   if (isHidden(record, saved)) {
     return profile ? { name: "start", about: assessment, by: otherOf[by], date: reviewDay(assessment, today()), own: undefined } : { name: "home" };
+  }
+  const pair = pairOf(record, saved);
+  if (pair) {
+    const focus = focusOf(pair, saved);
+    // What came in a file stays as the two agreed on it.
+    if (route.page === "focus" && focus?.received) return pageOf({ page: "start", id: focus.id }, saved, profiles);
+    if (route.page === "focus" && profile) return { name: "focus", about: assessment, id: record.id, pair, profile };
+    const skillId = route.page === "compare" ? route.skillId : undefined;
+    return { name: "compare", about: assessment, id: record.id, pair, skillId, profile, opening: route.page === "finished" && !!route.now };
   }
   if (!record.draft) {
     // Both use this browser, and the other person is still marking: the Back button must not lead them here.
@@ -122,7 +163,7 @@ function pageOf(route: Route, saved: SavedRecord[] | undefined, profiles: Profil
   return { name: "start", about: assessment, by, date, own: record };
 }
 
-function Masthead({ context, targets }: { context: string | undefined; targets: React.ReactNode }) {
+function Masthead({ context, views, targets }: { context: string | undefined; views: React.ReactNode; targets: React.ReactNode }) {
   return (
     <header className="masthead">
       <a className="brand" href="#" aria-label="Superarc, all reviews">
@@ -134,6 +175,7 @@ function Masthead({ context, targets }: { context: string | undefined; targets: 
           {context && <span className="brand-context">{context}</span>}
         </span>
       </a>
+      {views}
       <div className="masthead-buttons">
         {targets}
         <button type="button" className="button button-round" aria-label="Switch between light and dark" onClick={switchTheme}>
@@ -141,6 +183,36 @@ function Masthead({ context, targets }: { context: string | undefined; targets: 
         </button>
       </div>
     </header>
+  );
+}
+
+/** The three parts of a review. Comparing opens once both have finished, and then marking is over. */
+function Views({ now, pair, focus, canChoose, go }: { now: Page["name"]; pair: Pair | undefined; focus: FocusRecord | undefined; canChoose: boolean; go: Go }) {
+  const id = pair?.self.id;
+  const views = [
+    { name: "Mark", isNow: !pair },
+    { name: "Compare", isNow: now === "compare", to: id && ({ page: "compare", id } as const) },
+    {
+      name: "Focus",
+      isNow: now === "focus" || now === "saved",
+      to: focus ? ({ page: "start", id: focus.id } as const) : canChoose && id && ({ page: "focus", id } as const),
+    },
+  ];
+  return (
+    <nav className="views" aria-label="Parts of this review">
+      {views.map(({ name, isNow, to }) => (
+        <button
+          key={name}
+          type="button"
+          aria-current={isNow ? "page" : undefined}
+          disabled={!isNow && !to}
+          onClick={() => !isNow && to && startTransition(() => go(to))}
+        >
+          {name === "Compare" && !pair && <LockIcon size={15} />}
+          {name}
+        </button>
+      ))}
+    </nav>
   );
 }
 

@@ -76,12 +76,17 @@ export function Mark(props: { record: AssessmentRecord; skillId: string; profile
       <SkillButtons
         value={skill.id}
         onChange={(id) => show(id, "still")}
-        skills={skills.map((s) => ({
-          id: s.id,
-          name: s.shortName ?? s.name,
-          mark: profile.scale.marks.find((m) => m.id === markOf(assessment, s.id)),
-          differs: assessment.behaviours.some((b) => b.skillId === s.id && ownMark(assessment, b)),
-        }))}
+        skills={skills.map((s) => {
+          const marks = profile.scale.marks.filter((m) => m.id === markOf(assessment, s.id));
+          return {
+            id: s.id,
+            name: s.shortName ?? s.name,
+            marks,
+            weight: marks.length > 0,
+            says: marks[0]?.name ?? "not marked yet",
+            differs: assessment.behaviours.some((b) => b.skillId === s.id && ownMark(assessment, b)),
+          };
+        })}
       />
       <div className="sheets sheets-tall">
         <Paper name="stage">
@@ -194,7 +199,7 @@ export function Mark(props: { record: AssessmentRecord; skillId: string; profile
         <h2 id="open-both">Open both views?</h2>
         <p>
           After this, your marks and {names[by === "self" ? "lead" : "self"]}’s stay as they are. They are where the conversation
-          starts.
+          starts. What you both wrote opens too.
         </p>
         <form method="dialog">
           <button className="button">Keep marking</button>

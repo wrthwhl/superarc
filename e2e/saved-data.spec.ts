@@ -98,9 +98,9 @@ test("a received assessment stays closed until the other side has marked the sam
   const complete = assess("lead", { "code-review": "mark-2", "small-changes": "mark-3" });
   await importText(page, writeFile("backup", [assessmentRecord(crypto.randomUUID(), complete, softwareEngineer)], new Date()));
   await reviews(page).filter({ hasText: "Both finished" }).last().getByRole("link").click();
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Open");
-  await expect(page.getByText("Paired with Kim")).toBeVisible();
   await expect(page.getByText("Praised by two authors")).toBeVisible();
+  await page.locator(".skill-button").filter({ hasText: "Testing" }).click();
+  await expect(page.getByText("Paired with Kim")).toBeVisible();
 });
 
 test("what an earlier version of the app saved is still there", async ({ page }) => {

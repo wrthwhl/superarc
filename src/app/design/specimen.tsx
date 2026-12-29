@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { profiles } from "../catalogue.ts";
 import { useProfiles } from "../useProfiles.ts";
 import { BehaviourList, type Picked } from "./BehaviourList.tsx";
+import { CompareCurve, type BothMarks } from "./CompareCurve.tsx";
 import { MarkBadge, PersonBadge, Stage } from "./components.tsx";
 import "./design.css";
 import { MarkIcon, TargetIcon } from "./icons.tsx";
@@ -60,6 +61,13 @@ function Specimen() {
           </label>
         </div>
         <SkillStage target={target} />
+      </section>
+
+      <section aria-labelledby="comparison">
+        <h2 id="comparison" className="title">
+          Two views
+        </h2>
+        <TwoViews target={target} />
       </section>
 
       <section aria-labelledby="colours">
@@ -175,6 +183,53 @@ function TwoPages() {
         </Words>
       </Stage>
     </Paper>
+  );
+}
+
+const both = ["self", "lead"] as const;
+
+/** Every combination of marks to try out, with last time's */
+function TwoViews({ target }: { target: string }) {
+  const [now, setNow] = useState<BothMarks>({ self: "mark-4", lead: "mark-2" });
+  const [before, setBefore] = useState<BothMarks>({ self: "mark-3", lead: "mark-3" });
+  const names = { self: "Robin", lead: "Alex" };
+  return (
+    <>
+      <div className="row">
+        {[
+          { when: "now", value: now, set: setNow },
+          { when: "in September", value: before, set: setBefore },
+        ].flatMap(({ when, value, set }) =>
+          both.map((side) => (
+            <label key={when + side} className="row">
+              {names[side]} {when}
+              <select
+                className="theme"
+                value={value[side] ?? ""}
+                onChange={(e) => set({ ...value, [side]: e.target.value || undefined })}
+              >
+                <option value="">No mark</option>
+                {marks.map(({ id, name }) => (
+                  <option key={id} value={id}>
+                    {name}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )),
+        )}
+      </div>
+      <Stage mark={now.self === now.lead ? now.self : undefined} label="Two views">
+        <CompareCurve
+          marks={marks}
+          chosen={now}
+          names={names}
+          target={{ markId: target || "mark-3", levelName: "Medior" }}
+          before={{ chosen: before, label: "Sep" }}
+          opening={false}
+        />
+      </Stage>
+    </>
   );
 }
 

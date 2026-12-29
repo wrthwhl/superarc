@@ -16,7 +16,11 @@ export type Route =
   | { page: "start"; id: string }
   /** `now` is set right after finishing, and not when the page is opened again by its address or the Back button. */
   | { page: "finished"; id: string; now?: true }
-  | { page: "mark"; id: string; skillId: string };
+  | { page: "mark"; id: string; skillId: string }
+  /** Both views. `id` is either of the two assessments. Without a skill, it opens the first one. */
+  | { page: "compare"; id: string; skillId?: string }
+  /** Choosing the focus skills. The saved ones open by their own id, with "start". */
+  | { page: "focus"; id: string };
 
 export function addressOf(route: Route): string {
   switch (route.page) {
@@ -32,6 +36,10 @@ export function addressOf(route: Route): string {
       return `#${route.id}/finished`;
     case "mark":
       return `#${route.id}/mark/${route.skillId}`;
+    case "compare":
+      return `#${route.id}/compare${route.skillId ? `/${route.skillId}` : ""}`;
+    case "focus":
+      return `#${route.id}/focus`;
   }
 }
 
@@ -43,10 +51,14 @@ export function routeOf(address: string): Route {
   const [id, page, skillId] = hash.split("/");
   if (!id || !/^[0-9a-f-]{36}$/.test(id)) return { page: "home" };
   if (page === "mark" && skillId) return { page: "mark", id, skillId };
-  return page === "finished" ? { page, id } : { page: "start", id };
+  if (page === "compare") return { page, id, ...(skillId && { skillId }) };
+  return page === "finished" || page === "focus" ? { page, id } : { page: "start", id };
 }
 
 export interface Go {
-  /** `replace` leaves the present page out of the history. `still` changes the page without a transition. */
-  (route: Route, how?: { replace?: boolean; still?: boolean }): void;
+  /**
+   * `replace` leaves the present page out of the history. `still` changes the page without a transition. `back` is for
+   * the page that led here: it goes back there, so that the history does not hold it twice.
+   */
+  (route: Route, how?: { replace?: boolean; still?: boolean; back?: boolean }): void;
 }

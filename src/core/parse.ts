@@ -1,9 +1,10 @@
 // The small edition of Zod: the same checks as functions, so that the build keeps only the ones in use.
 import * as z from "zod/mini";
+import { config } from "zod/mini";
 import en from "zod/v4/locales/en.js";
 
 // The small edition has no wording for problems of its own.
-z.config(en());
+config(en());
 
 /** Data from outside does not have the expected shape. `problems` has one line per problem. */
 export class InvalidDataError extends Error {

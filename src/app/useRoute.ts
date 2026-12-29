@@ -16,8 +16,11 @@ export function useRoute(): [Route, Go] {
     return () => removeEventListener("popstate", onChange);
   }, []);
 
-  const go = useCallback<Go>((next, { replace, still } = {}) => {
-    history[replace ? "replaceState" : "pushState"](null, "", addressOf(next));
+  const go = useCallback<Go>((next, { replace, still, back } = {}) => {
+    // Set on every page that another page of the app led to. An address that someone opened has none.
+    if (back && history.state) return history.back();
+    if (replace || back) history.replaceState(history.state, "", addressOf(next));
+    else history.pushState({ isFromApp: true }, "", addressOf(next));
     if (still) setRoute(next);
     else startTransition(() => setRoute(next));
   }, []);

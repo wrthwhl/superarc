@@ -116,7 +116,7 @@
   .skill-button:hover {
     border-color: var(--ink);
   }
-  .skill-button[data-marked] {
+  .skill-button[data-weight] {
     border: 1px solid var(--ink);
     background: var(--surface);
     color: var(--ink);
