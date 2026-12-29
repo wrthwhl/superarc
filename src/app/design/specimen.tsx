@@ -2,6 +2,7 @@
 import { startTransition, StrictMode, useState, ViewTransition } from "react";
 import { createRoot } from "react-dom/client";
 import { profiles } from "../catalogue.ts";
+import { useProfiles } from "../useProfiles.ts";
 import { FlagButton, MarkBadge, PersonBadge, Stage } from "./components.tsx";
 import "./design.css";
 import { MarkIcon, TargetIcon } from "./icons.tsx";
@@ -12,7 +13,6 @@ import "./specimen.css";
 
 const profile = profiles.find((p) => p.id === "software-engineer")!;
 const { marks } = profile.scale;
-const level = profile.levels.find((l) => l.id === "mid")!;
 const behaviour = profile.requirements[0]!.skill.behaviours[0]!.text;
 
 function Specimen() {
@@ -179,6 +179,7 @@ function SkillStage({ target }: { target: string }) {
   const [index, setIndex] = useState(0);
   const [chosen, setChosen] = useState<Record<string, string | undefined>>({});
   const { skill, targets } = profile.requirements[index]!;
+  const level = useProfiles().find((p) => p.id === profile.id)!.levels.find((l) => l.id === "mid")!;
   const mark = chosen[skill.id];
   const choose = (id: string | undefined) => setChosen({ ...chosen, [skill.id]: id });
 

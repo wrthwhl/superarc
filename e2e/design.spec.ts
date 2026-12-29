@@ -7,6 +7,9 @@ const { levels, scale } = parseProfile(JSON.parse(readFileSync(file, "utf8")));
 /** What the page calls the target of the level it shows. */
 const targetName = `${levels.find((l) => l.id === "mid")!.name} target`;
 
+// A reader whose language has no name of its own for a level sees the default one.
+test.use({ locale: "nl-NL" });
+
 const stage = (page: Page) => page.getByRole("region").filter({ has: page.getByRole("radiogroup") }).last();
 const mark = (page: Page, name: string) => page.getByRole("radio", { name: new RegExp(`^${name}`) });
 /** The flag at the marker of the target */
@@ -366,6 +369,19 @@ test("no frame takes longer than 50 ms while the line follows the pointer, on a 
 });
 
 for (const colorScheme of ["light", "dark"] as const) {
+  test(`every mark has a stage colour of its own, and pointing at a mark changes none, ${colorScheme}`, async ({ page }) => {
+    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const colour = () => stage(page).evaluate((e) => getComputedStyle(e).backgroundColor);
+    const seen = [await colour()];
+    await mark(page, "Deliberate").hover();
+    expect(await colour()).toBe(seen[0]);
+    for (const { name } of scale.marks) {
+      await mark(page, name).check();
+      seen.push(await colour());
+    }
+    expect(new Set(seen).size).toBe(5);
+  });
+
   test(`text and symbols have enough contrast on every stage, ${colorScheme}`, async ({ page }) => {
     await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
     const weak: string[] = [];

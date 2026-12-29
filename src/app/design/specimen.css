@@ -33,7 +33,7 @@
     align-items: center;
     gap: 10px 14px;
   }
-  .row + .row {
+  .specimen section > .row + .row {
     margin-block-start: 14px;
   }
   .spread {
