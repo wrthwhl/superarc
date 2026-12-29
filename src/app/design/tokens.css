@@ -13,6 +13,8 @@
     --surface: light-dark(#fcf9f3, #1b1916);
     --surface-hover: light-dark(#f7f2e8, #282520);
     --ink: light-dark(#181614, #f3ede2);
+    --surface-muted: light-dark(#e9e0d1, #24211d);
+    --ink-secondary: light-dark(#48423a, #cec5b8);
     --ink-muted: light-dark(#5f574d, #aca396);
     --border: light-dark(rgb(24 22 20 / 0.14), rgb(243 237 226 / 0.14));
     --border-strong: light-dark(rgb(24 22 20 / 0.28), rgb(243 237 226 / 0.3));
@@ -28,7 +30,7 @@
     --lead: light-dark(#84527b, #bc88b4);
     --on-lead: light-dark(#fcf9f3, #22121e);
 
-    /* A pressed flag on a behaviour, "Strength" or "Focus" */
+    /* A chosen flag on a behaviour, "Strength" or "Focus" */
     --flag: light-dark(#1e1b18, #efe8dc);
     --on-flag: light-dark(#fcf9f3, #151412);
 
@@ -43,9 +45,9 @@
     --target: light-dark(#6d4d0e, #e7c26b);
 
     /* Type */
-    --font-display: "Fraunces", Georgia, "Times New Roman", serif;
-    --font-text: "DM Sans", system-ui, sans-serif;
-    --font-label: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+    --font-display: "Fraunces", "Fraunces before", "Fraunces before on Android", Georgia, "Times New Roman", serif;
+    --font-text: "DM Sans", "DM Sans before", "DM Sans before on Android", system-ui, sans-serif;
+    --font-label: "IBM Plex Mono", "IBM Plex Mono before", ui-monospace, Menlo, monospace;
     --text-label: 0.8125rem;
     --text-small: 0.875rem;
     --text-body: 1rem;

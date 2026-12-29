@@ -43,7 +43,8 @@ const broken: [string, (records: any[]) => void, RegExp][] = [
   ["an unknown level", (r) => (r[0].assessment.levelId = "chief"), /level chief has no wording/],
   ["marks from another scale version", (r) => (r[0].assessment.scale.version = 2), /version 1, not four-stages version 2/],
   ["a skill without wording", (r) => (r[0].assessment.marks[0].skillId = "juggling"), /marks\.0\.skillId: skill juggling has no wording/],
-  ["a flag on an unknown behaviour", (r) => (r[0].assessment.flags[0].behaviourId = "guesses"), /flags\.0\.behaviourId: .*guesses/],
+  ["a flag on an unknown behaviour", (r) => (r[0].assessment.behaviours[0].behaviourId = "guesses"), /behaviours\.0\.behaviourId: .*guesses/],
+  ["a behaviour's mark the scale does not have", (r) => (r[0].assessment.behaviours[0].markId = "mark-9"), /behaviours\.0\.markId: mark mark-9/],
   ["a note on an unknown skill", (r) => (r[0].assessment.notes[0].skillId = "juggling"), /notes\.0\.skillId: skill juggling/],
   ["no focus skill", (r) => (r[focus].focus.skills = []), /^2\.focus\.skills: /],
   ["a focus skill without a behaviour", (r) => (r[focus].focus.skills[0].behaviours = []), /skills\.0\.behaviours: /],
@@ -76,14 +77,18 @@ test("allows three focus skills and no more", () => {
   rejects(() => save(4), /focus\.skills: /);
 });
 
-test("leaves out unshared flags and notes, with no trace of what they were about", () => {
-  const [self] = sampleRecords();
-  const shared: any = withOnly(self!, new Set([0]), new Set([1]));
+test("a hand-over always holds marks, flags and differing behaviours, and only the chosen words", () => {
+  const self = sampleRecords()[0]! as any;
+  const shared: any = withOnly(self, { comments: new Set(), notes: new Set([1]) });
 
-  assert.deepEqual(shared.assessment.marks, (self as any).assessment.marks);
-  assert.deepEqual(shared.assessment.flags.map((f: any) => f.skillId), ["code-review"]);
+  assert.deepEqual(shared.assessment.marks, self.assessment.marks);
+  assert.deepEqual(shared.assessment.behaviours.map((b: any) => [b.flag, b.markId, b.comment]), [
+    ["strength", "mark-4", undefined],
+    ["focus", undefined, undefined],
+  ]);
   assert.deepEqual(shared.assessment.notes, [{ text: "Ein ruhiges Quartal 🌱" }]);
-  assert.doesNotMatch(JSON.stringify(shared), /testing|Kim/); // only the first note mentioned testing
+  assert.doesNotMatch(JSON.stringify(shared), /"testing"|Kim|Praised/); // only the first note mentioned testing
   assert.deepEqual(parseRecords([shared]), [shared]);
-  assert.deepEqual(withOnly({ ...self!, received: true }, new Set([0]), new Set([1])), shared);
+  assert.deepEqual(withOnly({ ...self, received: true }, { comments: new Set(), notes: new Set([1]) }), shared);
+  assert.deepEqual(withOnly(self, { comments: new Set([0]), notes: new Set([0, 1]) }), self);
 });

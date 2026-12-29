@@ -227,7 +227,8 @@ export class Swell {
     return matchMedia("(prefers-reduced-motion: reduce)").matches;
   }
 
-  private draw() {
+  /** Also from outside, after the control has changed its size */
+  draw() {
     this.path.setAttribute("d", outline(this.curve(), this.at, this.size, this.chosen));
     this.path.style.opacity = Math.min(1, 0.15 + 0.85 * this.size).toFixed(3);
   }

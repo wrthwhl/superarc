@@ -28,14 +28,18 @@ const recordId = z.uuid();
 /** Set when the record came in a hand-over, so from the other person. Absent on one's own. See isHidden. */
 const received = z.optional(z.literal(true));
 
+/** Set while someone is still marking. Absent once they have said that they are finished. */
+const draft = z.optional(z.literal(true));
+
 export const savedRecord = z
   .discriminatedUnion("type", [
-    z.strictObject({ id: recordId, type: z.literal("assessment"), received, assessment, wording }),
+    z.strictObject({ id: recordId, type: z.literal("assessment"), received, draft, assessment, wording }),
     z.strictObject({ id: recordId, type: z.literal("focus"), received, focus, wording }),
   ])
   .check(rule(checkReferences));
 
 export type SavedRecord = z.infer<typeof savedRecord>;
+export type AssessmentRecord = Extract<SavedRecord, { type: "assessment" }>;
 
 /** Checks data from storage. Throws an InvalidDataError that lists every problem. */
 export function parseRecords(data: unknown): SavedRecord[] {
@@ -43,9 +47,10 @@ export function parseRecords(data: unknown): SavedRecord[] {
 }
 
 /** Pass the profile the person was rated with, as localizeProfile returned it for the reader. Its present wording is saved along. */
-export function assessmentRecord(id: string, assessment: Assessment, profile: Profile): SavedRecord {
-  const record = { id, type: "assessment", assessment, wording: wordingFor(skillsRated(assessment), profile) };
-  return parse(savedRecord, record, "assessment to save");
+export function assessmentRecord(id: string, assessment: Assessment, profile: Profile, draft?: "draft"): AssessmentRecord {
+  const wording = wordingFor(skillsRated(assessment), profile);
+  const record = { id, type: "assessment", ...(draft && { draft: true }), assessment, wording };
+  return parse(savedRecord, record, "assessment to save") as AssessmentRecord;
 }
 
 /** Pass the profile the focus skills were chosen from, as localizeProfile returned it for the reader. Its present wording is saved along. */
@@ -54,20 +59,26 @@ export function focusRecord(id: string, focus: Focus, profile: Profile): SavedRe
   return parse(savedRecord, record, "focus skills to save");
 }
 
+/** The words someone wrote, given by their position in the assessment. */
+export interface Words {
+  /** Positions in `behaviours`, for the comment on each */
+  comments: ReadonlySet<number>;
+  notes: ReadonlySet<number>;
+}
+
 /**
- * A copy of a record to hand over, with only some of its flags and notes, given by their position.
+ * A copy of a record to hand over. Marks, flags and behaviours with a mark of their own always go along.
+ * Of the written words, only the chosen ones do.
  * Wording that only a left-out note needed goes too, since it would give away what the note was about.
  */
-export function withOnly(
-  { received: _, ...record }: SavedRecord,
-  flags: ReadonlySet<number>,
-  notes: ReadonlySet<number>,
-): SavedRecord {
+export function withOnly({ received: _, ...record }: SavedRecord, words: Words): SavedRecord {
   if (record.type !== "assessment") return record;
   const assessment = {
     ...record.assessment,
-    flags: record.assessment.flags.filter((_, i) => flags.has(i)),
-    notes: record.assessment.notes.filter((_, i) => notes.has(i)),
+    behaviours: record.assessment.behaviours.map(({ comment, ...b }, i) =>
+      comment !== undefined && words.comments.has(i) ? { ...b, comment } : b,
+    ),
+    notes: record.assessment.notes.filter((_, i) => words.notes.has(i)),
   };
   const used = skillsRated(assessment);
   return {
@@ -79,7 +90,7 @@ export function withOnly(
 
 function skillsRated(a: Assessment): Set<string> {
   const inNotes = a.notes.flatMap((n) => n.skillId ?? []);
-  return new Set([...a.marks.map((m) => m.skillId), ...a.flags.map((f) => f.skillId), ...inNotes]);
+  return new Set([...a.marks.map((m) => m.skillId), ...a.behaviours.map((b) => b.skillId), ...inNotes]);
 }
 
 function skillsInFocus(f: Focus): Set<string> {
@@ -124,22 +135,24 @@ function checkReferences(record: SavedRecord, report: Report): void {
     return;
   }
 
-  const { scale: used, marks, flags, notes } = record.assessment;
+  const { scale: used, marks, behaviours, notes } = record.assessment;
   if (used.id !== scale.id || used.version !== scale.version) {
     report(
       ["assessment", "scale"],
       `the wording is for scale ${scale.id} version ${scale.version}, not ${used.id} version ${used.version}`,
     );
   }
+  const checkMark = (path: PropertyKey[], markId: string) => {
+    if (!scale.marks.some(({ id }) => id === markId)) report(path, `mark ${markId} has no wording`);
+  };
   marks.forEach((m, i) => {
     checkSkill(["assessment", "marks", i, "skillId"], m.skillId);
-    if (!scale.marks.some(({ id }) => id === m.markId)) {
-      report(["assessment", "marks", i, "markId"], `mark ${m.markId} has no wording`);
-    }
+    checkMark(["assessment", "marks", i, "markId"], m.markId);
   });
-  flags.forEach((f, i) => {
-    checkSkill(["assessment", "flags", i, "skillId"], f.skillId);
-    checkBehaviour(["assessment", "flags", i, "behaviourId"], f.skillId, f.behaviourId);
+  behaviours.forEach((b, i) => {
+    checkSkill(["assessment", "behaviours", i, "skillId"], b.skillId);
+    checkBehaviour(["assessment", "behaviours", i, "behaviourId"], b.skillId, b.behaviourId);
+    if (b.markId !== undefined) checkMark(["assessment", "behaviours", i, "markId"], b.markId);
   });
   notes.forEach((n, i) => {
     if (n.skillId !== undefined) checkSkill(["assessment", "notes", i, "skillId"], n.skillId);

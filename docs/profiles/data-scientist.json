@@ -337,6 +337,7 @@
         "skill": {
           "id": "communicating-technical-work",
           "name": "Communicating technical work",
+          "shortName": "Communicating",
           "summary": "Gets technical results and status across to the people who must act on them.",
           "domain": {
             "id": "communication",

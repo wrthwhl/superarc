@@ -16,7 +16,8 @@
 
   button,
   input,
-  select {
+  select,
+  textarea {
     font: inherit;
     color: inherit;
   }
@@ -71,6 +72,26 @@
   }
   ::view-transition-new(.travels) {
     animation: words-come 200ms 60ms ease-out both;
+  }
+  /* The same layout with other words: the old ones stay until the new ones are there. */
+  ::view-transition-old(.same),
+  ::view-transition-new(.same) {
+    block-size: auto;
+    mix-blend-mode: normal;
+  }
+  ::view-transition-new(.same) {
+    animation: words-come 240ms ease-out both;
+  }
+  ::view-transition-old(.same) {
+    animation: words-leave 420ms linear both;
+  }
+  @keyframes words-leave {
+    58% {
+      opacity: 1;
+    }
+    to {
+      opacity: 0;
+    }
   }
   @keyframes words-go {
     to {

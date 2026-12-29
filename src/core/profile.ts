@@ -29,6 +29,8 @@ const skill = z
   .object({
     id,
     name: z.string(),
+    /** For narrow places such as a button. Missing when the name itself is short enough. */
+    shortName: z.optional(z.string()),
     summary: z.string(),
     domain: z.object({ id, name: z.string() }),
     /** Skills worth having first. The profile may not include them, so each comes with its name. */
@@ -85,6 +87,14 @@ const catalogueFile = z.object({ profile });
 
 export type Scale = z.infer<typeof scale>;
 export type Profile = z.infer<typeof profile>;
+export type Skill = z.infer<typeof skill>;
+export type Behaviour = z.infer<typeof behaviour>;
+
+/** The behaviours that apply at a level. A mark is measured against these. */
+export function behavioursAt(profile: Profile, skill: Skill, levelId: string): Behaviour[] {
+  const order = profile.levels.map((l) => l.id);
+  return skill.behaviours.filter((b) => b.fromLevel === undefined || order.indexOf(b.fromLevel) <= order.indexOf(levelId));
+}
 
 /** Reads the parsed JSON of one profile file. Throws an InvalidDataError that lists every problem. */
 export function parseProfile(data: unknown): Profile {

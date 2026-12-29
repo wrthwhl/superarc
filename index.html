@@ -2,11 +2,37 @@
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Superarc</title>
     <meta name="description" content="Competency-based feedback that helps a team grow. Early work in progress." />
-    <!-- Empty until there is a design. Stops the browser from asking for a missing favicon. -->
-    <link rel="icon" href="data:," />
+    <meta name="theme-color" content="#f3ede2" media="(prefers-color-scheme: light)" />
+    <meta name="theme-color" content="#12110f" media="(prefers-color-scheme: dark)" />
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-5 -5 34 34' fill='none'%3E%3Crect x='-5' y='-5' width='34' height='34' rx='10' fill='%23181614'/%3E%3Cpath d='M4 17C7 8 15 6 20 7' stroke='%23f3ede2' stroke-width='2.4' stroke-linecap='round'/%3E%3Ccircle cx='9.5' cy='11.2' r='2.3' fill='%23f3ede2'/%3E%3C/svg%3E"
+    />
+    <script>
+      // Runs before anything is painted, so that nothing has to change afterwards.
+      {
+        const root = document.documentElement;
+        // The build wrote the first page into this file. Another address waits until the app can show its page.
+        if (location.hash.length > 1) root.dataset.wait = "";
+        try {
+          const theme = localStorage.getItem("superarc:theme");
+          if (theme) root.dataset.theme = theme;
+          const rows = Number(localStorage.getItem("superarc:rows"));
+          if (rows > 0) {
+            root.dataset.rows = "";
+            root.style.setProperty("--rows", rows);
+          }
+        } catch {}
+      }
+    </script>
+    <style>
+      [data-wait] #root {
+        visibility: hidden;
+      }
+    </style>
     <script type="module" src="/src/app/main.tsx"></script>
   </head>
   <body>

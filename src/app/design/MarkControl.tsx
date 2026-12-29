@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useId,
   useRef,
   useState,
@@ -28,6 +29,8 @@ interface Props {
   label: string;
   /** Appears only once a mark is chosen, so that it does not steer the choice. */
   target?: { markId: string; levelName: string };
+  /** Takes the focus at once, for example after the button that cleared the mark is gone. */
+  autoFocus?: boolean;
 }
 
 /**
@@ -36,7 +39,7 @@ interface Props {
  * The marks are radio buttons. A mouse can also click anywhere near the line, and a finger can run along it and let go
  * at a mark. The line shows by its swell what will be chosen, see swell.ts.
  */
-export function MarkControl({ marks, value, onChange, label, target }: Props) {
+export function MarkControl({ marks, value, onChange, label, target, autoFocus }: Props) {
   const id = useId();
   /** Whether someone has chosen a mark here. A mark that was there from the start does not make an entrance. */
   const [moved, setMoved] = useState(false);
@@ -65,9 +68,19 @@ export function MarkControl({ marks, value, onChange, label, target }: Props) {
   };
 
   useEffect(() => {
+    if (autoFocus) root.current!.querySelector("input")!.focus({ preventScroll: true });
+  }, []);
+
+  // Before the page can be used: a quick Tab key gets here sooner than an ordinary effect.
+  useLayoutEffect(() => {
     const line = new Swell(swellPath.current!, () => currentCurve(root.current!, swellPath.current!));
     swell.current = line;
-    return () => line.stop();
+    const resized = new ResizeObserver(() => swellPath.current && line.draw());
+    resized.observe(root.current!);
+    return () => {
+      line.stop();
+      resized.disconnect();
+    };
   }, []);
 
   useEffect(() => {

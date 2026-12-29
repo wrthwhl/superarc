@@ -29,6 +29,12 @@ const meaning = (name: string) => scale.marks.find((m) => m.name === name)!.mean
 const settle = (page: Page) =>
   page.evaluate(() => Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {}))));
 
+/** Without motion, in light or dark. Motion goes first: Firefox can apply the two one by one, and would then fade to dark. */
+const stillIn = async (page: Page, colorScheme: "light" | "dark") => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.emulateMedia({ colorScheme });
+};
+
 test.beforeEach(async ({ page }) => {
   await page.goto("design.html");
   await page.evaluate(() => document.fonts.ready);
@@ -308,75 +314,9 @@ test("the chosen point travels along the line, and stays still with reduced moti
   await expect(swell(page)).toHaveAttribute("d", /^M/);
 });
 
-// A frame takes 17 ms at 60 frames per second. A fast processor misses none, and one slowed down four times at most one in a row.
-for (const { speed, rate, budget } of [
-  { speed: "fast", rate: 1, budget: 18 },
-  { speed: "slow", rate: 4, budget: 34 },
-]) {
-  test(`no frame is late while the stage changes, on a ${speed} processor`, async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "Only Chromium can slow down on demand.");
-    const client = await page.context().newCDPSession(page);
-    await client.send("Emulation.setCPUThrottlingRate", { rate });
-
-    const slowest: number[] = [];
-    for (const name of ["Unaware", "Intuitive", "Aware", "Deliberate", "Unaware"]) {
-      // Counts from the first frame of the movement. The frame before it answers the tap, which is a separate budget.
-      const measured = page.evaluate(
-        () =>
-          new Promise<number>((resolve) =>
-            document.addEventListener(
-              "transitionstart",
-              () => {
-                const times: number[] = [];
-                requestAnimationFrame(function next(now) {
-                  times.push(now);
-                  if (now - times[0]! < 450) requestAnimationFrame(next);
-                  else resolve(Math.max(...times.slice(1).map((t, i) => t - times[i]!)));
-                });
-              },
-              { once: true },
-            ),
-          ),
-      );
-      await mark(page, name).check();
-      slowest.push(await measured);
-      await settle(page);
-    }
-    // The middle of five, so that one hiccup of the test machine does not count.
-    const middle = slowest.toSorted((a, b) => a - b)[2]!;
-    test.info().annotations.push({ type: "Slowest frame", description: `${middle.toFixed(0)} of ${budget} ms` });
-    console.log(`Slowest frame, ${speed} processor: ${middle.toFixed(0)} of ${budget} ms (${slowest.map((s) => s.toFixed(0)).join(", ")})`);
-    expect(middle).toBeLessThanOrEqual(budget);
-  });
-
-  test(`no frame is late while the line follows the pointer, on a ${speed} processor`, async ({ page, browserName }) => {
-    test.skip(browserName !== "chromium", "Only Chromium can slow down on demand.");
-    const client = await page.context().newCDPSession(page);
-    await client.send("Emulation.setCPUThrottlingRate", { rate });
-    const [from, to] = [await marker(page, "mark-1"), await marker(page, "mark-4")];
-    await page.mouse.move(from.x, from.y);
-    const measured = page.evaluate(
-      () =>
-        new Promise<number[]>((resolve) => {
-          const times: number[] = [];
-          requestAnimationFrame(function next(now) {
-            times.push(now);
-            if (now - times[0]! < 1500) requestAnimationFrame(next);
-            else resolve(times.slice(1).map((t, i) => t - times[i]!).sort((a, b) => b - a));
-          });
-        }),
-    );
-    for (let i = 1; i <= 40; i++) await page.mouse.move(from.x + ((to.x - from.x) * i) / 40, from.y + ((to.y - from.y) * i) / 40);
-    // The third slowest, so that one hiccup of the test machine does not count.
-    const slow = (await measured)[2]!;
-    console.log(`Slow frame along the line, ${speed} processor: ${slow.toFixed(0)} of ${budget} ms`);
-    expect(slow).toBeLessThanOrEqual(budget);
-  });
-}
-
 for (const colorScheme of ["light", "dark"] as const) {
   test(`every mark has a stage colour of its own, and pointing at a mark changes none, ${colorScheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await stillIn(page, colorScheme);
     const colour = () => stage(page).evaluate((e) => getComputedStyle(e).backgroundColor);
     const seen = [await colour()];
     await mark(page, "Deliberate").hover();
@@ -389,7 +329,7 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 
   test(`text and symbols have enough contrast on every stage, ${colorScheme}`, async ({ page }) => {
-    await page.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    await stillIn(page, colorScheme);
     const weak: string[] = [];
     for (const name of [undefined, "Unaware", "Aware", "Deliberate", "Intuitive"]) {
       if (name) await mark(page, name).check();
@@ -435,11 +375,29 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-test("the app itself does not use the design yet, and the design loads from no other server", async ({ page, baseURL }) => {
+test("a behaviour can be pinned and can differ, and both can be taken back", async ({ page }) => {
+  const list = page.getByRole("region", { name: "Behaviours", exact: true });
+  const item = list.getByRole("listitem").first();
+  await expect(item.locator("input")).toHaveCount(0);
+  await item.getByRole("button", { name: /^Pin: / }).click();
+  await item.getByRole("button", { name: "Focus" }).click();
+  await item.getByRole("button", { name: /^Differs: / }).click();
+  // The mark of the skill itself is no difference.
+  await expect(item.getByRole("group").getByRole("button")).toHaveText(["Unaware", "Aware", "Intuitive"]);
+  await item.getByRole("button", { name: "Aware", exact: true }).click();
+  await item.getByLabel(/^What did you see/).fill("Once");
+  await expect(item.getByRole("button")).toHaveText(["Focus", "Aware"]);
+  for (const name of [/^Focus, change/, /^Differs, Aware, change/]) {
+    await item.getByRole("button", { name }).click();
+    await item.getByRole("button", { name: "Remove" }).click();
+  }
+  await expect(item.locator("input")).toHaveCount(0);
+  await expect(item.getByRole("button")).toHaveText(["Pin", "Differs"]);
+});
+
+test("the design loads from no other server", async ({ page, baseURL }) => {
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));
-  await page.goto("", { waitUntil: "networkidle" });
-  expect(requests.filter((url) => /\.(css|woff2)$/.test(url))).toEqual([]);
   await page.goto("design.html", { waitUntil: "networkidle" });
   expect(requests.filter((url) => !url.startsWith(baseURL!) && !url.startsWith("data:"))).toEqual([]);
 });

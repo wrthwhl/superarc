@@ -12,10 +12,13 @@ export function Paper({ name, children }: { name: string; children: ReactNode })
   );
 }
 
-/** What is written on a sheet. The old words go before the new ones come. */
+/**
+ * What is written on a sheet. The old words go before the new ones come. Between two skills the layout is the same, so
+ * the words dissolve instead and the curve seems to stand still: call `addTransitionType("same-layout")` for that.
+ */
 export function Words({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <ViewTransition name={`words-${name}`} default="words">
+    <ViewTransition name={`words-${name}`} default={{ "same-layout": "same", default: "words" }}>
       {children}
     </ViewTransition>
   );
@@ -27,7 +30,7 @@ export function Words({ name, children }: { name: string; children: ReactNode })
  */
 export function Travels({ name, children }: { name: string; children: ReactNode }) {
   return (
-    <ViewTransition name={`travels-${name}`} default="travels">
+    <ViewTransition name={`travels-${name}`} default={{ "same-layout": "same", default: "travels" }}>
       {children}
     </ViewTransition>
   );

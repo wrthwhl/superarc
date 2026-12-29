@@ -23,10 +23,10 @@ const markShapes: Record<MarkId, ReactNode> = {
   ),
 };
 
-function Icon({ size, children }: { size: number; children: ReactNode }) {
+function Icon({ size, className, children }: { size: number; className?: string; children: ReactNode }) {
   return (
     <svg
-      className="mark-icon"
+      className={className}
       width={size}
       height={size}
       viewBox="0 0 24 24"
@@ -42,7 +42,11 @@ function Icon({ size, children }: { size: number; children: ReactNode }) {
 }
 
 export function MarkIcon({ id, size = 22 }: { id: MarkId; size?: number }) {
-  return <Icon size={size}>{markShapes[id]}</Icon>;
+  return (
+    <Icon className="mark-icon" size={size}>
+      {markShapes[id]}
+    </Icon>
+  );
 }
 
 const cloth = "M6-40C11-45 15-37 20-40S27-43 30-41C28-36.5 28-32.5 29.5-28C25-30.5 22-28 18-27S9-30.5 4.2-27Z";
@@ -50,7 +54,7 @@ const cloth = "M6-40C11-45 15-37 20-40S27-43 30-41C28-36.5 28-32.5 29.5-28C25-30
 /** The target: a flag with a leaning post. Not to be confused with the flags on a behaviour, see `FlagIcon`. */
 export function TargetIcon({ size = 18 }: { size?: number }) {
   return (
-    <Icon size={size}>
+    <Icon className="target-icon" size={size}>
       <g transform="translate(3 22.5) scale(.49)" strokeLinejoin="round">
         <path d="M0 0L6.3-42" strokeWidth="4" />
         <path d={cloth} strokeWidth="1.5" fill="currentColor" />
@@ -83,14 +87,60 @@ export function PlantedTarget() {
   );
 }
 
-export function FlagIcon({ kind }: { kind: "strength" | "focus" }) {
+export function FlagIcon({ kind, size = 16 }: { kind: "strength" | "focus"; size?: number }) {
   return (
-    <Icon size={16}>
+    <Icon size={size}>
       {kind === "strength" ? (
         <path d="M12 3L14.6 9.4L21 12L14.6 14.6L12 21L9.4 14.6L3 12L9.4 9.4Z" strokeWidth="2.2" strokeLinejoin="round" />
       ) : (
         <path d="M17 10.5a6.5 6.5 0 1 1-13 0a6.5 6.5 0 1 1 13 0M15.4 15.4L20.5 20.5" strokeWidth="2.3" />
       )}
+    </Icon>
+  );
+}
+
+/** Picks a behaviour out as a strength or a focus. Not a flag, because a flag on this screen is the target. */
+export function PinIcon({ size = 22 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path d="M9 4H15L14.4 10L17.5 13.5H6.5L9.6 10ZM12 13.5V20.5" strokeWidth="1.7" strokeLinejoin="round" />
+    </Icon>
+  );
+}
+
+/** A behaviour that leaves the line of its skill. The same sign on the button that sets it and on the skill. */
+export function DiffersIcon({ size = 22 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path d="M4 16.5H20M7 16.5C13.5 16.5 11.5 7.5 19 7.5" strokeWidth="1.7" />
+    </Icon>
+  );
+}
+
+export function LockIcon({ size = 24 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <rect x="5" y="10.5" width="14" height="9.5" rx="2.4" />
+      <path d="M8 10.5V8a4 4 0 0 1 8 0v2.5" />
+    </Icon>
+  );
+}
+
+export function MoonIcon({ size = 18 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path d="M20.2 14.8A8.5 8.5 0 0 1 9.2 3.8a8.5 8.5 0 1 0 11 11Z" strokeWidth="2" strokeLinejoin="round" />
+    </Icon>
+  );
+}
+
+/** Superarc's own sign: the curve with the two people on it */
+export function SuperarcIcon({ size = 20 }: { size?: number }) {
+  return (
+    <Icon size={size}>
+      <path d="M4 17C7 8 15 6 20 7" strokeWidth="2.4" />
+      <circle cx="9.5" cy="11.2" r="2.3" fill="currentColor" stroke="none" />
+      <rect x="15.2" y="5.2" width="4.2" height="4.2" transform="rotate(45 17.3 7.3)" fill="currentColor" stroke="none" />
     </Icon>
   );
 }
