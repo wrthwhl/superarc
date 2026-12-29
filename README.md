@@ -170,15 +170,15 @@ The check also fails when the app goes over this budget:
 
 | Measure | Slow phone: limit | measured | Modern device: limit | measured |
 |---|---|---|---|---|
-| Main content of the first page visible | 800 ms | 730 to 780 ms | 220 ms | 190 to 200 ms |
-| Controls of the first page work | 1,550 ms | 1,370 to 1,520 ms | 340 ms | 300 to 330 ms |
-| A skill, opened by its address | 1,650 ms | 1,530 to 1,650 ms | 360 ms | 320 to 360 ms |
-| Response to a key press while marking | 56 ms | 40 to 56 ms | 24 ms | 16 to 24 ms |
-| Response to a tap while marking | 120 ms | 72 to 104 ms | 48 ms | 40 ms |
-| Layout shift score while loading | 0.002 | up to 0.001 | 0.002 | up to 0.001 |
+| Main content of the first page visible | 800 ms | 720 to 740 ms | 220 ms | 180 to 200 ms |
+| Controls of the first page work | 1,550 ms | 1,410 to 1,470 ms | 340 ms | 310 to 320 ms |
+| A skill, opened by its address | 1,650 ms | 1,500 to 1,560 ms | 360 ms | 320 to 350 ms |
+| Response to a key press while marking | 48 ms | 32 to 40 ms | 24 ms | 16 ms |
+| Response to a tap while marking | 100 ms | 72 to 80 ms | 48 ms | 40 ms |
+| Layout shift score while loading | 0.002 | below 0.001 | 0.002 | below 0.001 |
 | Compressed script on first load | 101 kB | 100 kB | 101 kB | 100 kB |
 
-For comparison, Google calls a page good when the main content is visible within [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds), it responds within 200 ms and its layout shift stays below 0.1.
+Measured in two runs on GitHub's machines on 29 December 2026. For comparison, Google calls a page good when the main content is visible within [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds), it responds within 200 ms and its layout shift stays below 0.1.
 
 The limits are a little above what is measured, so that they catch a small step back and not only a large one. Lower them whenever the app gets faster.
 
@@ -190,7 +190,7 @@ The limits are a little above what is measured, so that they catch a small step 
 * **The build writes the page into the HTML file.** The content is there before any script has run. React takes the page over later. Until then, whatever would be lost is disabled: choosing a role or level, and opening a file. A name typed that early is kept. This helps only what is the same for everyone: whatever depends on saved data still waits for the script, which is why "Controls work" has a limit of its own.
 * **The script and the styles are in the HTML file too,** the script after the content, which saves the round trip of asking for them. The build stops if either no longer fits into one file.
 * **What is left is mostly React,** 67 of the 100 kB. The data checks use the small edition of [Zod](https://zod.dev/packages/mini), which saves 15 kB.
-* **Transitions have limits too,** for the longest frame. The test for them belongs with the component that moves, not in `speed.spec.ts`.
+* **Movement has limits too,** for the longest frame, in `e2e/frames.spec.ts`. These tests also run alone, because a busy machine drops frames of its own.
 
 The budget is at the top of `e2e/speed.spec.ts`.
 
