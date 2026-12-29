@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { isHidden, reviewDay, type AssessmentRecord, type Profile, type SavedRecord } from "../core/index.ts";
 import "./design/design.css";
 import { MarkIcon, MoonIcon, SuperarcIcon, TargetIcon } from "./design/icons.tsx";
@@ -29,9 +29,10 @@ export function App() {
   }, [page.name]);
 
   // A new page starts at its top, and a screen reader starts with its heading. Not on the first page, nor for a skill button.
+  // It happens together with the page change, so that the focus never moves away from where someone has put it since.
   const place = page.name === "mark" ? `${page.record.id} ${route.page === "mark" && route.skillId}` : page.name;
   const before = useRef<string>(undefined);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (page.name === "reading") return;
     const [last, wasButton] = [before.current, document.activeElement?.closest(".skill-buttons")];
     before.current = place;
