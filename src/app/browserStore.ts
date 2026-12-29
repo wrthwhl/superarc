@@ -1,4 +1,4 @@
-import { parseRecords, type RecordStore } from "../core/index.ts";
+import { parseRecords, upgradeRecord, type RecordStore } from "../core/index.ts";
 
 const records = "records";
 
@@ -9,8 +9,13 @@ export function browserStore(): RecordStore {
   function open(): Promise<IDBDatabase> {
     opening ??= new Promise<IDBDatabase>((resolve, reject) => {
       // Raise the version when saved records need converting to a new shape, and convert them in onupgradeneeded.
-      const request = indexedDB.open("superarc", 1);
-      request.onupgradeneeded = () => request.result.createObjectStore(records, { keyPath: "id" });
+      const request = indexedDB.open("superarc", 2);
+      request.onupgradeneeded = ({ oldVersion }) => {
+        if (oldVersion < 1) return void request.result.createObjectStore(records, { keyPath: "id" });
+        const saved = request.transaction!.objectStore(records);
+        const all = saved.getAll();
+        all.onsuccess = () => all.result.forEach((record) => saved.put(upgradeRecord(record)));
+      };
       request.onerror = () => reject(request.error);
       request.onsuccess = () => {
         const db = request.result;
@@ -35,6 +40,8 @@ export function browserStore(): RecordStore {
       // "strict" waits until the data is on disk, not only with the operating system.
       const transaction = db.transaction(records, mode, { durability: "strict" });
       const request = work(transaction.objectStore(records));
+      // At once, and not only when the answers are back: the page may be gone by then.
+      transaction.commit();
       transaction.oncomplete = () => resolve(request?.result);
       transaction.onabort = () => reject(transaction.error);
     });

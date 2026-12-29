@@ -435,11 +435,29 @@ for (const colorScheme of ["light", "dark"] as const) {
   });
 }
 
-test("the app itself does not use the design yet, and the design loads from no other server", async ({ page, baseURL }) => {
+test("a behaviour can be pinned and can differ, and both can be taken back", async ({ page }) => {
+  const list = page.getByRole("region", { name: "Behaviours", exact: true });
+  const item = list.getByRole("listitem").first();
+  await expect(item.locator("input")).toHaveCount(0);
+  await item.getByRole("button", { name: /^Pin: / }).click();
+  await item.getByRole("button", { name: "Focus" }).click();
+  await item.getByRole("button", { name: /^Differs: / }).click();
+  // The mark of the skill itself is no difference.
+  await expect(item.getByRole("group").getByRole("button")).toHaveText(["Unaware", "Aware", "Intuitive"]);
+  await item.getByRole("button", { name: "Aware", exact: true }).click();
+  await item.getByLabel(/^What did you see/).fill("Once");
+  await expect(item.getByRole("button")).toHaveText(["Focus", "Aware"]);
+  for (const name of [/^Focus, change/, /^Differs, Aware, change/]) {
+    await item.getByRole("button", { name }).click();
+    await item.getByRole("button", { name: "Remove" }).click();
+  }
+  await expect(item.locator("input")).toHaveCount(0);
+  await expect(item.getByRole("button")).toHaveText(["Pin", "Differs"]);
+});
+
+test("the design loads from no other server", async ({ page, baseURL }) => {
   const requests: string[] = [];
   page.on("request", (r) => requests.push(r.url()));
-  await page.goto("", { waitUntil: "networkidle" });
-  expect(requests.filter((url) => /\.(css|woff2)$/.test(url))).toEqual([]);
   await page.goto("design.html", { waitUntil: "networkidle" });
   expect(requests.filter((url) => !url.startsWith(baseURL!) && !url.startsWith("data:"))).toEqual([]);
 });

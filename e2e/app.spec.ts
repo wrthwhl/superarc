@@ -10,32 +10,58 @@ const profiles = readdirSync(folder)
 // A reader who gets the catalogue's default names.
 test.use({ locale: "nl-NL" });
 
-test("shows every profile of the catalogue in full", async ({ page }) => {
-  await page.goto("");
-  await expect(page.getByRole("heading", { level: 2 })).toHaveText([...profiles.map((p) => p.name), "Saved data"]);
-
+test("a person's page lists what every role and level needs, with the targets", async ({ page }) => {
+  await page.goto("#for=Robin&by=Alex&role=software-engineer&level=junior");
+  const needs = page.locator(".needs");
+  await expect(needs).toBeVisible();
   for (const profile of profiles) {
-    const section = page.getByRole("region", { name: profile.name });
-    await expect(section.getByRole("heading", { level: 3 })).toHaveText(profile.requirements.map((r) => r.skill.name));
-    for (const { skill, targets } of profile.requirements) {
-      const article = section.getByRole("article").filter({ has: page.getByRole("heading", { name: skill.name, exact: true }) });
-      for (const level of profile.levels) {
-        const target = profile.scale.marks.find((m) => m.id === targets[level.id])!;
-        await expect(article).toContainText(`${level.name}: ${target.name}`);
-      }
-      for (const behaviour of skill.behaviours) await expect(article).toContainText(behaviour.text);
+    await page.getByRole("combobox", { name: "Role" }).selectOption(profile.id);
+    for (const level of profile.levels) {
+      await page.getByRole("radio", { name: level.name }).check();
+      await expect(needs.getByRole("heading")).toHaveText(`What a ${level.name} needs`);
+      await expect(needs.getByRole("listitem")).toHaveText(
+        profile.requirements.map(({ skill, targets }) => {
+          const target = profile.scale.marks.find((m) => m.id === targets[level.id])!;
+          return `${skill.name}Target: ${target.name}${skill.summary}`;
+        }),
+      );
     }
   }
 });
 
-test("shows the profiles before any script has run", async ({ browser, baseURL }) => {
+test("shows the first page before any script has run", async ({ browser, baseURL }) => {
   const context = await browser.newContext({ baseURL, javaScriptEnabled: false });
   const page = await context.newPage();
   await page.goto("");
-  for (const profile of profiles) await expect(page.getByRole("region", { name: profile.name })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Team");
+  for (const { name, meaning } of profiles[0]!.scale.marks) await expect(page.locator(".four-marks")).toContainText(`${name}${meaning}`);
   // It would do nothing yet.
-  await expect(page.getByLabel("Import a backup or a hand-over")).toBeDisabled();
+  await expect(page.getByLabel("Open a file")).toBeDisabled();
+  await expect(page.getByRole("combobox", { name: "Role" })).toBeDisabled();
+  // Pressing Enter must not send the names anywhere.
+  await page.getByLabel("Who is it about?").fill("Robin");
+  await page.getByLabel("Your name, as their lead").fill("Alex");
+  const address = page.url();
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(200);
+  expect(page.url()).toBe(address);
   await context.close();
+});
+
+test("a name typed before the script runs is kept", async ({ page }) => {
+  // The script is part of the page, so hold it back by changing the page on its way.
+  await page.route("**/superarc/", async (route) => {
+    const response = await route.fetch();
+    const html = (await response.text()).replace(/<script type="module"[^>]*>/, '<script type="module">await new Promise((go) => (window.start = go));');
+    await route.fulfill({ response, body: html });
+  });
+  await page.goto("");
+  await page.getByLabel("Who is it about?").fill("Robin");
+  await page.getByLabel("Your name, as their lead").fill("Alex");
+  await page.evaluate(() => (window as unknown as { start: () => void }).start());
+  await page.getByRole("radio", { name: "Senior" }).check();
+  await expect(page.getByLabel("Who is it about?")).toHaveValue("Robin");
+  await expect(page.getByLabel("Your name, as their lead")).toHaveValue("Alex");
 });
 
 test("loads without errors and contacts no other server", async ({ page, baseURL }) => {
@@ -56,7 +82,7 @@ test("shows a level's name for the reader's locale", async ({ browser, baseURL }
   const context = await browser.newContext({ baseURL, locale: "en-GB" });
   const page = await context.newPage();
   await page.goto("");
-  await expect(page.getByText(/^Mid-level: /).first()).toBeVisible();
+  await expect(page.getByRole("radio", { name: "Mid-level" })).toBeVisible();
   await expect(page.getByText("Medior")).toHaveCount(0);
   await context.close();
 });

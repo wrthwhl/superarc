@@ -1,6 +1,6 @@
 # Superarc
 
-A design for a tool that helps a team grow through competency-based feedback. The name is a working name. The design comes first. The code so far is a small core that reads a profile, compares a self and a lead assessment, shows the gap to target, and reads and writes the files that hold saved assessments. An app shows the example profiles and the saved data on a plain page. The real screens follow once their visual design is chosen. See [Code](#code).
+A design for a tool that helps a team grow through competency-based feedback. The name is a working name. A person and their lead can already mark all skills of a profile, each alone, and open both views once both are finished. The screens for comparing the two and choosing focus skills come next. See [Marking](#marking) and [Code](#code).
 
 The name stands for the aim: growth that compounds, because each round of feedback builds on the last.
 
@@ -20,7 +20,7 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 | Skill | A named ability within a domain |
 | Behaviour | Something observable that shows a skill, from a given level up |
 | Profile | What a role needs: basic requirements plus level-specific ones, each with a target mark |
-| Assessment | One person at one profile and level, one date, a mark per skill, optional behaviour flags and notes |
+| Assessment | One person at one profile and level, one date, a mark and at most one note per skill, and optionally single behaviours picked out as a strength, a focus or with a mark of their own |
 | Focus skill | One of one to three skills to work on next: the skill, the behaviours to work on and one first step |
 | Proficiency scale | The ordered marks used to rate a skill. Version 1 has four: Unaware, Aware, Deliberate and Intuitive. They are based on the four stages of competence, but describe the moments when a behaviour mattered, not a lasting state of the person. With the first two the behaviour was not shown, with the last two it was. The number and wording of marks can change |
 
@@ -36,7 +36,7 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 
 ## Rating
 
-The mark is rated per skill. Behaviours say what the skill means at each level. A person may flag single behaviours as a strength or a focus, where it matters. Rating every behaviour would be too much work.
+The mark is rated per skill. Behaviours say what the skill means at each level. Where it matters, someone can pick out a single behaviour as a strength or a focus, or give it a mark of its own if it differs from the skill's. Rating every behaviour would be too much work.
 
 A target is what a profile expects at a level. It does not limit the rating. Any person can get any mark on any skill at any level, and the assessment shows the gap to the target.
 
@@ -110,13 +110,14 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 * `parseProfile` and `parseAssessment` check data from a file and list every problem at once.
 * `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
 * `gapToTarget` gives the steps from each mark to the target of a level. A mark above the target stays as it is.
-* `isHidden` says whether an assessment from the other person must stay hidden for now.
+* `isHidden` says whether an assessment from the other person must stay hidden for now, and `areBothOpen` whether both are finished.
+* `setMark`, `setNote`, `pick` and `finish` are everything that can happen to an assessment while someone marks. Each returns a changed copy.
 * `localizeProfile` gives a profile with the names for a reader's language. See [Catalogue files](#catalogue-files).
 * `writeFile`, `readFile` and `importFile` handle the export files. See [Saved data](#saved-data).
 
-An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed. A flag stores the skill and behaviour id, plus the behaviour's text as it read on the day. Rewording a behaviour therefore never breaks a flag, and the flag still shows what was judged.
+An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed. A picked behaviour stores the skill and behaviour id, plus the behaviour's text as it read on the day. Rewording a behaviour therefore never breaks it, and it still shows what was judged.
 
-`src/app/` is the web app: React on top of the core, built with [Vite](https://vite.dev). The build includes every profile in `docs/profiles/`, and the core checks each one when the page loads. The app has no server, and a browser test fails if the page contacts any other host.
+`src/app/` is the web app: React on top of the core, built with [Vite](https://vite.dev). The build includes every profile in `docs/profiles/`, and the core checks each one when the page loads. The app has no server, and a browser test fails if the page contacts any other host. `App.tsx` decides which page an address may show, and `review.ts` holds what the pages know about a review. The pages are in `src/app/screens/`.
 
 With Node 22.18 or later, run `npm install`, then:
 
@@ -124,11 +125,42 @@ With Node 22.18 or later, run `npm install`, then:
 |---|---|
 | `npm run dev` | Starts the app and updates it as you edit |
 | `npm run check` | Checks the types |
-| `npm test` | Tests the core |
+| `npm test` | Tests the core, and the parts of the app that need no browser |
 | `npm run test:browser` | Builds the app and tests that build in Chromium, Firefox and WebKit. Run `npx playwright install` once before |
 | `npm run test:speed` | Builds the app and tests that build against the [speed budget](#speed-and-browsers), in Chromium |
 
 A check runs the last four on every pull request. After a merge to `main`, the build that passed them is published to GitHub Pages.
+
+## Marking
+
+![The marking screens on a computer](docs/design/assessment-desktop.webp)
+
+[The same on a phone](docs/design/assessment-phone.webp)
+
+A lead sets up a review and sends the person a link. Each marks alone. After the last skill the button says "Finish", and nothing of the other side shows before that.
+
+| Decision | Why |
+|---|---|
+| The lead sets role and level. The person can look at others, and nothing is saved | One of the two has to decide what the review is measured by |
+| No earlier marks or comments on the marking screen | They would pull the new mark towards the old one |
+| The target shows only once a mark is chosen | So that it does not steer the choice. The full list is open to everyone behind "Targets" |
+| Behaviours are always in view, above the note | They are what a mark is measured against |
+| Finishing is a step of its own, and until then the assessment is a draft | A mark that was only tried out must not reach the other person, or open their marks |
+| "Finish" waits until every skill has a mark | Both sides need the same skills to compare |
+| Before both views open, the app asks. Afterwards neither can change | The two first views are where the conversation starts, so they must not adapt to each other |
+
+**Role and level travel in the link,** together with both names. They stand behind the `#`, a part that browsers never send to a server. Whoever has the link can read them.
+
+**Not settled yet, and easy to change:**
+
+* *A mark of its own for a single behaviour.* It is optional, never counts towards the skill's mark, and rests when both are the same. The other side of it: a second kind of mark to explain. To remove it, take "Differs" out of `BehaviourList.tsx`.
+* *A comment on a picked behaviour,* next to the one note per skill. It is offered only once something is picked.
+* *What goes into the file for the other person.* Marks, strengths and focuses always do, and written words only when ticked. `withOnly` in the core decides it.
+* *What a mark is measured against:* the behaviours at the person's level today. `skillsOf` in `review.ts` is the one place that decides it.
+
+**When both use one browser,** they take turns. Whoever finishes first is closed to the other, also with the Back button. Someone who wants to look will find a way, for example in a backup. The app keeps honest people from seeing something by accident.
+
+The page that shows both views side by side is a simple list until the comparison is built.
 
 ## Speed and browsers
 
@@ -138,23 +170,26 @@ The check also fails when the app goes over this budget:
 
 | Measure | Slow phone: limit | measured | Modern device: limit | measured |
 |---|---|---|---|---|
-| Main content visible | 800 ms | 630 to 670 ms | 220 ms | 180 to 190 ms |
-| Controls work | 1,550 ms | 1,230 to 1,350 ms | 340 ms | 280 to 300 ms |
-| Response to a key press | 32 ms | 16 to 24 ms | 16 ms, one frame | 16 ms |
-| Response to a tap | 80 ms | 40 to 72 ms | 48 ms | 32 to 40 ms |
-| Layout shift score while loading | 0.001 | 0.0003 | 0.001 | 0.0003 |
-| Compressed script on first load | 90 kB | 86 kB | 90 kB | 86 kB |
+| Main content of the first page visible | 800 ms | 750 to 800 ms | 220 ms | 190 to 200 ms |
+| Controls of the first page work | 1,550 ms | 1,370 to 1,460 ms | 340 ms | 300 to 310 ms |
+| A skill, opened by its address | 1,650 ms | 1,490 to 1,560 ms | 360 ms | 310 to 340 ms |
+| Response to a key press while marking | 56 ms | 40 to 48 ms | 24 ms | 24 ms |
+| Response to a tap while marking | 150 ms | 96 to 136 ms | 48 ms | 40 ms |
+| Layout shift score while loading | 0.001 | below 0.001 | 0.001 | below 0.001 |
+| Compressed script on first load | 101 kB | 100 kB | 101 kB | 100 kB |
 
-Measured in five runs on GitHub's machines on 29 December 2026. For comparison, Google calls a page good when the main content is visible within [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds), it responds within 200 ms and its layout shift stays below 0.1.
+For comparison, Google calls a page good when the main content is visible within [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds), it responds within 200 ms and its layout shift stays below 0.1.
 
-The limits are a little above what GitHub's machines measure, so that they catch a small step back and not only a large one. Lower them whenever the app gets faster.
+The limits are a little above what is measured, so that they catch a small step back and not only a large one. Lower them whenever the app gets faster.
+
+**What moved with the marking screens, on 29 December 2026.** The script grew by 14 kB, because the app now holds its real screens and the design system. The first page still keeps its old limits. Taps and keys used to be measured on a checkbox. Now they are measured where people spend their time: choosing a mark, picking a behaviour, writing a note and changing the skill. That is more work per tap, so those limits had to rise, on the modern device only for keys and by one step of the browser's clock, 8 ms. A tap during a page change takes two frames more. The test waits until the movement has ended.
 
 * **Both devices are simulated.** The slow phone has a processor slowed down four times and a slow 4G connection, the modern device has the full speed of the test machine and a fast 4G connection. The [numbers are Lighthouse's](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/models/trace/lantern/simulation/Constants.ts). Times are the middle one of five loads.
 * **A tap has a floor of 32 ms** in the test browser, also where the app does nothing at all. So the limit for taps is one or two frames above that, and the one for keys shows best how fast the app itself is.
-* **Loading is tested twice,** with nothing saved and with saved data. Saved data is read after the page has started, so it can push content around. That is why it comes last on the page.
-* **The build writes the page into the HTML file.** The content is there before any script has run. React takes the page over later, and until then the import control is disabled. This helps only what is the same for everyone: whatever depends on saved data still waits for the script, which is why "Controls work" has a limit of its own.
-* **The script is in the HTML file too,** after the content, which saves the round trip of asking for it. The build stops if the script no longer fits into one file.
-* **What is left is mostly React,** 67 of the 86 kB. The data checks use the small edition of [Zod](https://zod.dev/packages/mini), which saves 15 kB.
+* **Loading is tested three times:** with nothing saved, with saved data, and going on with a skill. Saved data is read after the page has started, so it can push content around. The page therefore remembers how many reviews there were and keeps their place free. A skill cannot be in the HTML file, so it shows up only once the script has run, and has a limit of its own.
+* **The build writes the page into the HTML file.** The content is there before any script has run. React takes the page over later. Until then, whatever would be lost is disabled: choosing a role or level, and opening a file. A name typed that early is kept. This helps only what is the same for everyone: whatever depends on saved data still waits for the script, which is why "Controls work" has a limit of its own.
+* **The script and the styles are in the HTML file too,** the script after the content, which saves the round trip of asking for them. The build stops if either no longer fits into one file.
+* **What is left is mostly React,** 67 of the 100 kB. The data checks use the small edition of [Zod](https://zod.dev/packages/mini), which saves 15 kB.
 * **Transitions have limits too,** for the longest frame. The test for them belongs with the component that moves, not in `speed.spec.ts`.
 
 The budget is at the top of `e2e/speed.spec.ts`.
@@ -168,9 +203,9 @@ Everything a person saves stays in their browser, in IndexedDB. A record is one 
 | File | For | Holds |
 |---|---|---|
 | Backup | Oneself | Every record in this browser |
-| Hand-over | The other person | Only what the sender ticks: whole records, and each flag and note separately |
+| Hand-over | The other person | One finished assessment: its marks, strengths, focuses and behaviours that differ. Written words only if the sender ticks them, one by one |
 
-With a single file, someone could hand over all their data without noticing. Nothing is ticked at the start. When a note stays out, so does the wording of a skill that only this note mentioned.
+With a single file, someone could hand over all their data without noticing. No words are ticked at the start. When a note stays out, so does the wording of a skill that only this note mentioned.
 
 **Records explain themselves.** Each one carries the wording of its profile, levels, marks, skills and behaviours as it read when the record was saved. The catalogue will change, and a mark means little without the words it was chosen by. Targets are not part of it.
 
@@ -179,25 +214,27 @@ The files are JSON:
 | Field | Content |
 |---|---|
 | `format` | Always `superarc` |
-| `version` | Version of the file format, now 1 |
+| `version` | Version of the file format, now 2. Files of version 1 still open: a flag becomes a picked behaviour. What an earlier version of the app saved is converted in the same way |
 | `kind` | `backup` or `hand-over` |
 | `exportedAt` | Date and time in UTC |
-| `records` | A list. Each has an `id`, a `type`, an `assessment` or a `focus`, and its `wording` |
+| `records` | A list. Each has an `id`, a `type`, an `assessment` or a `focus`, and its `wording`. `draft` marks an assessment that is not finished. A backup can hold one, a hand-over cannot |
 
 **An import never replaces a saved record.** It adds what is new and names the records that are already there with other content. A hand-over can hold fewer notes than the original, so replacing could delete some. To take the file's version, delete the saved record first. A file with any problem is refused as a whole.
 
-**The other person's marks stay hidden until you have marked too,** so that neither of you influences the other. The page says that a received assessment is there and which skills it marks. It shows no marks, flags or notes, because flags and notes hint at the marks.
+**The other person's marks stay hidden until you have finished too,** so that neither of you influences the other. The page says that a received assessment is there and which skills it marks. It shows no marks, picked behaviours or notes, because those hint at the marks.
 
 * An assessment counts as received when it came in a hand-over. The record keeps this as `received`, also in a backup.
-* It opens as a whole, once there is an assessment by the other side for the same person, profile and level that marks all the same skills. Opening skill by skill would show how strict the other person is while skills are still left to mark.
-* The two may be dated up to 30 days apart, so that last quarter's assessment does not open this quarter's.
+* It opens as a whole, once there is a finished assessment by the other side for the same person, profile and level that marks all the same skills. Opening skill by skill would show how strict the other person is while skills are still left to mark.
+* The two may be dated up to 30 days apart, so that last quarter's assessment does not open this quarter's. An answer to a file that waited for longer gets the last day that still fits.
 * This works in both directions: for a lead who receives the person's marks, and for a person who receives the lead's.
 
 **What this does not protect:**
 
 * Files are not encrypted. Anyone who has one can read it, also outside the app and before marking. A backup includes hidden marks too.
 * Anyone who uses the same browser profile can see what is saved there.
-* Browsers may delete a site's data to free space or after a long time without a visit. After an import, the app asks the browser to keep the data, and it shows the answer and the date of the last backup. A browser may refuse.
+* Browsers may delete a site's data to free space or after a long time without a visit. Once there is something to keep, the app asks the browser to keep the data, and it shows the answer and the date of the last backup. A browser may refuse.
+
+**Changes are saved while you mark,** a moment after the last one. IndexedDB takes a little time, and a page that closes does not get it. So whatever is still on its way then goes into `localStorage`, which is instant, and is saved on the next visit.
 
 Storage sits behind one interface, `RecordStore` in `src/core/store.ts`, with three methods: list, save and remove. The browser version is `src/app/browserStore.ts`. A server can replace it without a change to the core or the file format.
 
@@ -205,7 +242,7 @@ A browser test exports a backup, imports it into an empty browser and checks tha
 
 ## Design system
 
-`src/app/design/` holds the look of the app as code. The app does not use it yet. `design.html` shows every part on one page, for people who work on the design: run `npm run dev` and open `/design.html`.
+`src/app/design/` holds the look of the app as code. `design.html` shows every part on one page, for people who work on the design: run `npm run dev` and open `/design.html`.
 
 ![The mark control on a computer, light and dark](docs/design/mark-control-desktop.webp)
 
@@ -216,8 +253,9 @@ A browser test exports a backup, imports it into an empty browser and checks tha
 * **Each person has a colour, a shape and a letter:** petrol in a circle, mauve in a diamond. Some colour-blind people cannot tell the two colours apart, so always show all three.
 * `tokens.css` holds every colour, typeface, size and duration, with the light and dark value of a colour side by side. Start there to change the look.
 * `MarkControl.tsx` and `mark-control.css` are the control. `swell.ts` draws the swelling line, and the numbers at its top set how it feels. Names and phrases come from the catalogue. The names have to stay short, and a browser test fails if one covers the line or another name.
+* `BehaviourList.tsx` lists the behaviours. Each has two quiet buttons, because most stay untouched: a pin for a strength or a focus, and "Differs" for a mark of its own.
 * `transitions.tsx` moves what two pages share, such as a name, a skill or the main button, from its old place to its new one.
-* `components.tsx` and `components.css` hold the rest: the stage in the colours of a mark, labels, badges and buttons.
+* `components.tsx` and `components.css` hold the rest: the stage in the colours of a mark, labels, badges, buttons and the row of skills.
 
 The marks are real radio buttons, so keyboard, screen readers and voice control work without extra code. Only the up and down arrows are changed, because up has to lead to the higher mark. With reduced motion switched on in the system, nothing moves, and the ring appears at once.
 
@@ -274,5 +312,6 @@ The first agent feature flags a mark that its note does not support. To test it,
 
 ## To review later
 
-* Whether a behaviour should carry its own mark and remark, for example where the mark for a behaviour differs from the mark for its skill.
+* Whether marks and comments on single behaviours earn their place, once people have used them. See [Marking](#marking).
+* Whether to tell a lead, before they write, that their notes open to the person.
 * Mapping skills to ESCO.

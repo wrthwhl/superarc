@@ -3,7 +3,8 @@ import { startTransition, StrictMode, useState, ViewTransition } from "react";
 import { createRoot } from "react-dom/client";
 import { profiles } from "../catalogue.ts";
 import { useProfiles } from "../useProfiles.ts";
-import { FlagButton, MarkBadge, PersonBadge, Stage } from "./components.tsx";
+import { BehaviourList, type Picked } from "./BehaviourList.tsx";
+import { MarkBadge, PersonBadge, Stage } from "./components.tsx";
 import "./design.css";
 import { MarkIcon, TargetIcon } from "./icons.tsx";
 import { hasLook } from "./looks.ts";
@@ -13,10 +14,10 @@ import "./specimen.css";
 
 const profile = profiles.find((p) => p.id === "software-engineer")!;
 const { marks } = profile.scale;
-const behaviour = profile.requirements[0]!.skill.behaviours[0]!.text;
+const { behaviours } = profile.requirements[0]!.skill;
 
 function Specimen() {
-  const [flag, setFlag] = useState<"strength" | "focus">();
+  const [picked, setPicked] = useState<Record<string, Picked>>({ [behaviours[1]!.id]: { flag: "strength" }, [behaviours[2]!.id]: { markId: "mark-2" } });
   const [target, setTarget] = useState("");
   return (
     <main className="specimen">
@@ -112,17 +113,7 @@ function Specimen() {
             </span>
           ))}
         </div>
-        <p>{behaviour}</p>
         <div className="row">
-          {(["strength", "focus"] as const).map((kind) => (
-            <FlagButton
-              key={kind}
-              kind={kind}
-              behaviour={behaviour}
-              pressed={flag === kind}
-              onToggle={() => setFlag(flag === kind ? undefined : kind)}
-            />
-          ))}
           <button type="button" className="button">
             Button
           </button>
@@ -130,6 +121,19 @@ function Specimen() {
             Main button
           </button>
         </div>
+      </section>
+
+      <section aria-labelledby="behaviours">
+        <h2 id="behaviours" className="title">
+          Behaviours of a skill marked Deliberate
+        </h2>
+        <BehaviourList
+          behaviours={behaviours.slice(0, 4)}
+          marks={marks}
+          skillMark="mark-3"
+          picked={(id) => picked[id]}
+          onPick={({ id }, change) => setPicked({ ...picked, [id]: { ...picked[id], ...change } })}
+        />
       </section>
     </main>
   );
