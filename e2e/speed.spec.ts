@@ -16,13 +16,13 @@ const devices = [
     name: "slow phone",
     processor: 4,
     connection: { roundTrip: 150, down: 1.6 * 1024 },
-    budget: { contentMs: 800, usableMs: 1500, tapMs: 80, keyMs: 48 },
+    budget: { contentMs: 750, usableMs: 1450, tapMs: 80, keyMs: 32 },
   },
   {
     name: "modern device",
     processor: 1,
     connection: { roundTrip: 40, down: 10 * 1024 },
-    budget: { contentMs: 300, usableMs: 400, tapMs: 48, keyMs: 24 },
+    budget: { contentMs: 220, usableMs: 340, tapMs: 48, keyMs: 16 },
   },
 ];
 type Device = (typeof devices)[number];
@@ -33,7 +33,7 @@ type Device = (typeof devices)[number];
  */
 const layoutShiftBudget = 0.001;
 /** Compressed script on first load, in kB of 1000 bytes. */
-const scriptBudget = 95;
+const scriptBudget = 90;
 
 interface Measured {
   contentMs: number;
