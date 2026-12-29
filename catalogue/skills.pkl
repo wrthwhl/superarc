@@ -70,6 +70,7 @@ codeReview: Catalogue.Skill = new {
 smallChanges: Catalogue.Skill = new {
   id = "small-changes"
   name = "Small, well-described changes"
+  shortName = "Small changes"
   summary = "Makes changes that reviewers can understand quickly and that are safe to merge."
   domain = softwareDelivery
   foundations { testing }
@@ -118,6 +119,7 @@ softwareDesignSkill: Catalogue.Skill = new {
 communicatingTechnicalWork: Catalogue.Skill = new {
   id = "communicating-technical-work"
   name = "Communicating technical work"
+  shortName = "Communicating"
   summary = "Gets technical results and status across to the people who must act on them."
   domain = communication
   sources { onetSoftware; onetData; escoData }

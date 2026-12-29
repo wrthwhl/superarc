@@ -1,10 +1,12 @@
 export { InvalidDataError } from "./parse.ts";
-export { parseProfile, type Profile, type Scale } from "./profile.ts";
+export { behavioursAt, parseProfile, type Behaviour, type Profile, type Scale, type Skill } from "./profile.ts";
 export { localizeProfile } from "./localize.ts";
-export { parseAssessment, type Assessment } from "./assessment.ts";
+export { parseAssessment, type Assessment, type PickedBehaviour } from "./assessment.ts";
+export { finish, markOf, noteOf, ownMark, pick, pickedOf, setMark, setNote } from "./marking.ts";
 export { type Focus } from "./focus.ts";
 export { compareAssessments, gapToTarget, type SkillDifference, type TargetGap } from "./compare.ts";
-export { assessmentRecord, focusRecord, parseRecords, withOnly, type SavedRecord } from "./record.ts";
-export { isHidden, maxDaysApart } from "./hidden.ts";
+export { assessmentRecord, focusRecord, parseRecords, withOnly, type AssessmentRecord, type SavedRecord, type Words } from "./record.ts";
+export { areBothOpen, isHidden, maxDaysApart, otherSide, reviewDay, sameReview } from "./hidden.ts";
 export { type RecordStore } from "./store.ts";
 export { importFile, readFile, writeFile, type ExportFile, type ImportResult } from "./file.ts";
+export { upgradeRecord } from "./upgrade.ts";

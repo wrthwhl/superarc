@@ -4,10 +4,11 @@ import * as z from "zod/mini";
 import { InvalidDataError, parse, reportDuplicates, rule } from "./parse.ts";
 import { savedRecord, type SavedRecord } from "./record.ts";
 import type { RecordStore } from "./store.ts";
+import { upgradeRecord } from "./upgrade.ts";
 
 const format = "superarc";
 /** Raise it when an older app could no longer read the file, and keep reading the older versions. */
-const version = 1;
+const version = 2;
 
 const exportFile = z
   .strictObject({
@@ -17,7 +18,15 @@ const exportFile = z
     exportedAt: z.iso.datetime(),
     records: z.array(savedRecord),
   })
-  .check(rule((f, report) => reportDuplicates(report, f.records.map((r) => r.id), (i) => ["records", i, "id"])));
+  .check(
+    rule((f, report) => {
+      reportDuplicates(report, f.records.map((r) => r.id), (i) => ["records", i, "id"]);
+      if (f.kind !== "hand-over") return;
+      f.records.forEach((r, i) => {
+        if (r.type === "assessment" && r.draft) report(["records", i], "an unfinished assessment cannot be handed over");
+      });
+    }),
+  );
 
 export type ExportFile = z.infer<typeof exportFile>;
 
@@ -42,7 +51,12 @@ export function readFile(text: string): ExportFile {
   if (!header.success) throw refuse("The file is not from Superarc.");
   if (header.data.version > version) throw refuse("The file comes from a newer version of Superarc.");
 
-  return parse(exportFile, data, "Superarc file");
+  return parse(exportFile, header.data.version === 1 ? fromVersion1(data) : data, "Superarc file");
+}
+
+function fromVersion1(data: unknown): unknown {
+  const { records, ...file } = data as { records: unknown };
+  return { ...file, version, records: Array.isArray(records) ? records.map(upgradeRecord) : records };
 }
 
 export interface ImportResult {

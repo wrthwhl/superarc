@@ -50,12 +50,15 @@ export const softwareEngineer = parseProfile(profileJson("software-engineer"));
 export function sampleRecords(): SavedRecord[] {
   const flag = (skillId: string, kind: string) => {
     const { id: behaviourId, text: behaviour } = softwareEngineer.requirements.find((r) => r.skill.id === skillId)!.skill.behaviours[0]!;
-    return { skillId, behaviourId, behaviour, kind };
+    return { skillId, behaviourId, behaviour, flag: kind };
   };
   const { behaviourId, behaviour } = flag("testing", "focus");
   const self = parseAssessment({
     ...assessmentJson("self", { "code-review": "mark-3", "small-changes": "mark-4" }),
-    flags: [flag("code-review", "strength"), flag("small-changes", "focus")],
+    behaviours: [
+      { ...flag("code-review", "strength"), markId: "mark-4", comment: "Praised by two authors" },
+      flag("small-changes", "focus"),
+    ],
     notes: [{ text: "Paired with Kim on the release", skillId: "testing" }, { text: "Ein ruhiges Quartal 🌱" }],
   });
   return [

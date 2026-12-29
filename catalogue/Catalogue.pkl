@@ -50,6 +50,8 @@ class Behaviour {
 class Skill {
   id: String(matches(idPattern))
   name: String
+  /// For narrow places such as a button, where the name is too long. Left out of the JSON when unset.
+  shortName: String(length.isBetween(3, 16))?
   summary: String
   domain: Domain
   /// Skills worth having first. They need not be part of every profile that requires this skill.

@@ -37,7 +37,7 @@ test("importing the same file twice adds nothing", async () => {
 test("a hand-over with fewer notes never replaces the saved record", async () => {
   const [self, lead] = sampleRecords();
   const store = memoryStore([self!]);
-  const handOver = writeFile("hand-over", [withOnly(self!, new Set(), new Set()), lead!], now);
+  const handOver = writeFile("hand-over", [withOnly(self!, { comments: new Set(), notes: new Set() }), lead!], now);
 
   const result = await importFile(handOver, store);
   assert.equal(result.kind, "hand-over");
@@ -69,6 +69,44 @@ test("a file with one broken record adds none of the others", async () => {
   assert.deepEqual(await store.list(), []);
 });
 
+/** The same records as an app with version 1 of the format wrote them. */
+function version1(records = sampleRecords()): any {
+  const file = JSON.parse(backup(records));
+  file.version = 1;
+  for (const { type, assessment } of file.records) {
+    if (type !== "assessment") continue;
+    const { behaviours, ...rest } = assessment;
+    const flags = behaviours.map(({ skillId, behaviourId, behaviour, flag }: any) => ({ skillId, behaviourId, behaviour, kind: flag }));
+    Object.assign(assessment, { ...rest, flags });
+    delete assessment.behaviours;
+  }
+  return file;
+}
+
+test("a file from version 1 is read, with its flags", () => {
+  const expected = sampleRecords().map((r) =>
+    r.type === "assessment"
+      ? { ...r, assessment: { ...r.assessment, behaviours: r.assessment.behaviours.map(({ markId: _, comment: __, ...b }) => b) } }
+      : r,
+  );
+  const { version, records } = readFile(JSON.stringify(version1()));
+  assert.equal(version, 2);
+  assert.deepEqual(records, expected);
+});
+
+test("a damaged file from version 1 is still refused", () => {
+  const file = version1();
+  file.records[0].assessment.flags = [null];
+  rejects(() => readFile(JSON.stringify(file)), /records\.0\.assessment\.behaviours\.0/);
+});
+
+test("an unfinished assessment can be backed up, but not handed over", () => {
+  const [self] = sampleRecords();
+  const draft: SavedRecord = { ...self!, draft: true } as SavedRecord;
+  assert.deepEqual(readFile(writeFile("backup", [draft], now)).records, [draft]);
+  rejects(() => readFile(writeFile("hand-over", [draft], now)), /unfinished/);
+});
+
 const changed = (change: (file: any) => void) => {
   const file = JSON.parse(backup());
   change(file);
@@ -79,7 +117,7 @@ const refused: [string, string, RegExp][] = [
   ["a file cut short", backup().slice(0, -40), /damaged, incomplete/],
   ["JSON from elsewhere", `{"version": 1}`, /not from Superarc/],
   ["JSON that is not an object", "null", /not from Superarc/],
-  ["a newer format, without listing its other differences", changed((f) => { f.version = 2; f.extra = []; }), /newer version/],
+  ["a newer format, without listing its other differences", changed((f) => { f.version = 3; f.extra = []; }), /newer version/],
   ["an unknown kind", changed((f) => (f.kind = "copy")), /^kind: /],
   ["one id used twice", changed((f) => (f.records[1].id = f.records[0].id)), /appears twice/],
   ["a field this version does not know", changed((f) => (f.records[0].secret = 1)), /secret/],
