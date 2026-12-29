@@ -13,6 +13,13 @@ export const places = {
   wide: [0, 1 / 3, 2 / 3, 1],
 } as const;
 
+/** One piece of the curve, from `a` to `b`. */
+export function piece(a: number, b: number): string {
+  const point = (u: number) => `${(100 * u).toFixed(2)} ${(100 - 100 * height(u)).toFixed(2)}`;
+  const parts = Math.max(1, Math.ceil((b - a) * 60));
+  return "M" + Array.from({ length: parts + 1 }, (_, i) => point(a + ((b - a) * i) / parts)).join("L");
+}
+
 export interface Stroke {
   d: string;
   /** 0 is a faint dot, "not shown". 1 is the firm line, "shown". */
@@ -31,11 +38,6 @@ export function strokes(from: number, to: number, box: { width: number; height: 
     lengths.push(lengths[i - 1]! + Math.hypot(box.width / steps, rise));
   }
   const at = (length: number) => lengths.findIndex((l) => l >= length) / steps;
-  const point = (u: number) => `${(100 * u).toFixed(2)} ${(100 - 100 * height(u)).toFixed(2)}`;
-  const line = (a: number, b: number) => {
-    const parts = Math.max(1, Math.ceil((b - a) * 60));
-    return "M" + Array.from({ length: parts + 1 }, (_, i) => point(a + ((b - a) * i) / parts)).join("L");
-  };
 
   const start = lengths[Math.round(from * steps)]!;
   const end = lengths[Math.round(to * steps)]!;
@@ -44,10 +46,10 @@ export function strokes(from: number, to: number, box: { width: number; height: 
   for (let x = 0; x < end - 6; ) {
     const shown = Math.max(0, (x - start) / (end - start));
     const length = 30 * shown ** 1.6;
-    const d = line(at(x), at(Math.min(x + length, end)));
+    const d = piece(at(x), at(Math.min(x + length, end)));
     if (shown === 0) dots += d;
     else result.push({ d, shown });
     x += length + 9.5 - 2.5 * shown;
   }
-  return [{ d: dots, shown: 0 }, ...result, { d: line(to, 1), shown: 1 }];
+  return [{ d: dots, shown: 0 }, ...result, { d: piece(to, 1), shown: 1 }];
 }

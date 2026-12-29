@@ -1,9 +1,9 @@
 // The speed budget. It runs in Chromium only, because the other browsers can neither slow down on demand nor report all of this.
 import { gzipSync } from "node:zlib";
 import { expect, test, type Page } from "@playwright/test";
-import { writeFile } from "../src/core/index.ts";
+import { writeFile, type SavedRecord } from "../src/core/index.ts";
 import { sampleRecords } from "../test/helpers.ts";
-import { button, mark, openFile, setUp, skills } from "./helpers.ts";
+import { button, comparison, mark, openFile, setUp, skills, twoReviews } from "./helpers.ts";
 
 /**
  * Two devices. The connections are two that Lighthouse uses, slowed down the way it does in a real browser:
@@ -35,7 +35,7 @@ type Device = (typeof devices)[number];
  */
 const layoutShiftBudget = 0.002;
 /** Compressed script on first load, in kB of 1000 bytes. */
-const scriptBudget = 101;
+const scriptBudget = 106;
 
 interface Measured {
   contentMs: number;
@@ -89,7 +89,7 @@ async function load(page: Page, address: string): Promise<Measured & { usableMs:
   await page.goto(address, { waitUntil: "commit" });
   // On the first page, a file can be opened as soon as the saved data has been read. That is the last thing to work.
   const usable = await page.waitForFunction(
-    (first) => document.querySelector(first ? "input[type=file]:enabled" : ".mark-control input:enabled") && performance.now(),
+    (first) => document.querySelector(first ? "input[type=file]:enabled" : ".mark-control :is(input, button):enabled") && performance.now(),
     address === "",
   );
   const usableMs = Number(await usable.jsonValue());
@@ -105,9 +105,10 @@ function median(values: number[]): number {
 }
 
 /** Fills the list on the first page. */
-async function importSamples(page: Page) {
-  await openFile(page, "Open a file", writeFile("backup", sampleRecords(), new Date()));
-  await expect(page.locator(".reviews > li")).toHaveCount(3);
+async function importRecords(page: Page, records: SavedRecord[], rows: number) {
+  await page.goto("");
+  await openFile(page, "Open a file", writeFile("backup", records, new Date()));
+  await expect(page.locator(".reviews > li")).toHaveCount(rows);
 }
 
 /** Sets up a review and opens the first skill. Returns its address. */
@@ -141,15 +142,13 @@ test("the script on first load stays small", async ({ page }) => {
 for (const device of devices) {
   const { budget } = device;
 
-  for (const visit of ["nothing saved", "saved data", "a skill"]) {
+  for (const visit of ["nothing saved", "saved data", "a skill", "a comparison"]) {
     test(`${device.name}, ${visit}: the page appears in time and stays in place`, async ({ page, context }) => {
-      if (visit === "saved data") {
-        await page.goto("");
-        await importSamples(page);
-      }
-      // Goes on with a skill, which the build cannot write into the page. It shows up once the script has run.
-      const address = visit === "a skill" ? await openSkill(page) : "";
-      const [contentBudget, usableBudget] = visit === "a skill" ? [budget.skillMs, budget.skillMs] : [budget.contentMs, budget.usableMs];
+      if (visit === "saved data") await importRecords(page, sampleRecords(), 3);
+      if (visit === "a comparison") await importRecords(page, twoReviews(), 5);
+      // The build cannot write a skill or a comparison into the page. They show up once the script has run.
+      const address = visit === "a skill" ? await openSkill(page) : visit === "a comparison" ? comparison : "";
+      const [contentBudget, usableBudget] = address ? [budget.skillMs, budget.skillMs] : [budget.contentMs, budget.usableMs];
       const loads: Awaited<ReturnType<typeof load>>[] = [];
       for (let i = 0; i < 5; i++) {
         const tab = await context.newPage();
@@ -214,6 +213,38 @@ for (const device of devices) {
     // The slowest response of the middle round, so that one hiccup of the test machine does not fail the check.
     report(`Slowest tap, ${device.name}`, `${median(taps)} of ${budget.tapMs} ms (rounds: ${taps.join(", ")})`);
     report(`Slowest key press, ${device.name}`, `${median(keys)} of ${budget.keyMs} ms (rounds: ${keys.join(", ")})`);
+    expect.soft(median(taps)).toBeLessThanOrEqual(budget.tapMs);
+    expect.soft(median(keys)).toBeLessThanOrEqual(budget.keyMs);
+  });
+
+  test(`${device.name}: the comparison and the focus skills respond quickly`, async ({ page }) => {
+    await importRecords(page, twoReviews(), 5);
+    await page.goto(comparison);
+    await setProcessor(page, device);
+    const taps: number[] = [];
+    const keys: number[] = [];
+    for (let i = 0; i < 3; i++) {
+      for (const at of [2, 4, 1]) {
+        await skills(page).nth(at).tap();
+        await expect(skills(page).nth(at)).toHaveAttribute("aria-pressed", "true");
+        await page.waitForTimeout(700);
+      }
+      await page.locator(".over-time summary").tap();
+      await page.locator(".over-time summary").tap();
+      await button(page, "Choose focus skills").tap();
+      await page.waitForTimeout(700);
+      await page.locator(".focus-choice").nth(1).tap();
+      await page.getByLabel("First step").tap();
+      await page.keyboard.type("A few words");
+      await page.locator(".focus-choice").nth(1).tap();
+      await button(page, "Back").tap();
+      await page.waitForTimeout(700);
+      const responses = await page.evaluate(() => window.measured.responses.splice(0));
+      taps.push(Math.max(16, ...responses.filter((r) => !r.key).map((r) => r.ms)));
+      keys.push(Math.max(16, ...responses.filter((r) => r.key).map((r) => r.ms)));
+    }
+    report(`Slowest tap on the comparison, ${device.name}`, `${median(taps)} of ${budget.tapMs} ms (rounds: ${taps.join(", ")})`);
+    report(`Slowest key press on the focus skills, ${device.name}`, `${median(keys)} of ${budget.keyMs} ms (rounds: ${keys.join(", ")})`);
     expect.soft(median(taps)).toBeLessThanOrEqual(budget.tapMs);
     expect.soft(median(keys)).toBeLessThanOrEqual(budget.keyMs);
   });

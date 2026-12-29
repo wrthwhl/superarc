@@ -31,13 +31,17 @@ export function MarkBadge({ id, size }: { id: MarkId; size?: number }) {
   );
 }
 
-/** The skills of an assessment, as a row of buttons. The chosen one scrolls into view on a phone. */
+/** The skills of a review, as a row of buttons. The chosen one scrolls into view on a phone. */
 export function SkillButtons(props: {
   skills: {
     id: string;
     name: string;
-    /** The mark, once there is one */
-    mark: Scale["marks"][number] | undefined;
+    /** The mark, once there is one. In the comparison both, when they differ */
+    marks: Scale["marks"];
+    /** Without weight, the button steps back: nothing marked yet, or nothing to talk about. */
+    weight: boolean;
+    /** Read out after the name */
+    says: string;
     /** Whether one of its behaviours has a mark of its own */
     differs: boolean;
   }[];
@@ -58,20 +62,20 @@ export function SkillButtons(props: {
 
   return (
     <div className="skill-buttons" role="group" aria-label="Skills" ref={row}>
-      {skills.map(({ id, name, mark, differs }) => (
+      {skills.map(({ id, name, marks, weight, says, differs }) => (
         <Travels key={id} name={id}>
           <button
             type="button"
             className="skill-button"
             aria-pressed={id === value}
-            data-marked={mark !== undefined || undefined}
+            data-weight={weight || undefined}
             onClick={() => onChange(id)}
           >
-            {mark && hasLook(mark.id) && <MarkIcon id={mark.id} size={18} />}
+            {marks.map(({ id }) => hasLook(id) && <MarkIcon key={id} id={id} size={18} />)}
             <span>{name}</span>
             {differs && <DiffersIcon size={18} />}
             <span className="sr-only">
-              {differs && ", a behaviour differs"}, {mark?.name ?? "not marked yet"}
+              {differs && ", a behaviour differs"}, {says}
             </span>
           </button>
         </Travels>

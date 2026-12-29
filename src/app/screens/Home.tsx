@@ -3,7 +3,7 @@ import { areBothOpen, isHidden, otherSide, writeFile, type AssessmentRecord, typ
 import { MarkIcon } from "../design/icons.tsx";
 import { hasLook } from "../design/looks.ts";
 import { saveFile } from "../files.ts";
-import { capital, count, namesOf, newAssessment, otherOf, profileFor, reviewsOf, today, waitsFor } from "../review.ts";
+import { capital, count, dayOf, monthOf, namesOf, newAssessment, otherOf, profileFor, reviewsOf, today, waitsFor } from "../review.ts";
 import { addressOf, type Go } from "../routes.ts";
 import { askToKeep, type Records } from "../useRecords.ts";
 import { MainButton, OpenFile, Page, RoleAndLevel, Say } from "./parts.tsx";
@@ -46,9 +46,16 @@ export function Home({ profiles, records, go }: { profiles: Profile[]; records: 
               {focus.map((record) => (
                 <li key={record.id}>
                   <div>
-                    <b>{record.focus.person}</b>
-                    <span>Focus skills, {record.focus.date}</span>
+                    <b>
+                      <a href={addressOf({ page: "start", id: record.id })}>{record.focus.person}</a>
+                    </b>
+                    <span>Focus skills, {monthOf(record.focus.date)}</span>
                   </div>
+                  <span>
+                    {record.focus.followUp
+                      ? `You talk again on ${dayOf(record.focus.followUp)}`
+                      : record.focus.skills.map((s) => record.wording.skills.find((w) => w.id === s.skillId)!.name).join(", ")}
+                  </span>
                   <Delete what={`the focus skills of ${record.focus.person}`} id={record.id} records={records} />
                 </li>
               ))}
@@ -89,7 +96,7 @@ function Review(props: { record: AssessmentRecord; saved: SavedRecord[]; profile
       : draft
         ? `${assessment.marks.length} of ${profile?.requirements.length ?? "?"} marked${by === "lead" && lead ? ` by ${lead}` : ""}${otherIsDone ? `. ${capital(other)} has finished` : ""}`
         : areBothOpen(record, saved)
-          ? "Both finished"
+          ? `Both finished, ${monthOf(assessment.date)}`
           : "Finished";
   // Someone cannot go on marking with a profile that is gone. What is finished stays readable.
   const open = !waits && (profile !== undefined || (!draft && !hidden));

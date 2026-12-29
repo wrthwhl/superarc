@@ -1,6 +1,6 @@
 # Superarc
 
-A design for a tool that helps a team grow through competency-based feedback. The name is a working name. A person and their lead can already mark all skills of a profile, each alone, and open both views once both are finished. The screens for comparing the two and choosing focus skills come next. See [Marking](#marking) and [Code](#code).
+A design for a tool that helps a team grow through competency-based feedback. The name is a working name. A person and their lead can already go through a whole review: each marks all skills alone, then they compare both views and agree on what to work on. The view of someone's growth over many reviews and the light assessment come next. See [Marking](#marking), [Comparing](#comparing) and [Code](#code).
 
 The name stands for the aim: growth that compounds, because each round of feedback builds on the last.
 
@@ -110,14 +110,14 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 * `parseProfile` and `parseAssessment` check data from a file and list every problem at once.
 * `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
 * `gapToTarget` gives the steps from each mark to the target of a level. A mark above the target stays as it is.
-* `isHidden` says whether an assessment from the other person must stay hidden for now, and `areBothOpen` whether both are finished.
+* `isHidden` says whether an assessment from the other person must stay hidden for now, `pairOf` finds both sides of a review once both are open, and `earlierPairs` the person's reviews before it.
 * `setMark`, `setNote`, `pick` and `finish` are everything that can happen to an assessment while someone marks. Each returns a changed copy.
 * `localizeProfile` gives a profile with the names for a reader's language. See [Catalogue files](#catalogue-files).
 * `writeFile`, `readFile` and `importFile` handle the export files. See [Saved data](#saved-data).
 
 An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed. A picked behaviour stores the skill and behaviour id, plus the behaviour's text as it read on the day. Rewording a behaviour therefore never breaks it, and it still shows what was judged.
 
-`src/app/` is the web app: React on top of the core, built with [Vite](https://vite.dev). The build includes every profile in `docs/profiles/`, and the core checks each one when the page loads. The app has no server, and a browser test fails if the page contacts any other host. `App.tsx` decides which page an address may show, and `review.ts` holds what the pages know about a review. The pages are in `src/app/screens/`.
+`src/app/` is the web app: React on top of the core, built with [Vite](https://vite.dev). The build includes every profile in `docs/profiles/`, checks each one with the core, and leaves out what no screen shows, such as the sources. The app has no server, and a browser test fails if the page contacts any other host. `App.tsx` decides which page an address may show, and `review.ts` holds what the pages know about a review. The pages are in `src/app/screens/`.
 
 With Node 22.18 or later, run `npm install`, then:
 
@@ -160,7 +160,34 @@ A lead sets up a review and sends the person a link. Each marks alone. After the
 
 **When both use one browser,** they take turns. Whoever finishes first is closed to the other, also with the Back button. Someone who wants to look will find a way, for example in a backup. The app keeps honest people from seeing something by accident.
 
-The page that shows both views side by side is a simple list until the comparison is built.
+## Comparing
+
+![The comparison and the focus skills on a computer](docs/design/comparison-desktop.webp)
+
+[The same on a phone](docs/design/comparison-phone.webp)
+
+Once both views are open, the two look at them together, at one screen. The skill they see most differently comes first. After the conversation they choose one to three focus skills, and the other person gets a file with the result.
+
+| Decision | Why |
+|---|---|
+| Differences come first, the largest at the top | They are the reason to talk. Skills with the same view are still there, one tap away |
+| Both first marks stay as they are. There is no field for a mark the two agree on | An agreed mark would replace two honest views by one that was negotiated |
+| The cards are neutral, and the colour of a mark appears only in its badge | A whole card in a mark's colour looks like a verdict on the person |
+| Nobody is red or green, and the text takes no side | Neither view is the right one |
+| Earlier marks, notes and picked behaviours show here, and not while marking | Here they help to see what came up again. While marking they would pull the new mark towards the old one |
+| The notes of earlier reviews are folded away under "Over time" | The conversation is about now |
+| A focus skill needs a first step and at least one behaviour | Without them it is a wish, and there is nothing to look at in the next review |
+| What someone picked out as a focus is already ticked | It has just been the topic |
+| If time ran out, one date can be set for the skills that are left | More would be a calendar. It shows on the result and in the list, and nobody gets a reminder |
+
+**What each of the two sees.** Once both views are open, everything in them is, including the notes. The question before opening says so. There is one exception: with two browsers, words that the person did not tick for the hand-over never reach their lead. They show only in that person's own browser, and the app says so when it saves the result. A lead's words go into the person's file as a whole, because the two have read them together.
+
+**Not settled yet, and easy to change:**
+
+* *Who may open the full page "Over time", and when.* It does not exist yet. The comparison shows one skill at a time, for up to four earlier reviews. `earlierPairs` in the core decides which reviews count, `OverTime.tsx` how many show.
+* *Whether marks on single behaviours stay for good.* They show in three places here: in the card, as a sign on the skill's button, and in `OverTime.tsx`.
+* *Marking again after the conversation* waits for a server. With files, it would mean sending two more.
+
 
 ## Speed and browsers
 
@@ -173,23 +200,27 @@ The check also fails when the app goes over this budget:
 | Main content of the first page visible | 800 ms | 720 to 740 ms | 220 ms | 180 to 200 ms |
 | Controls of the first page work | 1,550 ms | 1,410 to 1,470 ms | 340 ms | 310 to 320 ms |
 | A skill, opened by its address | 1,650 ms | 1,500 to 1,560 ms | 360 ms | 320 to 350 ms |
+| A comparison, opened by its address | 1,650 ms | 1,540 to 1,580 ms | 360 ms | 330 to 340 ms |
 | Response to a key press while marking | 48 ms | 32 to 40 ms | 24 ms | 16 ms |
 | Response to a tap while marking | 100 ms | 72 to 80 ms | 48 ms | 40 ms |
+| Response to a tap on the comparison and the focus skills | 100 ms | 64 to 80 ms | 48 ms | 32 to 40 ms |
 | Layout shift score while loading | 0.002 | below 0.001 | 0.002 | below 0.001 |
-| Compressed script on first load | 101 kB | 100 kB | 101 kB | 100 kB |
+| Compressed script on first load | 106 kB | 106 kB | 106 kB | 106 kB |
 
-Measured in two runs on GitHub's machines on 29 December 2026. For comparison, Google calls a page good when the main content is visible within [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds), it responds within 200 ms and its layout shift stays below 0.1.
+Measured on 29 December 2026, in two runs on GitHub's machines. The comparison was measured in a cloud container with similar speed. For comparison, Google calls a page good when the main content is visible within [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds), it responds within 200 ms and its layout shift stays below 0.1.
 
 The limits are a little above what is measured, so that they catch a small step back and not only a large one. Lower them whenever the app gets faster.
 
 **What moved with the marking screens, on 29 December 2026.** The script grew by 14 kB, because the app now holds its real screens and the design system. The first page still keeps its old limits. Taps and keys used to be measured on a checkbox. Now they are measured where people spend their time: choosing a mark, picking a behaviour, writing a note and changing the skill. That is more work per tap, so those limits had to rise, on the modern device only for keys and by one step of the browser's clock, 8 ms. A tap during a page change takes two frames more. The test waits until the movement has ended. The limit for layout shift went from 0.001 to 0.002, because the app now loads typefaces.
 
+**What moved with the comparison, on the same day.** The script grew by 5 kB, for the comparison, the earlier reviews, the focus skills and the result. It would have been more, but the build now checks the catalogue, so the browser does not have to, and leaves out what no screen shows. No limit for time had to rise.
+
 * **Both devices are simulated.** The slow phone has a processor slowed down four times and a slow 4G connection, the modern device has the full speed of the test machine and a fast 4G connection. The [numbers are Lighthouse's](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/models/trace/lantern/simulation/Constants.ts). Times are the middle one of five loads.
 * **A tap has a floor of 32 ms** in the test browser, also where the app does nothing at all. So the limit for taps is one or two frames above that, and the one for keys shows best how fast the app itself is.
-* **Loading is tested three times:** with nothing saved, with saved data, and going on with a skill. Saved data is read after the page has started, so it can push content around. The page therefore remembers how many reviews there were and keeps their place free. A skill cannot be in the HTML file, so it shows up only once the script has run, and has a limit of its own.
+* **Loading is tested four times:** with nothing saved, with saved data, going on with a skill, and opening a comparison. Saved data is read after the page has started, so it can push content around. The page therefore remembers how many reviews there were and keeps their place free. A skill or a comparison cannot be in the HTML file, so it shows up only once the script has run, and has a limit of its own.
 * **The build writes the page into the HTML file.** The content is there before any script has run. React takes the page over later. Until then, whatever would be lost is disabled: choosing a role or level, and opening a file. A name typed that early is kept. This helps only what is the same for everyone: whatever depends on saved data still waits for the script, which is why "Controls work" has a limit of its own.
 * **The script and the styles are in the HTML file too,** the script after the content, which saves the round trip of asking for them. The build stops if either no longer fits into one file.
-* **What is left is mostly React,** 67 of the 100 kB. The data checks use the small edition of [Zod](https://zod.dev/packages/mini), which saves 15 kB.
+* **What is left is mostly React,** 67 of the 106 kB. The data checks use the small edition of [Zod](https://zod.dev/packages/mini), which saves 15 kB.
 * **Movement has limits too,** for the longest frame, in `e2e/frames.spec.ts`. These tests also run alone, because a busy machine drops frames of its own.
 
 The budget is at the top of `e2e/speed.spec.ts`.
@@ -203,7 +234,7 @@ Everything a person saves stays in their browser, in IndexedDB. A record is one 
 | File | For | Holds |
 |---|---|---|
 | Backup | Oneself | Every record in this browser |
-| Hand-over | The other person | One finished assessment: its marks, strengths, focuses and behaviours that differ. Written words only if the sender ticks them, one by one |
+| Hand-over | The other person | One finished assessment: its marks, strengths, focuses and behaviours that differ. Written words only if the sender ticks them, one by one. After the conversation, both assessments and the focus skills |
 
 With a single file, someone could hand over all their data without noticing. No words are ticked at the start. When a note stays out, so does the wording of a skill that only this note mentioned.
 
@@ -214,12 +245,12 @@ The files are JSON:
 | Field | Content |
 |---|---|
 | `format` | Always `superarc` |
-| `version` | Version of the file format, now 2. Files of version 1 still open: a flag becomes a picked behaviour. What an earlier version of the app saved is converted in the same way |
+| `version` | Version of the file format, now 3. Older files still open. Version 2 lacked these three fields of focus skills. In version 1, a flag becomes a picked behaviour. What an earlier version of the app saved is converted in the same way |
 | `kind` | `backup` or `hand-over` |
 | `exportedAt` | Date and time in UTC |
-| `records` | A list. Each has an `id`, a `type`, an `assessment` or a `focus`, and its `wording`. `draft` marks an assessment that is not finished. A backup can hold one, a hand-over cannot |
+| `records` | A list. Each has an `id`, a `type`, an `assessment` or a `focus`, and its `wording`. `draft` marks an assessment that is not finished. A backup can hold one, a hand-over cannot. Focus skills name the two `assessments` they came from, the time of the last change in `changedAt`, and can have a `followUp` date |
 
-**An import never replaces a saved record.** It adds what is new and names the records that are already there with other content. A hand-over can hold fewer notes than the original, so replacing could delete some. To take the file's version, delete the saved record first. A file with any problem is refused as a whole.
+**An import never replaces what someone wrote in this browser.** It adds what is new and names the records that are already there with other content. A hand-over can hold fewer notes than the original, so replacing could delete some. Someone's own assessment that comes back with the result, and only lacks words they kept, counts as already there. What came from the other person is replaced only by a later file with more words, or by focus skills that the two changed afterwards (`changedAt`). To take the file's version, delete the saved record first. A file with any problem is refused as a whole.
 
 **The other person's marks stay hidden until you have finished too,** so that neither of you influences the other. The page says that a received assessment is there and which skills it marks. It shows no marks, picked behaviours or notes, because those hint at the marks.
 
@@ -232,6 +263,7 @@ The files are JSON:
 
 * Files are not encrypted. Anyone who has one can read it, also outside the app and before marking. A backup includes hidden marks too.
 * Anyone who uses the same browser profile can see what is saved there.
+* People are told apart by their name only. A lead of two people called Robin has to give them different names, or the earlier reviews of one show up with the other.
 * Browsers may delete a site's data to free space or after a long time without a visit. Once there is something to keep, the app asks the browser to keep the data, and it shows the answer and the date of the last backup. A browser may refuse.
 
 **Changes are saved while you mark,** a moment after the last one. IndexedDB takes a little time, and a page that closes does not get it. So whatever is still on its way then goes into `localStorage`, which is instant, and is saved on the next visit.
@@ -253,13 +285,14 @@ A browser test exports a backup, imports it into an empty browser and checks tha
 * **Each person has a colour, a shape and a letter:** petrol in a circle, mauve in a diamond. Some colour-blind people cannot tell the two colours apart, so always show all three.
 * `tokens.css` holds every colour, typeface, size and duration, with the light and dark value of a colour side by side. Start there to change the look.
 * `MarkControl.tsx` and `mark-control.css` are the control. `swell.ts` draws the swelling line, and the numbers at its top set how it feels. Names and phrases come from the catalogue. The names have to stay short, and a browser test fails if one covers the line or another name.
+* `CompareCurve.tsx` puts two people on the same line. It draws the way between them in both colours, and small tags show where each stood last time. From skill to skill, their badges walk along the line.
 * `BehaviourList.tsx` lists the behaviours. Each has two quiet buttons, because most stay untouched: a pin for a strength or a focus, and "Differs" for a mark of its own.
 * `transitions.tsx` moves what two pages share, such as a name, a skill or the main button, from its old place to its new one.
 * `components.tsx` and `components.css` hold the rest: the stage in the colours of a mark, labels, badges, buttons and the row of skills.
 
 The marks are real radio buttons, so keyboard, screen readers and voice control work without extra code. Only the up and down arrows are changed, because up has to lead to the higher mark. With reduced motion switched on in the system, nothing moves, and the ring appears at once.
 
-**The browser does the layout and most of the movement.** CSS computes the curve with its own `exp()` function, so the chosen point travels along the line without any script. The light and dark colours and the layout by available width are also plain CSS. Only the swelling line needs JavaScript, and it measures the curve only while it moves. The browser tests check that no name covers the line and no explanation covers a name at four widths, that contrast is high enough on every stage in both themes, and that the colour change and the swelling line miss no frame, or at most one in a row on a processor slowed down four times.
+**The browser does the layout and most of the movement.** CSS computes the curve with its own `exp()` function, so the chosen point travels along the line without any script. The light and dark colours and the layout by available width are also plain CSS. Only the swelling line needs JavaScript, and it measures the curve only while it moves. The browser tests check that no name covers the line and no explanation covers a name at four widths, also for every combination of two people's marks now and last time, that contrast is high enough on every stage in both themes, and that the colour change, the swelling line and the two people walking along it miss no frame, or at most one in a row on a processor slowed down four times.
 
 **Lines stay where they are when the typefaces arrive.** Until then, fonts that most systems have stand in, stretched in `fonts.css` to the same width and height.
 
@@ -315,5 +348,6 @@ The first agent feature flags a mark that its note does not support. To test it,
 ## To review later
 
 * Whether marks and comments on single behaviours earn their place, once people have used them. See [Marking](#marking).
+* Who may open the full "Over time" page, and when. See [Comparing](#comparing).
 * Whether to tell a lead, before they write, that their notes open to the person.
 * Mapping skills to ESCO.

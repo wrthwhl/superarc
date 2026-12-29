@@ -39,6 +39,50 @@
     padding: 0;
     justify-content: center;
   }
+  .views {
+    padding: 3px;
+    display: inline-flex;
+    gap: 4px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-full);
+    background: var(--surface-muted);
+  }
+  .views button {
+    min-block-size: var(--touch);
+    padding-inline: 18px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 0;
+    border-radius: var(--radius-full);
+    background: none;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--ink-secondary);
+    cursor: pointer;
+  }
+  .views button:hover:enabled {
+    color: var(--ink);
+  }
+  .views button:disabled {
+    color: var(--ink-muted);
+    cursor: default;
+  }
+  .views button[aria-current] {
+    background: var(--ink);
+    color: var(--bg);
+    cursor: default;
+  }
+  @media (width >= 43rem) {
+    .masthead:has(.views) {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+    }
+    .masthead:has(.views) .masthead-buttons {
+      justify-self: end;
+    }
+  }
   .brand {
     min-inline-size: 0;
     min-block-size: var(--touch);
@@ -69,6 +113,10 @@
   .brand-context {
     font: 400 var(--text-label) / 1.3 var(--font-label);
     color: var(--ink-muted);
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
   }
 
   /* Two sheets */
@@ -180,6 +228,11 @@
   .stage-top {
     min-block-size: 32px;
   }
+  .stage-top > .label,
+  .stage-top .who {
+    min-inline-size: 0;
+    overflow-wrap: anywhere;
+  }
   .stage-top .button-quiet {
     margin-block: -8px;
   }
@@ -212,7 +265,7 @@
   .say {
     margin: -46px 0 14px calc(50% + 34px);
   }
-  .say h1 {
+  .say :is(h1, .say-word) {
     inline-size: fit-content;
     max-inline-size: 100%;
     margin: 0;
@@ -223,7 +276,7 @@
   .person-name {
     display: inline-block;
   }
-  .say p {
+  .say p:not(.say-word) {
     margin: 12px 0 0;
     line-height: 1.4;
     color: var(--stage-muted);
@@ -313,7 +366,6 @@
   .cards,
   .four-marks ul,
   .ticks,
-  .written,
   .targets {
     margin: 0;
     padding: 0;
@@ -406,11 +458,6 @@
     border-style: dashed;
     background: none;
   }
-  /* The two people stay below each other from card to card. */
-  .cards[data-both] li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) repeat(2, 9.5rem);
-  }
   .cards li > :first-child {
     flex: 1;
     min-inline-size: 12ch;
@@ -435,6 +482,152 @@
   }
   .cards small span {
     gap: 5px;
+  }
+
+  .cards .focus-choice {
+    min-inline-size: 0;
+    padding: 0;
+  }
+  .cards .focus-choice:has(:checked) {
+    border-color: var(--stage-ink);
+    box-shadow: inset 0 0 0 1px var(--stage-ink);
+  }
+  .cards .focus-choice:has(:focus-visible) {
+    outline: 3px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+  .focus-choice label {
+    min-block-size: 50px;
+    padding: 6px 14px;
+    display: flex;
+    flex-wrap: wrap; /* only for a long word on a very small phone */
+    align-items: center;
+    gap: 4px 13px;
+    cursor: pointer;
+  }
+  .focus-choice:has(:disabled) label {
+    cursor: default;
+  }
+  .focus-choice:has(:disabled) b {
+    color: var(--stage-muted);
+  }
+  .focus-choice input {
+    flex: none;
+    inline-size: 22px;
+    block-size: 22px;
+    margin: 0;
+    outline: none;
+    accent-color: var(--stage-ink);
+  }
+  .focus-choice b {
+    flex: 1;
+    line-height: 1.2;
+  }
+  .focus-choice label > span,
+  .focus-choice label > span > span:not(.sr-only) {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .focus-choice label > span {
+    margin-inline-start: auto;
+    gap: 16px;
+  }
+
+  #focus {
+    display: grid;
+    gap: 18px;
+  }
+  .plan {
+    padding-block-end: 18px;
+    display: grid;
+    gap: 14px;
+    border-block-end: 1px solid var(--border);
+  }
+  .plan:last-child {
+    padding: 0;
+    border: 0;
+  }
+  .side-words .plan h2 {
+    margin: 0;
+    font: 550 1.4rem / 1.15 var(--font-display);
+    letter-spacing: -0.02em;
+  }
+  .plan .field,
+  .follow-up .field {
+    margin-block-start: 7px;
+  }
+  .plan .ticks {
+    margin-block-start: 7px;
+  }
+  .plan summary {
+    list-style: none;
+  }
+  .plan summary::-webkit-details-marker {
+    display: none;
+  }
+  .follow-up .field {
+    inline-size: fit-content;
+    min-block-size: var(--touch);
+  }
+  .missing {
+    margin: 7px 0 0;
+    font-size: var(--text-small);
+    font-weight: 600;
+  }
+  .field[aria-invalid] {
+    border-color: var(--ink);
+    border-width: 2px;
+  }
+
+  .agreed,
+  .agreed ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .agreed {
+    max-inline-size: 60ch;
+    margin-block-start: 10px;
+    display: grid;
+    gap: 18px;
+  }
+  .agreed > li {
+    padding-inline-start: 14px;
+    border-inline-start: 3px solid var(--stage-ink);
+    overflow-wrap: anywhere;
+  }
+  .agreed b {
+    font: 550 1.15rem / 1.25 var(--font-display);
+  }
+  .agreed p {
+    margin: 2px 0 6px;
+  }
+  .agreed ul {
+    font-size: 0.92rem;
+    line-height: 1.4;
+    color: var(--stage-muted);
+  }
+  .agreed ul li + li {
+    margin-block-start: 4px;
+  }
+
+  /* The main button stands beside the skills, and below everything on a narrow screen. */
+  .compare {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 14px;
+    align-items: start;
+  }
+  .compare > .sheets {
+    grid-area: 2 / 1 / 3 / 3;
+  }
+  .compare-next {
+    grid-area: 1 / 2;
+  }
+  .stage-words:has(.over-time) .mark-control {
+    margin-block: 0;
   }
 
   .four-marks li {
@@ -540,19 +733,12 @@
     margin: 0;
     accent-color: var(--ink);
   }
-  .ticks label > span,
-  .written li {
+  .ticks label > span {
     min-inline-size: 0;
     display: grid;
     gap: 3px;
   }
-  .written li {
-    padding-block: 10px;
-    border-block-start: 1px solid var(--border);
-    font-size: 0.95rem;
-    line-height: 1.35;
-  }
-  :is(.ticks, .written) q {
+  .ticks q {
     font: 400 1.02rem / 1.4 var(--font-display);
     overflow-wrap: anywhere;
   }
@@ -687,6 +873,14 @@
     .sheets {
       grid-template-columns: minmax(0, 1fr);
     }
+    .compare > .skill-buttons {
+      grid-column: 1 / 3;
+    }
+    .compare-next {
+      grid-area: 3 / 1 / 4 / 3;
+      margin-block-start: 14px;
+      justify-self: end;
+    }
   }
   @media (width < 43rem) {
     /* Whatever takes the focus must not hide behind the buttons at the bottom. */
@@ -700,9 +894,31 @@
     .stage {
       border-radius: var(--radius-m);
     }
-    .brand-context,
+    .brand .brand-context,
     .wide-only {
       display: none;
+    }
+    .masthead {
+      flex-wrap: wrap;
+    }
+    .views {
+      order: 1;
+      inline-size: 100%;
+    }
+    .views button {
+      flex: 1;
+      padding-inline: 12px;
+    }
+    .compare .stage-top {
+      margin-block-end: 6px;
+    }
+    .compare-next {
+      justify-self: stretch;
+    }
+    .compare-next .button {
+      inline-size: 100%;
+      min-block-size: 52px;
+      justify-content: center;
     }
     .say {
       margin: -6px 0 6px;
@@ -741,12 +957,6 @@
     .your-data,
     .colophon {
       padding-inline: 2px;
-    }
-    .cards[data-both] li {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-    .cards[data-both] li > :first-child {
-      grid-column: 1 / -1;
     }
     /* Always within reach of the thumb */
     .side-footer {

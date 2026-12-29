@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import { behavioursAt, parseProfile } from "../src/core/index.ts";
-import { button, download, mark, markRest, openFile, setUp, skills } from "./helpers.ts";
+import { button, download, mark, markRest, openFile, problemsOn, setUp, skills } from "./helpers.ts";
 
 const file = new URL("../docs/profiles/software-engineer.json", import.meta.url);
 const profile = parseProfile(JSON.parse(readFileSync(file, "utf8")));
@@ -91,7 +91,7 @@ test("a person follows the lead's link, marks alone, and hands over; the lead ma
   await button(page, "Start marking").click();
   await expect(page.getByText("Alex about Robin")).toBeVisible();
   await expect(page.getByRole("radio", { checked: true })).toHaveCount(0);
-  await expect(page.locator(".skill-button[data-marked]")).toHaveCount(0);
+  await expect(page.locator(".skill-button[data-weight]")).toHaveCount(0);
   await markRest(page);
   expect(await page.content()).not.toContain("Two authors");
 
@@ -105,11 +105,19 @@ test("a person follows the lead's link, marks alone, and hands over; the lead ma
   await button(page, "Finish").click();
   await button(page, "Open both").click();
 
-  await expect(title(page)).toHaveText("Open");
-  await expect(page.getByRole("listitem").filter({ hasText: first.name }).first()).toHaveText(/Robin: Aware.*Alex: Deliberate/);
-  await expect(page.getByText("Two authors said thanks")).toBeVisible();
-  await expect(page.getByText(`${first.name} · This one Intuitive`)).toBeVisible();
-  await expect(button(page, "Back")).toHaveCount(0);
+  // It opens with the skill they see most differently: Unaware and Deliberate.
+  await expect(title(page)).toHaveText(profile.requirements[2]!.skill.name);
+  await skills(page).filter({ hasText: first.name }).click();
+  await expect(title(page)).toHaveText(first.name);
+  const [robinsView, alexsView] = ["Robin", "Alex"].map((name) => page.getByRole("region", { name, exact: true }));
+  await expect(robinsView!.getByRole("heading")).toHaveText("Aware");
+  await expect(alexsView!.getByRole("heading")).toHaveText("Deliberate");
+  await expect(robinsView!).toContainText("Two authors said thanks");
+  await expect(robinsView!).toContainText(`${behaviours[1]!.text}Intuitive`);
+  // Both first marks stay as they are.
+  await page.goBack();
+  await expect(title(page)).not.toHaveText(last.name);
+  await expect(page.getByRole("radio")).toHaveCount(0);
   await page.getByRole("link", { name: "Superarc, all reviews" }).click();
   await expect(page.getByText("Both finished")).toBeVisible();
 });
@@ -290,7 +298,7 @@ for (const colorScheme of ["light", "dark"] as const) {
     await mark(page, "Aware").check();
     await button(page, `Pin: ${behaviours[0]!.text}`).click();
     await check("marking, pin");
-    await button(page, "Focus").click();
+    await page.getByRole("group", { name: "Pin this behaviour as" }).getByRole("button", { name: "Focus" }).click();
     await button(page, `Differs: ${behaviours[0]!.text}`).click();
     await check("marking, differs");
     await button(page, "Intuitive").click();
@@ -309,52 +317,8 @@ for (const colorScheme of ["light", "dark"] as const) {
     await markRest(page);
     await button(page, "Finish").click();
     await button(page, "Open both").click();
-    await expect(title(page)).toHaveText("Open");
-    await check("both open");
+    await expect(page.getByRole("region", { name: "Alex", exact: true })).toBeVisible();
+    await check("comparison, just opened");
     expect(problems).toEqual([]);
-  });
-}
-
-/** What sticks out sideways, and text with too little contrast (WCAG 2.2, 1.4.3). The marks on the stage have their own test. */
-function problemsOn(page: Page): Promise<string[]> {
-  return page.evaluate(async () => {
-    await Promise.all(document.getAnimations().map((a) => a.finished.catch(() => {})));
-    const context = new OffscreenCanvas(1, 1).getContext("2d", { willReadFrequently: true })!;
-    const pixel = (...colors: string[]) => {
-      context.clearRect(0, 0, 1, 1);
-      for (const color of colors) {
-        context.fillStyle = color;
-        context.fillRect(0, 0, 1, 1);
-      }
-      return [...context.getImageData(0, 0, 1, 1).data];
-    };
-    const luminance = (rgb: number[]) => {
-      const [r, g, b] = rgb.map((v) => (v / 255 <= 0.04045 ? v / 255 / 12.92 : ((v / 255 + 0.055) / 1.055) ** 2.4));
-      return 0.2126 * r! + 0.7152 * g! + 0.0722 * b!;
-    };
-    const grounds = (e: Element | null): string[] => {
-      // The circle or diamond of a person is drawn behind their letter.
-      if (e?.matches(".person")) return [getComputedStyle(e, "::before").backgroundColor];
-      const found: string[] = [];
-      for (; e; e = e.parentElement) {
-        const color = getComputedStyle(e).backgroundColor;
-        found.unshift(color);
-        if (pixel(color)[3] === 255) break;
-      }
-      return found;
-    };
-    const problems: string[] = [];
-    if (document.documentElement.scrollWidth > innerWidth) problems.push(`the page is ${document.documentElement.scrollWidth} px wide`);
-    const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
-    while (walker.nextNode()) {
-      const element = walker.currentNode.parentElement!;
-      const text = walker.currentNode.textContent!.trim();
-      if (!text || element.closest("script, style, noscript, .sr-only") || !element.checkVisibility({ opacityProperty: true, visibilityProperty: true })) continue;
-      const ground = grounds(element);
-      const [low, high] = [luminance(pixel(...ground, getComputedStyle(element).color)), luminance(pixel(...ground))].sort((a, b) => a - b);
-      const contrast = (high! + 0.05) / (low! + 0.05);
-      if (contrast < 4.5) problems.push(`"${text.slice(0, 40)}" has a contrast of ${contrast.toFixed(2)}`);
-    }
-    return problems;
   });
 }

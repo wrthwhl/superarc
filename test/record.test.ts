@@ -50,6 +50,7 @@ const broken: [string, (records: any[]) => void, RegExp][] = [
   ["a focus skill without a behaviour", (r) => (r[focus].focus.skills[0].behaviours = []), /skills\.0\.behaviours: /],
   ["a focus skill without a first step", (r) => (r[focus].focus.skills[0].firstStep = " "), /skills\.0\.firstStep: /],
   ["a focus skill chosen twice", (r) => r[focus].focus.skills.push(r[focus].focus.skills[0]), /testing appears twice/],
+  ["a follow-up before the conversation", (r) => (r[focus].focus.followUp = "2026-04-01"), /the follow-up is before/],
   ["a focus on an unknown behaviour", (r) => (r[focus].focus.skills[0].behaviours[0].behaviourId = "guesses"), /guesses .*no wording/],
 ];
 

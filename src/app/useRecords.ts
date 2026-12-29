@@ -1,14 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import {
   assessmentRecord,
+  focusRecord,
   importFile,
   InvalidDataError,
   parseRecords,
-  type AssessmentRecord,
   type ImportResult,
   type Profile,
   type SavedRecord,
 } from "../core/index.ts";
+import { focusDraftKey } from "./review.ts";
 import { browserStore } from "./browserStore.ts";
 
 // The only line to change when a server takes over.
@@ -22,7 +23,7 @@ export interface Records {
   /** What went wrong with saving or reading, one line each */
   problems: string[];
   /** Shows the change at once and saves it a moment later, so that typing does not write on every key. */
-  keep(record: AssessmentRecord, profile: Profile): void;
+  keep(record: SavedRecord, profile: Profile): void;
   remove(id: string): Promise<void>;
   importText(text: string): Promise<ImportResult>;
 }
@@ -93,14 +94,18 @@ export function useRecords(): Records {
         const at = before.findIndex((r) => r.id === record.id);
         return at < 0 ? [...before, record] : before.with(at, record);
       });
-      const { id, assessment, draft } = record;
       // Checked and trimmed only here. On the screen, a space at the end of a note stays while someone types.
-      waiting.current.set(id, () => assessmentRecord(id, assessment, profile, draft && "draft"));
+      waiting.current.set(record.id, () =>
+        record.type === "focus"
+          ? focusRecord(record.id, record.focus, profile)
+          : assessmentRecord(record.id, record.assessment, profile, record.draft && "draft"),
+      );
       clearTimeout(timer.current);
       timer.current = setTimeout(save, 300);
     }, [save]),
     remove: useCallback(async (id) => {
       waiting.current.delete(id);
+      localStorage.removeItem(focusDraftKey(id));
       await store.remove(id);
       await read();
     }, [read]),
