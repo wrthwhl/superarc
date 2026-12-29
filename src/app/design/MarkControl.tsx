@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useLayoutEffect,
   useId,
   useRef,
   useState,
@@ -70,7 +71,8 @@ export function MarkControl({ marks, value, onChange, label, target, autoFocus }
     if (autoFocus) root.current!.querySelector("input")!.focus({ preventScroll: true });
   }, []);
 
-  useEffect(() => {
+  // Before the page can be used: a quick Tab key gets here sooner than an ordinary effect.
+  useLayoutEffect(() => {
     const line = new Swell(swellPath.current!, () => currentCurve(root.current!, swellPath.current!));
     swell.current = line;
     const resized = new ResizeObserver(() => swellPath.current && line.draw());
