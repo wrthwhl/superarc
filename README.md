@@ -22,7 +22,7 @@ A shared catalogue of competencies, a profile per role and level, and regular as
 | Profile | What a role needs: basic requirements plus level-specific ones, each with a target mark |
 | Assessment | One person at one profile and level, one date, a mark per skill, optional behaviour flags and notes |
 | Focus skill | One of one to three skills to work on next: the skill, the behaviours to work on and one first step |
-| Proficiency scale | The ordered marks used to rate a skill. Version 1 has four: Unaware, Aware, Deliberate and Intuitive. They are based on the four stages of competence, but describe the moments when a behaviour mattered, not a lasting state of the person. The number and wording of marks can change |
+| Proficiency scale | The ordered marks used to rate a skill. Version 1 has four: Unaware, Aware, Deliberate and Intuitive. They are based on the four stages of competence, but describe the moments when a behaviour mattered, not a lasting state of the person. With the first two the behaviour was not shown, with the last two it was. The number and wording of marks can change |
 
 ## Flow
 
@@ -50,8 +50,8 @@ Example: domain Software delivery, skill Code review.
 | Makes clear which comments must be resolved before merging and which are only suggestions | All levels |
 | Checks that tests cover the changed behaviour and are well designed | All levels |
 | Responds to review requests within the team's agreed time | All levels |
-| Flags unnecessary complexity and features built for needs that may never arrive | Mid and up |
-| Spots failure cases that the author did not consider | Mid and up |
+| Flags unnecessary complexity and features built for needs that may never arrive | Medior and up |
+| Spots failure cases that the author did not consider | Medior and up |
 | Uses reviews to coach authors and to point to the team's standards | Senior and up |
 
 The generated profiles in [`docs/profiles/`](docs/profiles/) show this with targets per level.
@@ -111,6 +111,7 @@ It lives as plain files in the repo, with no graph database. The agent may link 
 * `compareAssessments` gives the difference per skill between a person's own assessment and their lead's. It refuses two different people.
 * `gapToTarget` gives the steps from each mark to the target of a level. A mark above the target stays as it is.
 * `isHidden` says whether an assessment from the other person must stay hidden for now.
+* `localizeProfile` gives a profile with the names for a reader's language. See [Catalogue files](#catalogue-files).
 * `writeFile`, `readFile` and `importFile` handle the export files. See [Saved data](#saved-data).
 
 An assessment stores mark ids with the id and version of their scale, so it stays readable when the scale changes. Marks from different versions are never mixed. A flag stores the skill and behaviour id, plus the behaviour's text as it read on the day. Rewording a behaviour therefore never breaks a flag, and the flag still shows what was judged.
@@ -201,6 +202,7 @@ The catalogue is written in [Pkl](https://pkl-lang.org), a typed configuration l
 
 * `catalogue/Catalogue.pkl` is the schema.
 * `catalogue/scales.pkl` holds the proficiency scale. Each scale has an id and a version.
+* `catalogue/levels.pkl` holds the levels that several profiles use.
 * `catalogue/skills.pkl` defines skills once, with their behaviours and the skills they build on. Several profiles can require the same skill.
 * `catalogue/profiles/` has one file per profile: its levels, its scale, and a target mark per skill and level.
 * `docs/profiles/` holds each profile as generated Markdown for people and JSON for the code. Do not edit them.
@@ -210,6 +212,14 @@ The build rejects a missing target, a target for an unknown level, a target that
 **Behaviour ids are permanent.** Saved assessments point to them. Reword a behaviour freely and keep its id, even if the id no longer echoes the text. If the meaning changes, add a behaviour with a new id. Never reuse an old id. The ids are short words, not numbers, so that a saved file is readable and nobody renumbers them when the order changes. No check catches a renamed id yet, so look for one in review.
 
 **Skills can build on other skills.** `foundations` in `skills.pkl` names them, and the JSON lists them as `buildsOn`. A profile need not include them. The links are a first draft, based on what the behaviours ask for: judging the tests in a review, for example, takes testing skill.
+
+**A name can differ by locale.** Every name has one default. A level can add others in `nameByLocale`, next to the name they replace. "Medior" is the default, and readers with American or British English see "Mid-level", because the word is little known there. The words are in `catalogue/levels.pkl`.
+
+* **The reader's first language decides.** The app takes it from the browser and looks for the language and region (`en-GB`), then the language alone (`en`), then the default. It ignores further languages: someone with Dutch first and American English second should see "Medior", since the default is a good name and not a missing translation. This is the language of the browser, not the place, so an American English browser in Amsterdam shows "Mid-level".
+* **Logic uses ids only.** `localizeProfile` replaces the names before anything is shown. A saved record keeps the name its author read, like the rest of its wording, so the other person may see that word instead of their own.
+* **The generated Markdown shows the default,** because a file has no reader's locale. The JSON holds all names.
+
+Why this form: the default stays a plain `name`, so code and files that know nothing of locales keep working. Translation files per language would suit a fully translated catalogue, but separate a word from its alternatives. A translation library would add weight to every visit for a lookup that `Intl.Locale` nearly does alone. Another text, such as a mark's meaning, can get the same treatment with a field like `meaningByLocale`, added in the schema, the core's check and `localizeProfile`.
 
 The example profiles describe an invented team. Their skills and behaviours are written in our own words from public sources, each listed on the skill and credited in [ATTRIBUTION.md](ATTRIBUTION.md). The sources do not endorse Superarc, and none of them defines the levels, the target marks or the links between skills.
 

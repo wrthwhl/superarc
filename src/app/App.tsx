@@ -1,12 +1,13 @@
 // A placeholder without any styling. It proves that the catalogue, the core and the build fit together.
 // The real screens replace it once a design is chosen.
 import type { Profile } from "../core/index.ts";
-import { profiles } from "./catalogue.ts";
 import { SavedData } from "./SavedData.tsx";
+import { useProfiles } from "./useProfiles.ts";
 
 const repository = "https://github.com/wrthwhl/superarc";
 
 export function App() {
+  const profiles = useProfiles();
   return (
     <main>
       <h1>Superarc</h1>
