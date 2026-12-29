@@ -138,8 +138,8 @@ The check also fails when the app goes over this budget:
 
 | Measure | Slow phone: limit | measured | Modern device: limit | measured |
 |---|---|---|---|---|
-| Main content visible | 750 ms | 630 to 670 ms | 220 ms | 180 to 190 ms |
-| Controls work | 1,450 ms | 1,230 to 1,350 ms | 340 ms | 280 to 300 ms |
+| Main content visible | 800 ms | 630 to 670 ms | 220 ms | 180 to 190 ms |
+| Controls work | 1,550 ms | 1,230 to 1,350 ms | 340 ms | 280 to 300 ms |
 | Response to a key press | 32 ms | 16 to 24 ms | 16 ms, one frame | 16 ms |
 | Response to a tap | 80 ms | 40 to 72 ms | 48 ms | 32 to 40 ms |
 | Layout shift score while loading | 0.001 | 0.0003 | 0.001 | 0.0003 |

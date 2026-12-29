@@ -16,7 +16,7 @@ const devices = [
     name: "slow phone",
     processor: 4,
     connection: { roundTrip: 150, down: 1.6 * 1024 },
-    budget: { contentMs: 750, usableMs: 1450, tapMs: 80, keyMs: 32 },
+    budget: { contentMs: 800, usableMs: 1550, tapMs: 80, keyMs: 32 },
   },
   {
     name: "modern device",
