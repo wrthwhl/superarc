@@ -36,7 +36,11 @@
       },
       {
         "id": "mid",
-        "name": "Medior"
+        "name": "Medior",
+        "nameByLocale": {
+          "en-US": "Mid-level",
+          "en-GB": "Mid-level"
+        }
       },
       {
         "id": "senior",
