@@ -1,5 +1,6 @@
 amends "../Catalogue.pkl"
 
+import "../levels.pkl" as shared
 import "../scales.pkl"
 import "../skills.pkl"
 
@@ -9,9 +10,9 @@ profile {
   note = skills.exampleNote
   scale = scales.fourStages
   levels {
-    new { id = "junior"; name = "Junior" }
-    new { id = "mid"; name = "Medior" }
-    new { id = "senior"; name = "Senior" }
+    shared.junior
+    shared.medior
+    shared.senior
   }
   requirements {
     new {

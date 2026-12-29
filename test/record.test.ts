@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { assessmentRecord, focusRecord, parseRecords, withOnly } from "../src/core/index.ts";
+import { assessmentRecord, focusRecord, localizeProfile, parseRecords, withOnly } from "../src/core/index.ts";
 import { assess, profileJson, rejects, sampleRecords, softwareEngineer } from "./helpers.ts";
 
 const json = (): any[] => JSON.parse(JSON.stringify(sampleRecords()));
@@ -11,10 +11,16 @@ test("a record carries the wording of its marks, level, skills and behaviours", 
   const codeReview = requirements.find((r) => r.skill.id === "code-review")!.skill;
 
   assert.deepEqual(wording, {
-    profile: { id, name, levels },
+    profile: { id, name, levels: levels.map(({ id, name }) => ({ id, name })) },
     scale,
     skills: [{ id: "code-review", name: codeReview.name, behaviours: codeReview.behaviours }],
   });
+});
+
+test("a record keeps the level name the person read, and still points to the level's id", () => {
+  const record = assessmentRecord(json()[0].id, assess("self", { testing: "mark-3" }), localizeProfile(softwareEngineer, "en-GB"));
+  assert.deepEqual(record.wording.profile.levels[1], { id: "mid", name: "Mid-level" });
+  assert.deepEqual(parseRecords([record]), [record]);
 });
 
 test("saved records are read back unchanged", () => {

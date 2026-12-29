@@ -42,13 +42,13 @@ export function parseRecords(data: unknown): SavedRecord[] {
   return parse(z.array(savedRecord), data, "saved data");
 }
 
-/** Pass the profile the person was rated with. Its present wording is saved along. */
+/** Pass the profile the person was rated with, as localizeProfile returned it for the reader. Its present wording is saved along. */
 export function assessmentRecord(id: string, assessment: Assessment, profile: Profile): SavedRecord {
   const record = { id, type: "assessment", assessment, wording: wordingFor(skillsRated(assessment), profile) };
   return parse(savedRecord, record, "assessment to save");
 }
 
-/** Pass the profile the focus skills were chosen from. Its present wording is saved along. */
+/** Pass the profile the focus skills were chosen from, as localizeProfile returned it for the reader. Its present wording is saved along. */
 export function focusRecord(id: string, focus: Focus, profile: Profile): SavedRecord {
   const record = { id, type: "focus", focus, wording: wordingFor(skillsInFocus(focus), profile) };
   return parse(savedRecord, record, "focus skills to save");
@@ -88,7 +88,7 @@ function skillsInFocus(f: Focus): Set<string> {
 
 function wordingFor(skillIds: Set<string>, { id, name, levels, scale, requirements }: Profile): Wording {
   return {
-    profile: { id, name, levels },
+    profile: { id, name, levels: levels.map(({ id, name }) => ({ id, name })) },
     scale,
     skills: requirements
       .filter((r) => skillIds.has(r.skill.id))

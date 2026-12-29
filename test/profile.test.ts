@@ -17,6 +17,8 @@ const broken: [string, (profile: any) => void, RegExp][] = [
   ["a scale version that is not a whole number", (p) => (p.scale.version = 1.5), /^profile\.scale\.version: /],
   ["a mark listed twice", (p) => p.scale.marks.push(p.scale.marks[0]), /mark-1 appears twice/],
   ["a level listed twice", (p) => p.levels.push(p.levels[0]), /junior appears twice/],
+  ["a locale that is not one", (p) => (p.levels[1].nameByLocale = { english: "Mid-level" }), /nameByLocale\.english: Invalid key/],
+  ["a blank name for a locale", (p) => (p.levels[1].nameByLocale["en-GB"] = " "), /nameByLocale\.en-GB: must not be blank/],
   ["a skill required twice", (p) => p.requirements.push(p.requirements[0]), /code-review appears twice/],
   ["a missing target", (p) => delete p.requirements[0].targets.mid, /code-review has no target for level mid/],
   ["a target for an unknown level", (p) => (p.requirements[0].targets.chief = "mark-3"), /unknown level chief/],
