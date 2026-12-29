@@ -155,7 +155,7 @@ The limits are a little above what GitHub's machines measure, so that they catch
 * **The build writes the page into the HTML file.** The content is there before any script has run. React takes the page over later, and until then the import control is disabled. This helps only what is the same for everyone: whatever depends on saved data still waits for the script, which is why "Controls work" has a limit of its own.
 * **The script is in the HTML file too,** after the content, which saves the round trip of asking for it. The build stops if the script no longer fits into one file.
 * **What is left is mostly React,** 67 of the 86 kB. The data checks use the small edition of [Zod](https://zod.dev/packages/mini), which saves 15 kB.
-* **Transitions have a limit too:** no frame over 50 ms, on a processor slowed down four times. The test for it belongs with the component that moves, not in `speed.spec.ts`.
+* **Transitions have limits too,** for the longest frame. The test for them belongs with the component that moves, not in `speed.spec.ts`.
 
 The budget is at the top of `e2e/speed.spec.ts`.
 
