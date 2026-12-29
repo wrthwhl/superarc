@@ -15,10 +15,11 @@ export function App() {
         Competency-based feedback that helps a team grow. This is an early version without a design. It shows
         the example profiles, and can back up, hand over and import saved data. There are no screens to assess with yet.
       </p>
-      <SavedData />
       {profiles.map((profile) => (
         <ProfileSection key={profile.id} profile={profile} />
       ))}
+      {/* Read after the page has started, so it grows. Nothing that is on screen by then may come after it. */}
+      <SavedData />
       <p>
         <a href={`${repository}/blob/main/ATTRIBUTION.md`}>Sources and licences</a>
       </p>

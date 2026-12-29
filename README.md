@@ -125,9 +125,39 @@ With Node 22.18 or later, run `npm install`, then:
 | `npm run dev` | Starts the app and updates it as you edit |
 | `npm run check` | Checks the types |
 | `npm test` | Tests the core |
-| `npm run test:browser` | Builds the app and tests that build in Chromium. Run `npx playwright install chromium` once before |
+| `npm run test:browser` | Builds the app and tests that build in Chromium, Firefox and WebKit. Run `npx playwright install` once before |
+| `npm run test:speed` | Builds the app and tests that build against the [speed budget](#speed-and-browsers), in Chromium |
 
-A check runs the last three on every pull request. After a merge to `main`, the build that passed them is published to GitHub Pages.
+A check runs the last four on every pull request. After a merge to `main`, the build that passed them is published to GitHub Pages.
+
+## Speed and browsers
+
+Every pull request is tested in Chromium, Firefox and WebKit, the engine behind Safari. WebKit on a Linux test machine is close to Safari but not the same, so try the app in real Safari now and then. A few tests run in Chromium only, and say why: for example, only Chrome and Edge have a dialog for saving a file directly.
+
+The check also fails when the app goes over this budget:
+
+| Measure | Slow phone: limit | measured | Modern device: limit | measured |
+|---|---|---|---|---|
+| Main content visible | 800 ms | 630 to 670 ms | 220 ms | 180 to 190 ms |
+| Controls work | 1,550 ms | 1,230 to 1,350 ms | 340 ms | 280 to 300 ms |
+| Response to a key press | 32 ms | 16 to 24 ms | 16 ms, one frame | 16 ms |
+| Response to a tap | 80 ms | 40 to 72 ms | 48 ms | 32 to 40 ms |
+| Layout shift score while loading | 0.001 | 0.0003 | 0.001 | 0.0003 |
+| Compressed script on first load | 90 kB | 86 kB | 90 kB | 86 kB |
+
+Measured in five runs on GitHub's machines on 29 December 2026. For comparison, Google calls a page good when the main content is visible within [2.5 s](https://web.dev/articles/defining-core-web-vitals-thresholds), it responds within 200 ms and its layout shift stays below 0.1.
+
+The limits are a little above what GitHub's machines measure, so that they catch a small step back and not only a large one. Lower them whenever the app gets faster.
+
+* **Both devices are simulated.** The slow phone has a processor slowed down four times and a slow 4G connection, the modern device has the full speed of the test machine and a fast 4G connection. The [numbers are Lighthouse's](https://github.com/ChromeDevTools/devtools-frontend/blob/main/front_end/models/trace/lantern/simulation/Constants.ts). Times are the middle one of five loads.
+* **A tap has a floor of 32 ms** in the test browser, also where the app does nothing at all. So the limit for taps is one or two frames above that, and the one for keys shows best how fast the app itself is.
+* **Loading is tested twice,** with nothing saved and with saved data. Saved data is read after the page has started, so it can push content around. That is why it comes last on the page.
+* **The build writes the page into the HTML file.** The content is there before any script has run. React takes the page over later, and until then the import control is disabled. This helps only what is the same for everyone: whatever depends on saved data still waits for the script, which is why "Controls work" has a limit of its own.
+* **The script is in the HTML file too,** after the content, which saves the round trip of asking for it. The build stops if the script no longer fits into one file.
+* **What is left is mostly React,** 67 of the 86 kB. The data checks use the small edition of [Zod](https://zod.dev/packages/mini), which saves 15 kB.
+* **Transitions have limits too,** for the longest frame. The test for them belongs with the component that moves, not in `speed.spec.ts`.
+
+The budget is at the top of `e2e/speed.spec.ts`.
 
 ## Saved data
 

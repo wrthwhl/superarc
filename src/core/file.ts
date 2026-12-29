@@ -1,7 +1,7 @@
 // The two export files. They share one format and differ in who they are for:
 // a backup holds everything and is for oneself, a hand-over holds what the sender chose and is for the other person.
-import { z } from "zod";
-import { InvalidDataError, parse, reportDuplicates } from "./parse.ts";
+import * as z from "zod/mini";
+import { InvalidDataError, parse, reportDuplicates, rule } from "./parse.ts";
 import { savedRecord, type SavedRecord } from "./record.ts";
 import type { RecordStore } from "./store.ts";
 
@@ -17,7 +17,7 @@ const exportFile = z
     exportedAt: z.iso.datetime(),
     records: z.array(savedRecord),
   })
-  .superRefine((f, ctx) => reportDuplicates(ctx, f.records.map((r) => r.id), (i) => ["records", i, "id"]));
+  .check(rule((f, report) => reportDuplicates(report, f.records.map((r) => r.id), (i) => ["records", i, "id"])));
 
 export type ExportFile = z.infer<typeof exportFile>;
 
@@ -38,7 +38,7 @@ export function readFile(text: string): ExportFile {
     throw refuse("The file is damaged, incomplete or not from Superarc.");
   }
   // The format and version come first. Without them, a list of problems would only confuse.
-  const header = z.object({ format: z.literal(format), version: z.int().min(1) }).safeParse(data);
+  const header = z.object({ format: z.literal(format), version: z.int().check(z.gte(1)) }).safeParse(data);
   if (!header.success) throw refuse("The file is not from Superarc.");
   if (header.data.version > version) throw refuse("The file comes from a newer version of Superarc.");
 

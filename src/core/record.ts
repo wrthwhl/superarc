@@ -1,8 +1,8 @@
 // What the app saves. The same records go into the browser's storage and into files.
-import { z } from "zod";
+import * as z from "zod/mini";
 import { assessment, type Assessment } from "./assessment.ts";
 import { focus, type Focus } from "./focus.ts";
-import { parse, reportDuplicates } from "./parse.ts";
+import { parse, reportDuplicates, rule, type Report } from "./parse.ts";
 import { behaviour, id, mark, type Profile } from "./profile.ts";
 
 /**
@@ -14,9 +14,9 @@ const wording = z.strictObject({
     id,
     name: z.string(),
     /** In order, lowest first. */
-    levels: z.array(z.strictObject({ id, name: z.string() })).min(1),
+    levels: z.array(z.strictObject({ id, name: z.string() })).check(z.minLength(1)),
   }),
-  scale: z.strictObject({ id, version: z.int().min(1), marks: z.array(z.strictObject(mark.shape)).min(2) }),
+  scale: z.strictObject({ id, version: z.int().check(z.gte(1)), marks: z.array(z.strictObject(mark.shape)).check(z.minLength(2)) }),
   /** Only the skills the record mentions, each with all its behaviours, because a mark judges them together. */
   skills: z.array(z.strictObject({ id, name: z.string(), behaviours: z.array(z.strictObject(behaviour.shape)) })),
 });
@@ -26,14 +26,14 @@ type Wording = z.infer<typeof wording>;
 const recordId = z.uuid();
 
 /** Set when the record came in a hand-over, so from the other person. Absent on one's own. See isHidden. */
-const received = z.literal(true).optional();
+const received = z.optional(z.literal(true));
 
 export const savedRecord = z
   .discriminatedUnion("type", [
     z.strictObject({ id: recordId, type: z.literal("assessment"), received, assessment, wording }),
     z.strictObject({ id: recordId, type: z.literal("focus"), received, focus, wording }),
   ])
-  .superRefine(checkReferences);
+  .check(rule(checkReferences));
 
 export type SavedRecord = z.infer<typeof savedRecord>;
 
@@ -97,12 +97,11 @@ function wordingFor(skillIds: Set<string>, { id, name, levels, scale, requiremen
 }
 
 /** Everything a record refers to must be in its wording. Otherwise it could not be read later. */
-function checkReferences(record: SavedRecord, ctx: z.RefinementCtx): void {
+function checkReferences(record: SavedRecord, report: Report): void {
   const { profile, scale, skills } = record.wording;
-  const report = (path: PropertyKey[], message: string) => ctx.addIssue({ code: "custom", path, message });
   const behaviourIds = new Map(skills.map((s) => [s.id, s.behaviours.map((b) => b.id)]));
 
-  reportDuplicates(ctx, skills.map((s) => s.id), (i) => ["wording", "skills", i, "id"]);
+  reportDuplicates(report, skills.map((s) => s.id), (i) => ["wording", "skills", i, "id"]);
 
   const { profileId, levelId } = record.type === "assessment" ? record.assessment : record.focus;
   if (profileId !== profile.id) report([record.type, "profileId"], `the wording is for profile ${profile.id}, not ${profileId}`);

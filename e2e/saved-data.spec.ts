@@ -134,7 +134,8 @@ test("deleting asks first, and then lasts", async ({ page }) => {
   await expect(page.getByRole("group")).toHaveCount(2);
 });
 
-test("where the browser can write files directly, a cancelled backup does not count as one", async ({ page }) => {
+test("where the browser can write files directly, a cancelled backup does not count as one", async ({ page, browserName }) => {
+  test.skip(browserName !== "chromium", "Only Chrome and Edge have this file dialog. The other tests cover downloads.");
   // The system's file dialog cannot be driven from a test. The file written here is a real one.
   await page.addInitScript(() => {
     let calls = 0;

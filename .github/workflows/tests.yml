@@ -26,9 +26,13 @@ jobs:
       - run: npm ci
       - run: npm run check
       - run: npm test
-      - run: npx playwright install --with-deps --only-shell chromium
-      # Also builds the app into dist.
+      - id: browsers
+        run: npx playwright install --with-deps --only-shell chromium firefox webkit
+      # Both also build the app into dist.
       - run: npm run test:browser
+      # After the other tests and not beside them, so that nothing slows it down. Runs even if they fail, to show both results.
+      - run: npm run test:speed
+        if: ${{ !cancelled() && steps.browsers.outcome == 'success' }}
 
       - if: github.ref == 'refs/heads/main'
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1

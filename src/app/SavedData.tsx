@@ -31,6 +31,7 @@ export function SavedData() {
   const [choices, setChoices] = useState<ReadonlyMap<string, Choice>>(new Map());
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [lasting, setLasting] = useState(false);
+  const [ready, setReady] = useState(false);
   const [message, setMessage] = useState("");
   const [problems, setProblems] = useState<string[]>([]);
 
@@ -39,17 +40,20 @@ export function SavedData() {
     setMessage("");
     setProblems([]);
     try {
-      setMessage(await action());
-      setRecords(await store.list());
+      const done = await action();
+      const [saved, persisted] = await Promise.all([store.list(), navigator.storage.persisted()]);
+      // All in one update, so that the page moves once and not several times.
+      setMessage(done);
+      setRecords(saved);
       setLastBackup(localStorage.getItem(lastBackupKey));
-      setLasting(await navigator.storage.persisted());
+      setLasting(persisted);
     } catch (error) {
       setProblems(error instanceof InvalidDataError ? error.problems : [String(error)]);
     }
   }
 
   useEffect(() => {
-    void run(async () => "");
+    void run(async () => "").then(() => setReady(true));
   }, []);
 
   async function exportFile(kind: ExportFile["kind"], content: SavedRecord[]): Promise<string> {
@@ -108,7 +112,13 @@ export function SavedData() {
       <p>
         <label>
           Import a backup or a hand-over{" "}
-          <input type="file" accept=".json,application/json" onChange={(e) => importChosen(e.currentTarget)} />
+          {/* The HTML file already shows this, before the script that handles it has loaded. */}
+          <input
+            type="file"
+            accept=".json,application/json"
+            disabled={!ready}
+            onChange={(e) => importChosen(e.currentTarget)}
+          />
         </label>
       </p>
 
