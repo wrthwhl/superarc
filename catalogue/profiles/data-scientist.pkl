@@ -10,7 +10,7 @@ profile {
   scale = scales.fourStages
   levels {
     new { id = "junior"; name = "Junior" }
-    new { id = "mid"; name = "Mid" }
+    new { id = "mid"; name = "Medior" }
     new { id = "senior"; name = "Senior" }
   }
   requirements {
